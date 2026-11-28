@@ -5664,9 +5664,9 @@ function cmCostRows(){
       .filter(x=>cmMatch(x.name+' '+x.group,q));
   }
   const chId=cmView.ch==='compare'?'store':cmView.ch;
-  return smMenusFor(chId).map(m=>{ const v=smVirtual(m); return {id:m.id, name:smLabel(m), group:cmRecipeGroup(v), src:m, v, r:cmProfit(v, chId)}; }).filter(x=>cmMatch(x.name+' '+x.group,q));
+  return smMenusFor(chId,false,true).map(m=>{ const v=smVirtual(m); return {id:m.id, name:smLabel(m), group:smIsUnlinked(m)?'⚠️ 레시피 연결 필요':(m.category||cmRecipeGroup(v)), src:m, v, unlinked:smIsUnlinked(m), partial:(m.missing||[]).length>0&&!smIsUnlinked(m), r:cmProfit(v, chId)}; }).filter(x=>cmMatch(x.name+' '+x.group,q));
 }
-function cmIsWarn(res){ const t=costModel.targets||{}; return res.price>0 && (res.net<0 || res.rate*100<(Number(t.netPct)||0) || res.foodRate*100>(Number(t.foodPct)||100)); }
+function cmIsWarn(res){ const t=costModel.targets||{}; if(res.menu && smIsUnlinked(res.menu)) return false; if(res.recipe && res.recipe._menu && smIsUnlinked(res.recipe._menu)) return false; return res.price>0 && (res.net<0 || res.rate*100<(Number(t.netPct)||0) || res.foodRate*100>(Number(t.foodPct)||100)); }
 function cmRenderCostList(){
   const box=document.getElementById('cm-list'); if(!box) return;
   let rows=cmCostRows();
@@ -5675,10 +5675,11 @@ function cmRenderCostList(){
   const chipList=[['','전체',rows.length]].concat(groups.map(g=>[g,g,rows.filter(x=>x.group===g).length]));
   document.getElementById('cm-groupchips').innerHTML=cmChips(chipList, cmView.group, 'cmSetGroup');
   if(cmView.group) rows=rows.filter(x=>x.group===cmView.group);
-  const priced=rows.filter(x=>x.r.price>0);
+  const priced=rows.filter(x=>x.r.price>0 && !x.unlinked); const unl=rows.filter(x=>x.unlinked).length;
   if(cmView.warnOnly && !cmView.flt){ cmView.flt='warn'; cmView.warnOnly=false; }   // 옛 '주의 메뉴만' 보기 이전
-  if(cmView.flt==='loss') rows=rows.filter(x=>x.r.price>0 && x.r.net<0);
-  else if(cmView.flt==='warn') rows=rows.filter(x=>cmIsWarn(x.r));
+  if(cmView.flt==='loss') rows=rows.filter(x=>!x.unlinked && x.r.price>0 && x.r.net<0);
+  else if(cmView.flt==='warn') rows=rows.filter(x=>!x.unlinked && cmIsWarn(x.r));
+  else if(cmView.flt==='unlinked') rows=rows.filter(x=>x.unlinked||x.partial);
   const s=cmView.sort;
   rows.sort((a,b)=> s==='name'?a.name.localeCompare(b.name) : s==='net'?a.r.net-b.r.net : s==='rate'?a.r.rate-b.r.rate : s==='cost'?b.r.foodRate-a.r.foodRate : s==='price'?b.r.price-a.r.price : 0);
   // 요약
@@ -5691,9 +5692,9 @@ function cmRenderCostList(){
       <div><span>평균 순이익률</span><b class="${avgRate<0?'neg':''}">${pct(avgRate)}</b></div>
       <button class="cm-sumbtn${cmView.flt==='loss'?' on':''}" onclick="cmSetFlt('loss')" ${loss?'':'disabled'}><span>적자 메뉴 ${loss?'<em>눌러서 보기 ›</em>':''}</span><b class="${loss?'neg':''}">${loss}개</b></button>
       <button class="cm-sumbtn${cmView.flt==='warn'?' on':''}" onclick="cmSetFlt('warn')" ${warn?'':'disabled'}><span>목표 미달 <small>(순이익 ${t.netPct}%·원가율 ${t.foodPct}%)</small> ${warn?'<em>눌러서 보기 ›</em>':''}</span><b class="${warn?'warn':''}">${warn}개</b></button>
-      <div><span>계산 기준</span><b style="font-size:12px;">${cmView.fixed?'고정비 포함 (최종 순이익)':'고정비 제외 (메뉴 자체 이익)'}</b></div>
+      ${(unl||rows.some(x=>x.partial))&&cmView.ch!=='milkit'?`<button class="cm-sumbtn${cmView.flt==='unlinked'?' on':''}" onclick="cmSetFlt('unlinked')"><span>레시피 연결 필요 <em>눌러서 보기 ›</em></span><b class="warn">${unl}개${rows.filter(x=>x.partial).length?` <small style="font-size:11px;font-weight:600;">+ 일부 ${rows.filter(x=>x.partial).length}</small>`:''}</b></button>`:`<div><span>계산 기준</span><b style="font-size:12px;">${cmView.fixed?'고정비 포함 (최종 순이익)':'고정비 제외 (메뉴 자체 이익)'}</b></div>`}
     </div>
-    ${cmView.flt?`<div class="cm-fltbar"><span>${cmView.flt==='loss'?'🔴 <b>적자 메뉴</b>만 보는 중':'🟠 <b>목표 미달 메뉴</b>만 보는 중 (적자 포함)'} · 순이익률 낮은 순 · 메뉴를 누르면 원인과 권장 판매가가 나와요</span><button class="btn btn-out btn-sm" onclick="cmSetFlt('')">✕ 전체 보기</button></div>`:''}
+    ${cmView.flt?`<div class="cm-fltbar"><span>${cmView.flt==='loss'?'🔴 <b>적자 메뉴</b>만 보는 중':cmView.flt==='unlinked'?'🧩 <b>레시피 연결이 필요한 메뉴</b>만 보는 중 — 메뉴를 눌러 [수정]에서 레시피·재료를 넣어주세요':'🟠 <b>목표 미달 메뉴</b>만 보는 중 (적자 포함)'} · 순이익률 낮은 순 · 메뉴를 누르면 원인과 권장 판매가가 나와요</span><button class="btn btn-out btn-sm" onclick="cmSetFlt('')">✕ 전체 보기</button></div>`:''}
     ${fw?`<div class="cm-note warn">⚠️ ${fw.r.fixedWarn} — <a href="#" onclick="navigate('fees');cmSetTab('fixed');return false;">고정비 설정</a></div>`:''}`;
   if(cmView.ch==='compare'){ box.innerHTML=cmCompareHtml(rows); return; }
   if(!rows.length){ box.innerHTML='<div class="empty-state"><div class="empty-icon">🔍</div><p>조건에 맞는 메뉴가 없습니다</p></div>'; return; }
@@ -5725,11 +5726,11 @@ function cmRowHtml(x){
   const cls=r.price<=0?'':r.net<0?'neg':cmIsWarn(r)?'warn':'pos';
   return `<div class="cm-item${open?' open':''}" id="cmi-${x.id}">
     <div class="cm-row" onclick="cmToggle('${x.id}')">
-      <div class="cm-name"><b>${cmEsc(x.name)}</b><small>${cmEsc(x.group)}</small>${cmView.flt?cmWarnTags(x):''}</div>
+      <div class="cm-name"><b>${cmEsc(x.name)}</b><small>${cmEsc(x.group)}</small>${cmView.flt?cmWarnTags(x):''}${(x.partial||x.unlinked)&&(x.src.missing||[]).length?`<span class="cm-tags"><i class="t-warn">미연결: ${cmEsc(x.src.missing.join(', '))}</i></span>`:''}</div>
       <div class="num" data-l="판매가">${r.price?comma(r.price)+'원':'—'}</div>
       <div class="num" data-l="원가율">${r.price?pct(r.foodRate):'—'}</div>
       <div class="num" data-l="총비용">${comma(Math.round(r.cost))}원</div>
-      <div class="num cm-net ${cls}" data-l="순이익">${r.price?cmSigned(r.net)+'<small>'+pct(r.rate)+'</small>':'가격 없음'}</div>
+      <div class="num cm-net ${x.unlinked?'warn':cls}" data-l="순이익">${x.unlinked?'<small style="font-size:11.5px;">레시피 연결 필요</small>':r.price?cmSigned(r.net)+'<small>'+pct(r.rate)+'</small>':'가격 없음'}</div>
     </div>
     ${open?`<div class="cm-detail">${cmDetailHtml(x)}</div>`:''}
   </div>`;
@@ -5804,7 +5805,7 @@ const MENU_GRPS = { store:{label:'매장 메뉴', icon:'🏪'}, delivery:{label:
 let salesMenus = DB.load('salesMenus', null);
 function smSave(){ DB.save('salesMenus', salesMenus); }
 function smGrpOf(chId){ const c=cmChannel(chId); return c && c.type==='delivery' ? 'delivery' : 'store'; }
-function smMenusFor(chId, all){ const g=smGrpOf(chId); return (salesMenus||[]).filter(m=>m.grp===g && (all||m.active!==false)); }
+function smMenusFor(chId, all, withUnlinked){ const g=smGrpOf(chId); return (salesMenus||[]).filter(m=>m.grp===g && (all||m.active!==false) && (withUnlinked||(m.parts||[]).length)); }
 function smGet(id){ return (salesMenus||[]).find(m=>m.id===id); }
 function smRecipe(id){ return recipes.find(r=>r.id===id); }
 function smPrimary(m){ const p=(m.parts||[]).find(p=>p.kind==='recipe' && smRecipe(p.id)); return p?smRecipe(p.id):null; }
@@ -5871,6 +5872,208 @@ function smOptionProfit(m, opt, chId){
   return cmProfit(v, chId, {includeFixed:false});
 }
 
+/* =====================================================================
+   📋 메뉴판 기준 판매 메뉴 (출처: 구글드라이브 '지구인피자 배달·매장 메뉴 가격표' 시트 +
+       메뉴판 2026.11.20 수정본(생맥주 등 제거)). 구성 문법:
+       'R:레시피이름@사이즈*개수'  'I:재료이름*개수'  'X:레시피 없는 항목(원가 미연결)'
+   레시피·재료 이름은 사장님 기기 데이터와 '이름 매칭'으로 연결(완전일치 → 유일포함 → Dice 유사도+마진).
+   ===================================================================== */
+const SM_PIZZA_STORE=[ // [분류, 메뉴판 이름, M가, L가, 앱 레시피 이름, 추가구성, 메모]
+  ['시그니처','시그니처 콤비네이션',26000,30000,'무한콤비네이션'],
+  ['시그니처','더블 페퍼로니',26000,30000,'더블 페퍼로니'],
+  ['시그니처','베이컨 감자폭탄',26000,30000,'베이컨 감자폭탄'],
+  ['시그니처','불고기',26000,30000,'리얼 소 불고기','', '매콤 변경 +2,000'],
+  ['클래식','트리플 허니치즈',25000,29000,'허니 리얼치즈','R:엣지(치즈)','치즈크러스트 기본 포함'],
+  ['클래식','고르곤졸라',25000,29000,'고르곤졸라','R:엣지(치즈)','치즈크러스트 기본 포함'],
+  ['클래식','달달 고구마',25000,29000,'달달 고구마','', '베이컨 추가 +2,000'],
+  ['클래식','울트라 하와이언',25000,29000,'울트라 하와이언'],
+  ['스페셜티','메가토핑 핫쉬림프',28000,32000,'메가토핑 핫 쉬림프'],
+  ['스페셜티','블랙 비프스테이크',28000,32000,'블랙 비프스테이크'],
+];
+const SM_STORE_PIZZA_NAMES=['무한콤비네이션','더블 페퍼로니','베이컨 감자폭탄','리얼 소 불고기','허니 리얼치즈','고르곤졸라','달달 고구마','울트라 하와이언','메가토핑 핫 쉬림프','블랙 비프스테이크'];
+const smAvgPizza=(sz)=>SM_STORE_PIZZA_NAMES.map(n=>`R:${n}@${sz}*${1/SM_STORE_PIZZA_NAMES.length}`);
+const SM_STORE_OTHER=[ // [분류, 이름, 가격, 구성[], 메모, 사이즈]
+  ['하프앤하프','하프앤하프',32000,['R:허니 리얼치즈@L*0.125','R:더블 페퍼로니@L*0.125','R:베이컨 감자폭탄@L*0.125','R:리얼 소 불고기@L*0.125','R:달달 고구마@L*0.125','R:메가토핑 핫 쉬림프@L*0.125','R:울트라 하와이언@L*0.125','R:블랙 비프스테이크@L*0.125'],'L만 · 메뉴판 4가지 조합 평균으로 계산','L'],
+  ['베스트','사계절피자',34000,['R:무한콤비네이션@L*0.25','R:더블 페퍼로니@L*0.25','R:리얼 소 불고기@L*0.25','R:베이컨 감자폭탄@L*0.25'],'L만 · 콤비네이션·더블페퍼로니·불고기·베이컨감자폭탄 4가지','L'],
+  ['세트','FOR TWO (2인)',49900,[...smAvgPizza('M'),'R:핫페퍼 오븐치즈 미트 스파게티*1','X:솔트페퍼 프라이','I:코카콜라500ml*1'],'피자 M(자유선택→평균) + 페퍼로니 오븐치즈 스파게티 + 솔트페퍼 프라이 + 음료 2잔(1잔 250ml 가정)'],
+  ['세트','FAMILY (3~4인)',57900,[...smAvgPizza('L'),'R:핫페퍼 오븐치즈 미트 스파게티*1','X:솔트페퍼 프라이','I:코카콜라500ml*2'],'피자 L(자유선택→평균) + 스파게티 + 솔트페퍼 프라이 + 음료 4잔'],
+  ['피맥','피맥 A',39900,[...smAvgPizza('M'),'X:솔트페퍼 프라이','I:카스500ml*2'],'피자 M + 솔트페퍼 프라이 + 병맥주 2병'],
+  ['피맥','피맥 B',47900,[...smAvgPizza('L'),'X:솔트페퍼 프라이','R:국물떡볶이*1','I:카스500ml*4'],'피자 L + 솔트페퍼 프라이 + 매콤 국물떡볶이 + 병맥주 4병'],
+  ['필라프','김치치즈 필라프',14900,['R:소고기 김치 필라프*1'],'비교표: 배민 소고기 김치 필라프와 짝 — 매장 양·재료 확인 필요'],
+  ['필라프','비프스테이크 필라프',15900,['R:블랙 비프스테이크 필라프*1']],
+  ['파스타','페퍼로니 오븐치즈 스파게티',15900,['R:핫페퍼 오븐치즈 미트 스파게티*1'],'배민은 1인분(8,000원) — 매장 양이 다르면 ② 양 조정에서 맞춰주세요'],
+  ['파스타','베이컨 크림 스파게티',15900,['R:베이컨 크림 파스타*1']],
+  ['파스타','쉬림프 로제 스파게티',15900,['R:쉬림프 로제 파스타*1']],
+  ['사이드','하우스 샐러드',12000,['X:하우스 샐러드']],
+  ['사이드','솔트페퍼 프라이',7000,['X:솔트페퍼 프라이']],
+  ['사이드','핫치토스 치즈스틱 2P',8000,['R:치즈스틱*1'],'치즈스틱 레시피 개수 확인 필요'],
+  ['사이드','콘치즈',8000,['R:버터콘치즈*1']],
+  ['사이드','매콤 국물떡볶이',8000,['R:국물떡볶이*1']],
+  ['사이드','핫윙봉 5P',6000,['R:핫윙*0.8333'],'레시피(6개 기준)를 5개로 환산'],
+  ['사이드','핫윙봉 10P',11000,['R:핫윙*0.8333','R:핫봉*0.8333'],'핫윙5+핫봉5 (레시피 6개 기준 환산)'],
+  ['사이드','훈제치킨',16000,['R:오븐바베큐치킨*1']],
+  ['음료','콜라',3000,['I:코카콜라500ml*1']],
+  ['음료','제로콜라',3000,['I:제로콜라500ml*1']],
+  ['음료','스프라이트',3000,['I:스프라이트500ml*1']],
+  ['음료','탄산수',3000,['X:탄산수']],
+  ['주류','카스',5000,['I:카스500ml*1']],
+  ['주류','테라',5000,['X:테라']],
+  ['주류','한맥',5000,['X:한맥']],
+  ['주류','코젤다크 병맥주',8000,['X:코젤다크']],
+  ['주류','소주',5000,['I:참이슬*1']],
+  // 11/15 메뉴판에는 있었지만 11/20 수정본에서 뺀 것 — '판매 중지'로 보관 (다시 팔면 켜기)
+  ['음료','레몬에이드',5000,['X:레몬에이드'],'11/20 수정본에서 제외','',false],
+  ['음료','자몽에이드',5000,['X:자몽에이드'],'11/20 수정본에서 제외','',false],
+  ['주류','생맥주 500mL',5000,['X:생맥주'],'11/20 수정본에서 제외','',false],
+  ['주류','시그니처 하이볼',7000,['X:하이볼'],'11/20 수정본에서 제외','',false],
+  ['주류','논알코올 맥주',5000,['X:논알코올 맥주'],'11/20 수정본에서 제외','',false],
+  ['주류','시그니처 레드 와인 (Glass)',8000,['X:레드 와인'],'11/20 수정본에서 제외','',false],
+  ['주류','시그니처 화이트 와인 (Glass)',8000,['X:화이트 와인'],'11/20 수정본에서 제외','',false],
+];
+const SM_STORE_PIZZA_OPTS=[['치즈크러스트',4000,['R:엣지(치즈)']],['고구마크러스트',4000,['R:엣지(고구마)']],['리치골드',6000,['R:엣지(리치골드)']],['씬도우',1000,[]],['치즈 추가',3000,[]]];
+const SM_DELIVERY=[ // [분류, 배민 이름, M가, L가(없으면 단품), 구성/레시피, 메모, 판매중]
+  ['피자','[시그니쳐]쿼터피자 4가지맛 (치즈1.5배)',22000,26000,'X:4가지 맛 구성','4가지 맛 구성 확인 필요'],
+  ['피자','[인기]반반피자',20000,24000,'X:반반 구성','반반 조합 확인 필요'],
+  ['피자','허니 리얼치즈',18000,22000,'허니 리얼치즈'],
+  ['피자','고르곤졸라',18000,22000,'고르곤졸라'],
+  ['피자','연유 콘치즈',18000,22000,'연유콘치즈'],
+  ['피자','웰빙 야채피자',18000,22000,'X:웰빙 야채피자'],
+  ['피자','무한 콤비네이션',21000,25000,'무한콤비네이션'],
+  ['피자','인생 페퍼로니',21000,25000,'인생페퍼로니'],
+  ['피자','고구마베이컨',21000,25000,'고구마베이컨'],
+  ['피자','베이컨 감자 폭탄',21000,25000,'베이컨 감자폭탄'],
+  ['피자','베이컨 체다치즈',21000,25000,'베이컨 체다치즈'],
+  ['피자','리얼 소불고기',23000,27000,'리얼 소 불고기'],
+  ['피자','매콤 할라불고기',23000,27000,'매콤 할라불고기'],
+  ['피자','달달 고구마',23000,27000,'달달 고구마'],
+  ['피자','울트라 하와이언',23000,27000,'울트라 하와이언'],
+  ['피자','핫치킨 & 불고기',23000,27000,'핫치킨&불고기'],
+  ['피자','[재주문1위] 더블 페퍼로니',26000,31000,'더블 페퍼로니'],
+  ['피자','베이컨 쉬림프',26000,31000,'베이컨 쉬림프'],
+  ['피자','메가토핑 핫 쉬림프',26000,31000,'메가토핑 핫 쉬림프'],
+  ['피자','블랙 비프 스테이크',28000,33000,'블랙 비프스테이크'],
+  ['세트','피자M + 피자M + 사이드 + 음료1.25L',41000,0,'X:피자 2판·사이드 선택','구성 선택형 — 원가 연결 필요'],
+  ['세트','피자L + 피자L + 사이드 + 음료1.25L',49000,0,'X:피자 2판·사이드 선택','구성 선택형 — 원가 연결 필요'],
+  ['세트','피자 M + 사이드메뉴1개 + 음료',24000,0,'X:피자·사이드 선택','구성 선택형 — 원가 연결 필요'],
+  ['세트','피자 L + 사이드메뉴1개 + 음료',28000,0,'X:피자·사이드 선택','구성 선택형 — 원가 연결 필요'],
+  ['세트','반반 피자 M + 사이드메뉴1개 + 음료',26000,0,'X:반반·사이드 선택','구성 선택형 — 원가 연결 필요'],
+  ['세트','반반피자 L + 사이드메뉴1개 + 음료',30000,0,'X:반반·사이드 선택','구성 선택형 — 원가 연결 필요'],
+  ['세트','피자M + 바베큐훈제치킨 + 음료',34000,0,'X:피자 선택','구성 선택형 — 원가 연결 필요'],
+  ['세트','피자 L + 바베큐훈제치킨 + 음료',38000,0,'X:피자 선택','구성 선택형 — 원가 연결 필요'],
+  ['파스타','베이컨 토마토 파스타',11000,0,'베이컨 토마토 파스타'],
+  ['파스타','베이컨 크림 파스타',11000,0,'베이컨 크림 파스타'],
+  ['파스타','쉬림프 로제 파스타',12000,0,'쉬림프 로제 파스타'],
+  ['파스타','쉬림프 크림 파스타',12000,0,'쉬림프 크림 파스타'],
+  ['파스타','[신메뉴] 핫페퍼 오븐치즈미트스파게티',8000,0,'핫페퍼 오븐치즈 미트 스파게티','1인분'],
+  ['파스타','오븐치즈미트토마토스파게티',6000,0,'오븐치즈 미트 토마토 스파게티'],
+  ['파스타','오븐치즈 크림스파게티(크림소스)',6000,0,'X:오븐치즈 크림스파게티'],
+  ['필라프','비프스테이크 필라프',14000,0,'블랙 비프스테이크 필라프'],
+  ['필라프','소고기 김치 필라프',14000,0,'소고기 김치 필라프'],
+  ['필라프','핫치킨 불닭마요 필라프',13000,0,'핫치킨 불닭마요 필라프'],
+  ['필라프','베이컨 김치 필라프',11000,0,'베이컨 김치 필라프'],
+  ['필라프','새우 김치 필라프',11000,0,'새우 김치 필라프'],
+  ['필라프','새우 필라프',11000,0,'새우 필라프'],
+  ['사이드','바베큐훈제치킨',16000,0,'오븐바베큐치킨'],
+  ['사이드','바베큐 훈제치킨 (반마리)',8000,0,'R:오븐바베큐치킨*0.5'],
+  ['사이드','핫윙5+핫봉5',10000,0,['R:핫윙*0.8333','R:핫봉*0.8333'],'레시피 6개 기준 환산'],
+  ['사이드','핫윙 6개',6000,0,'핫윙'],
+  ['사이드','핫봉 6개',6000,0,'핫봉'],
+  ['사이드','지구인 국물떡볶이',6000,0,'국물떡볶이'],
+  ['사이드','치즈스틱',6000,0,'치즈스틱'],
+  ['사이드','지구인 그린 샐러드',6000,0,'X:그린 샐러드','배민에서 현재 숨김',false],
+  ['사이드','옛날팥빙수',8000,0,'X:팥빙수'],
+  ['사이드','지구인 시그니쳐 수제콘슬로',3000,0,'X:콘슬로'],
+  ['소스·추가','국내산 피클',500,0,'I:일회용 피클(비전/국산)168개(80g)*1'],
+  ['소스·추가','할라피뇨(고추피클)',800,0,'X:할라피뇨 컵'],
+  ['소스·추가','스윗화이트 디핑소스',500,0,'X:스윗화이트 디핑소스'],
+  ['소스·추가','갈릭디핑소스',300,0,'I:일회용 갈릭디핑소스20g(바로)*1'],
+  ['소스·추가','머스타드(팩)',300,0,'I:일회용머스타드소스(태원) 12g*250개*1'],
+  ['소스·추가','핫소스',300,0,'I:핫소스4g 1box 100ea/10봉 (태원)*1'],
+  ['소스·추가','파마산 치즈가루',200,0,'I:일회용 파마산 치즈분말(태원) 4g/500개*1'],
+  ['소스·추가','꿀',800,0,'X:꿀 컵'],
+  ['소스·추가','연유',800,0,'X:연유 컵'],
+  ['음료','코카콜라 500ml',1500,0,'I:코카콜라500ml*1'],
+  ['음료','코카콜라 1.25L',2500,0,'I:코카콜라1250ml*1'],
+  ['음료','(제로) 코카콜라 500ml',1500,0,'I:제로콜라500ml*1'],
+  ['음료','스프라이트 500ml',1500,0,'I:스프라이트500ml*1'],
+  ['음료','스프라이트 1.5L',2500,0,'I:스프라이트1500ml*1'],
+  ['음료','환타파인 500ml',1500,0,'I:환타파인500ml*1'],
+  ['음료','코카콜라캔 355ml',2000,0,'X:코카콜라캔'],
+  ['음료','스프라이트캔 355ml',2000,0,'X:스프라이트캔'],
+  ['주류','참이슬 후레쉬',4000,0,'I:참이슬*1'],
+  ['주류','진로 360ml',4000,0,'I:진로*1'],
+  ['주류','깨끗한아침 참',4000,0,'I:참소주*1'],
+  ['주류','카스 500ml(병)',4000,0,'I:카스500ml*1'],
+  ['주류','테라 캔 500ml',5000,0,'X:테라 캔'],
+  ['주류','카스 캔 500ml',5000,0,'X:카스 캔'],
+  ['주류','코젤다크 330ml',5500,0,'X:코젤다크'],
+];
+
+/* ---- 이름 매칭 (사용자 표준: 전각정규화 + 완전일치 → 유일포함 → Dice 유사도(2위와 마진)) ---- */
+function smNormName(s){ return cmNormWidth(s).replace(/\[[^\]]*\]/g,'').replace(/[\s&·\-_.,()]/g,'').toLowerCase(); }
+function smDice(a,b){ if(a===b) return 1; if(a.length<2||b.length<2) return 0; const bg=s=>{ const m=new Map(); for(let i=0;i<s.length-1;i++){ const g=s.slice(i,i+2); m.set(g,(m.get(g)||0)+1); } return m; }; const A=bg(a),B=bg(b); let inter=0; A.forEach((v,k)=>{ inter+=Math.min(v,B.get(k)||0); }); return 2*inter/((a.length-1)+(b.length-1)); }
+function smMatch(name, pool, key){
+  const q=smNormName(name); if(!q) return null;
+  const norm=pool.map(x=>({x, n:smNormName(key(x))}));
+  const ex=norm.filter(o=>o.n===q); if(ex.length) return ex[0].x;
+  const inc=norm.filter(o=>o.n.includes(q)||q.includes(o.n)); if(inc.length===1) return inc[0].x;
+  const sc=norm.map(o=>({x:o.x, s:smDice(q,o.n)})).sort((a,b)=>b.s-a.s);
+  if(sc[0] && sc[0].s>=0.72 && (!sc[1] || sc[0].s-sc[1].s>=0.12)) return sc[0].x;
+  return null;
+}
+function smFindRecipe(name, size){
+  const sz=String(size||'').trim().toUpperCase();
+  const pool= sz ? recipes.filter(r=>String(r.size||'').trim().toUpperCase()===sz) : recipes.filter(r=>!String(r.size||'').trim());
+  // 사이즈가 맞는 레시피 우선 → 없으면 사이즈 없는 레시피(엣지·사이드 등)에서 찾음
+  return smMatch(name, pool.length?pool:recipes, r=>r.name) || (sz?smMatch(name, recipes.filter(r=>!String(r.size||'').trim()), r=>r.name):smMatch(name, recipes, r=>r.name));
+}
+function smFindIng(name){ return smMatch(name, ingredients, i=>i.name); }
+/* 'R:이름@L*2' 같은 구성 문자열 → parts + 못 찾은 항목 목록 */
+function smParseParts(list, defSize){
+  const parts=[], missing=[];
+  (Array.isArray(list)?list:[list]).forEach(sp=>{
+    if(!sp) return;
+    let kind='R', body=sp; const m=String(sp).match(/^([RIX]):(.*)$/); if(m){ kind=m[1]; body=m[2]; }
+    if(kind==='X'){ missing.push(body); return; }
+    let qty=1; const q=body.match(/\*([\d.]+)$/); if(q){ qty=Number(q[1]); body=body.slice(0,q.index); }
+    let size=defSize||''; const s=body.match(/@(\w+)$/); if(s){ size=s[1]; body=body.slice(0,s.index); }
+    if(kind==='R'){ const r=smFindRecipe(body, size); if(r){ const ex=parts.find(p=>p.kind==='recipe'&&p.id===r.id); if(ex) ex.qty=Math.round((ex.qty+qty)*10000)/10000; else parts.push({kind:'recipe', id:r.id, qty:Math.round(qty*10000)/10000}); } else missing.push(body+(size?' '+size:'')); }
+    else { const i=smFindIng(body); if(i) parts.push({kind:'ing', id:i.id, amount:qty}); else missing.push(body); }
+  });
+  return {parts, missing};
+}
+function smMk(grp, cat, name, size, price, spec, note, active, opts){
+  const pr=smParseParts(spec, size);
+  return {id:'sm_'+uid(), grp, name, size:size||'', category:cat, price, active:active!==false, parts:pr.parts, missing:pr.missing, adjust:{}, options:opts||[], packKit:'', appPrices:{}, note:note||'', src:'board-2026-11-20'};
+}
+function smOptsFrom(list){ return list.map(([n,p,spec])=>{ const pr=smParseParts(spec); return {id:uid(), name:n, price:p, parts:pr.parts, missing:pr.missing}; }); }
+function smBuildFromBoard(){
+  const out=[];
+  SM_PIZZA_STORE.forEach(([cat,name,pm,pl,rec,extra,note])=>{
+    ['M','L'].forEach(sz=>{
+      const opts=smOptsFrom(SM_STORE_PIZZA_OPTS.filter(o=>!(extra&&/엣지\(치즈\)/.test(extra)&&o[0]==='치즈크러스트')).concat(note&&/\+2,000/.test(note)?[[note.replace(/\s*\+2,000/,''),2000,[]]]:[]));
+      out.push(smMk('store', cat, name, sz, sz==='M'?pm:pl, ['R:'+rec].concat(extra?[extra]:[]), note, true, opts));
+    });
+  });
+  SM_STORE_OTHER.forEach(([cat,name,price,spec,note,size,active])=>out.push(smMk('store', cat, name, size||'', price, spec, note, active, /하프|사계절/.test(name)?smOptsFrom(SM_STORE_PIZZA_OPTS.slice(0,3)):[])));
+  const edgeOpts=recipes.filter(r=>r.category==='추가'&&/엣지|크러스트/.test(r.name)).map(r=>({id:uid(), name:r.name, price:Number(r.price)||0, parts:[{kind:'recipe',id:r.id,qty:1}]}));
+  SM_DELIVERY.forEach(([cat,name,pm,pl,spec,note,active])=>{
+    const isRecName= typeof spec==='string' && !/^[RIX]:/.test(spec);
+    if(pl){ ['M','L'].forEach(sz=>out.push(smMk('delivery', cat, name, sz, sz==='M'?pm:pl, isRecName?['R:'+spec]:spec, note, active, cat==='피자'?JSON.parse(JSON.stringify(edgeOpts)).map(o=>Object.assign(o,{id:uid()})):[]))); }
+    else out.push(smMk('delivery', cat, name, '', pm, isRecName?['R:'+spec]:spec, note, active));
+  });
+  return out;
+}
+/* 1회 전환: 오늘 레시피로 자동 생성했던 메뉴 → 메뉴판 기준 (이전 것은 백업) */
+function smApplyBoardOnce(){
+  if(DB.load('smBoardV1',false)) return;
+  if(!Array.isArray(salesMenus)) salesMenus=[];
+  try{ DB.save('salesMenusBackupBeforeBoard', salesMenus); }catch(_){}
+  salesMenus=smBuildFromBoard();
+  smSave(); DB.save('smBoardV1', true);
+}
+function smIsUnlinked(m){ return !(m.parts||[]).length; }
+
 /* ---------------- 레시피 페이지 탭 ---------------- */
 let recTab=(function(){ try{ return localStorage.getItem('jgp_recTab')||'recipes'; }catch(_){ return 'recipes'; } })();
 function recSetTab(t){ recTab=t; try{ localStorage.setItem('jgp_recTab',t); }catch(_){} renderRecipes(); }
@@ -5888,14 +6091,15 @@ function smRenderPane(){
   let list=(salesMenus||[]).filter(m=>m.grp===grp).filter(m=>cmMatch(smLabel(m)+' '+(m.category||'')+' '+(m.parts||[]).map(p=>p.kind==='recipe'?(smRecipe(p.id)||{}).name:ingName(p.id)).join(' '), q));
   const cats=[...new Set(list.map(m=>m.category||'기타'))].sort((a,b)=>catRank(a)-catRank(b));
   const cf=window['_smCat_'+grp]||''; if(cf && !cats.includes(cf)) window['_smCat_'+grp]='';
-  const chips=cmChips([['','전체',list.length]].concat(cats.map(c=>[c,c,list.filter(m=>(m.category||'기타')===c).length])).concat([['__off','판매 중지',list.filter(m=>m.active===false).length]]), window['_smCat_'+grp]||'', 'smSetCat');
+  const chips=cmChips([['','전체',list.length]].concat(cats.map(c=>[c,c,list.filter(m=>(m.category||'기타')===c).length])).concat([['__unl','🧩 연결 필요',list.filter(m=>smIsUnlinked(m)||(m.missing||[]).length).length],['__off','판매 중지',list.filter(m=>m.active===false).length]]), window['_smCat_'+grp]||'', 'smSetCat');
   const f=window['_smCat_'+grp]||'';
-  if(f==='__off') list=list.filter(m=>m.active===false); else if(f) list=list.filter(m=>(m.category||'기타')===f);
+  if(f==='__off') list=list.filter(m=>m.active===false); else if(f==='__unl') list=list.filter(m=>smIsUnlinked(m)||(m.missing||[]).length); else if(f) list=list.filter(m=>(m.category||'기타')===f);
   const other=grp==='store'?'delivery':'store';
   const byCat={}; list.forEach(m=>{ const c=m.category||'기타'; (byCat[c]=byCat[c]||[]).push(m); });
   const rows=Object.keys(byCat).sort((a,b)=>catRank(a)-catRank(b)).map(c=>`<div class="rb-cat-divider" style="margin:16px 0 8px;">${cmEsc(c)} <span style="color:var(--sub2);font-weight:400;">${byCat[c].length}</span></div>`+byCat[c].map(m=>{
     const r=smProfit(m, ch.id, {includeFixed:false});
     const tags=[]; if(m.active===false) tags.push('<span class="badge badge-gray">판매 중지</span>');
+    if(smIsUnlinked(m)) tags.push('<span class="badge badge-red">레시피 연결 필요</span>'); else if((m.missing||[]).length) tags.push(`<span class="badge badge-orange" title="${cmEsc(m.missing.join(', '))}">일부 미연결</span>`);
     const rc=(m.parts||[]).filter(p=>p.kind==='recipe').length; if(rc>1||(m.parts||[]).some(p=>(Number(p.qty)||1)>1)) tags.push('<span class="badge badge-orange">세트·구성</span>');
     if(Object.values(m.adjust||{}).some(v=>Number(v))) tags.push('<span class="badge badge-acc">양 조정</span>');
     if((m.options||[]).length) tags.push(`<span class="badge badge-green">옵션 ${(m.options||[]).length}</span>`);
@@ -5905,7 +6109,7 @@ function smRenderPane(){
       <div class="mrow-main"><div class="mrow-title">${cmEsc(m.name)}${m.size?` <span class="badge badge-gray">${cmEsc(m.size)}</span>`:''} ${tags.join(' ')}</div>
       <div class="mrow-meta">${cmEsc((m.parts||[]).map(p=>p.kind==='recipe'?((smRecipe(p.id)||{}).name||'(삭제된 레시피)')+((smRecipe(p.id)||{}).size?' '+smRecipe(p.id).size:'')+((Number(p.qty)||1)!==1?' ×'+p.qty:''):ingName(p.id)).join(' + '))}
         · 원가율 ${r.price?pct(r.foodRate):'—'}${twin&&Number(twin.price)!==Number(m.price)?` · ${MENU_GRPS[other].label.replace(' 메뉴','')} ${comma(twin.price)}원`:''}</div></div>
-      <div class="mrow-side"><div class="mrow-side-val">${comma(m.price||0)}원</div><div class="mrow-side-sub ${r.net<0?'color-red':'color-green'}">${cmEsc(ch.name.replace(/ \(.*\)/,''))} 순이익 ${cmSigned(r.net)}</div></div>
+      <div class="mrow-side"><div class="mrow-side-val">${comma(m.price||0)}원</div><div class="mrow-side-sub ${smIsUnlinked(m)?'':r.net<0?'color-red':'color-green'}">${smIsUnlinked(m)?'원가 미입력':cmEsc(ch.name.replace(/ \(.*\)/,''))+' 순이익 '+cmSigned(r.net)}</div></div>
     </div></div>`; }).join('')).join('');
   el.innerHTML=`<div class="cm-note">${grp==='store'?'🏪 <b>매장에서 파는 메뉴</b>입니다. 레시피와 양이 다르거나(치즈 추가 등), 엣지를 기본으로 넣는 메뉴는 여기서 구성을 바꾸세요.':'🛵 <b>배달앱에서 파는 메뉴</b>입니다. 모든 배달앱이 같이 쓰고, 앱마다 가격이 다르면 메뉴 안에서 앱별 가격을 넣을 수 있어요. 엣지처럼 고르는 것은 <b>선택 옵션</b>으로 넣으세요.'} 레시피(만드는 법)를 고치면 여기 메뉴 원가도 같이 바뀝니다.</div>
     <div class="cm-toolbar"><div class="cm-search"><input type="search" id="sm-search" placeholder="🔍 메뉴·구성 검색 (초성 가능)" value="${cmEsc(q)}" oninput="smRenderPane()"></div>
@@ -5969,7 +6173,7 @@ function smRenderModal(){
   const optHtml=(m.options||[]).map((o,i)=>{ const op=smOptionProfit(m,o,ch0.id); return `<div class="sm-opt">
       <div class="sm-opthead"><input type="text" value="${cmEsc(o.name)}" placeholder="옵션 이름 (예: 치즈 엣지)" onchange="_smEdit.options[${i}].name=this.value;smRenderModal()">
       <div class="cm-in"><input type="text" inputmode="numeric" value="${commaFmt(o.price||0)}" onchange="_smEdit.options[${i}].price=unComma(this.value);smRenderModal()"><em>원</em></div>
-      <span class="${op.net<0?'neg':'pos'}">옵션 순이익 ${cmSigned(op.net)}</span><button class="btn btn-out btn-sm" onclick="_smEdit.options.splice(${i},1);smRenderModal()">✕</button></div>
+      <span class="${op.net<0?'neg':'pos'}">${(o.parts||[]).length?'옵션 순이익 '+cmSigned(op.net):'<span style="color:var(--orange)">재료 미연결</span>'}</span><button class="btn btn-out btn-sm" onclick="_smEdit.options.splice(${i},1);smRenderModal()">✕</button></div>
       ${smPartsHtml(o.parts,'opt'+i)}</div>`; }).join('');
   document.getElementById('sm-body').innerHTML=`
     <div class="cm-fgrid" style="margin-top:0;">
@@ -5979,6 +6183,8 @@ function smRenderModal(){
       <label class="cm-f"><span>판매가${grp==='delivery'?' <small>모든 배달앱 기본</small>':''}</span><div class="cm-in"><input type="text" inputmode="numeric" value="${commaFmt(m.price||0)}" oninput="this.value=commaFmt(this.value)" onchange="_smEdit.price=unComma(this.value);smRenderModal()"><em>원</em></div></label>
     </div>
     <label class="cm-toggle" style="margin-top:10px;"><input type="checkbox" ${m.active!==false?'checked':''} onchange="_smEdit.active=this.checked"><span>판매 중 (끄면 원가 분석에서 빠짐)</span></label>
+    ${m.note?`<div class="cm-note" style="margin-top:10px;">📝 ${cmEsc(m.note)}</div>`:''}
+    ${(m.missing||[]).length?`<div class="cm-note warn">🧩 앱에 레시피·재료가 없어 원가에 빠진 항목: <b>${cmEsc(m.missing.join(', '))}</b> — 레시피를 등록한 뒤 아래 ①에서 검색해 넣고, 넣은 항목은 <a href="#" onclick="_smEdit.missing=[];smRenderModal();return false;">이 알림 지우기</a></div>`:''}
     <div class="cm-sub">① 구성 <small>— 레시피 × 개수 (세트는 여러 개), 음료 등 재료도 바로 추가 가능</small></div>
     <div class="sm-parts">${smPartsHtml(m.parts,'main')}</div>
     <div class="cm-sub">② 레시피와 다른 양 <small>— 예: 매장은 치즈를 더 줌. 숫자를 바꾸면 이 메뉴에만 적용</small></div>
@@ -6001,7 +6207,7 @@ function smAddEdgeOptions(){
   smRenderModal();
 }
 function smSaveEdit(){
-  const m=_smEdit; if(!m.name){ alert('메뉴 이름을 입력하세요.'); return; } if(!(m.parts||[]).length){ alert('구성(레시피)을 하나 이상 넣으세요.'); return; }
+  const m=_smEdit; if(!m.name){ alert('메뉴 이름을 입력하세요.'); return; } if(!(m.parts||[]).length && !confirm('구성(레시피)이 비어 있어요. 원가 없이 저장할까요? (원가 분석에서 "레시피 연결 필요"로 따로 표시됩니다)')) return;
   const idx=salesMenus.findIndex(x=>x.id===m.id); if(idx>=0) salesMenus[idx]=m; else salesMenus.push(m);
   smSave(); closeModal('sm-modal'); renderRecipes(); appToast('저장했어요 — 원가 분석에 바로 반영됩니다');
 }
@@ -13472,7 +13678,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD='2026-11-28-05';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD='2026-11-28-06';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
@@ -13923,7 +14129,7 @@ function initSyncOnBoot(){
 (function(){ var d=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'}); var t=document.getElementById('topbar-date'); if(t)t.textContent=d; var f=document.getElementById('float-date'); if(f)f.textContent=d; })();
 applyAppTheme(appTheme);
 try{ mkFixSetTotals(); }catch(_){}
-try{ cmInit(); smInit(); }catch(e){ console.error('cmInit',e); }
+try{ cmInit(); smInit(); smApplyBoardOnce(); }catch(e){ console.error('cmInit',e); }
 renderDashboard();
 registerServiceWorker();
 initUpdateCheck();
