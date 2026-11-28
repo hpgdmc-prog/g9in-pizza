@@ -1164,6 +1164,8 @@ img{max-width:100%;height:auto;}
 .dash-bep>div{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 11px;}
 .dash-bep span{display:block;font-size:11px;color:var(--sub);} .dash-bep b{font-size:16px;font-weight:800;}
 @media(max-width:768px){#dash-panels,#dash-panels2{grid-template-columns:1fr!important;}}
+
+.cm-acthint{margin-top:10px;font-size:12px;color:var(--sub);background:var(--bg);border-radius:8px;padding:8px 10px;line-height:1.6;}
 </style>
 </head>
 <body>
@@ -5756,10 +5758,18 @@ function cmChannelsHtml(){
         <label class="cm-switch" title="사용 여부"><input type="checkbox" ${ch.enabled?'checked':''} onchange="cmToggleChannel('${ch.id}',this.checked)"><i></i></label>
         ${ch.custom?`<button class="btn btn-out btn-sm" onclick="cmDeleteChannel('${ch.id}')">삭제</button>`:''}</div>
       </div>
-      ${ch.enabled?`<div class="cm-fgrid">${fields.map(f=>cmFieldHtml(ch,f)).join('')}</div>`:'<div class="cm-offmsg">사용 안 함 — 켜면 원가 분석에 나타납니다</div>'}
+      ${ch.enabled?`<div class="cm-fgrid">${fields.map(f=>cmFieldHtml(ch,f)).join('')}</div>${ch.type==='delivery'?cmActualHint(ch):''}`:'<div class="cm-offmsg">사용 안 함 — 켜면 원가 분석에 나타납니다</div>'}
     </div>`; }).join('')}
   <div class="cm-addch"><b>+ 채널 추가</b> <button class="btn btn-out btn-sm" onclick="cmAddChannel('delivery')">배달앱</button><button class="btn btn-out btn-sm" onclick="cmAddChannel('store')">매장형 (예: 2호점·행사)</button></div>
   ${sample?`<div class="cm-note" style="margin-top:14px;">각 채널 오른쪽 위 숫자 = <b>${cmEsc(sample.name)}</b> 1개를 팔았을 때 순이익 (고정비 제외)</div>`:''}`;
+}
+function cmActualHint(ch){
+  const a=(typeof stlLatestActual==='function')?stlLatestActual(ch.id):null;
+  if(!a) return `<div class="cm-acthint">📄 정산서를 [매출 정산]에 올리면 실제 수수료율과 자동으로 비교해 드려요.</div>`;
+  const e=stlExpectedRate(ch); const gap=a.total-(e.mid+e.pay+e.etc);
+  return `<div class="cm-acthint">📄 ${a.month} 정산서 실제: 중개 <b>${a.mid.toFixed(1)}%</b> · 결제 <b>${a.pay.toFixed(1)}%</b> · 광고·배달·기타 <b>${a.etc.toFixed(1)}%</b> = 총 <b>${a.total.toFixed(1)}%</b>
+    <span style="color:${Math.abs(gap)<1?'var(--green)':gap>0?'var(--red)':'var(--orange)'};">(${Math.abs(gap)<1?'설정과 비슷 ✓':'설정 대비 '+(gap>0?'+':'')+gap.toFixed(1)+'%p'})</span>
+    <button class="btn btn-out btn-sm" style="margin-left:6px;" onclick="stlMonth='${a.month}';navigate('settlement')">정산 보기</button></div>`;
 }
 function cmSampleRecipe(){ return recipes.find(r=>/페퍼로니/.test(r.name)&&/L/.test(r.size||'')) || recipes.find(r=>r.category==='피자'&&Number(r.price)>0) || recipes.find(r=>Number(r.price)>0); }
 function cmRefreshPreview(){
@@ -12142,26 +12152,70 @@ function renderMilkitCosts(){
 /* ============================
    매출 정산 (Settlement)
    ============================ */
-const STL_PLATFORMS = [
+const STL_PLATFORMS_BASE = [
   {id:'baemin',  name:'배달의민족'},
   {id:'coupang', name:'쿠팡이츠'},
   {id:'yogiyo',  name:'요기요'},
   {id:'ttangyeo',name:'땡겨요'},
   {id:'mukkebi', name:'먹깨비'},
 ];
+/* 정산 대상 배달앱 = [판매 채널 · 원가 설정]에서 켠 배달 채널 (이름·추가·끄기가 그대로 반영) */
+function stlPlatforms(){
+  try{ if(typeof costModel!=='undefined' && costModel && costModel.channels){ const l=cmChannels().filter(c=>c.type==='delivery').map(c=>({id:c.id, name:c.name})); if(l.length) return l; } }catch(_){}
+  return STL_PLATFORMS_BASE;
+}
+/* 가장 최근 정산서의 실제 수수료율 (채널 설정과 비교용) */
+function stlLatestActual(chId){
+  const months=Object.keys(settlements||{}).sort().reverse();
+  for(const m of months){ const v=(settlements[m].platforms||{})[chId]; if(v && Number(v.sales)>0 && ((v.feeMid||0)+(v.feePay||0)+(v.feeEtc||0))>0){
+    const S=Number(v.sales); return {month:m, sales:S, mid:(v.feeMid||0)/S*100, pay:(v.feePay||0)/S*100, etc:(v.feeEtc||0)/S*100, total:((v.feeMid||0)+(v.feePay||0)+(v.feeEtc||0))/S*100}; } }
+  return null;
+}
+/* 채널 설정 기준 예상 차감률 (% of 매출): 중개+결제+기타 + 건당 배달비·쿠폰 ÷ 평균주문 */
+function stlExpectedRate(ch){
+  const per=((Number(ch.ownerDeliveryFee)||0)-(Number(ch.customerTip)||0)+(Number(ch.couponPerOrder)||0));
+  const avg=Number(ch.avgOrder)||0;
+  return {mid:Number(ch.commissionPct)||0, pay:Number(ch.paymentFeePct)||0, etc:(Number(ch.otherPct)||0)+(avg>0?Math.max(per,0)/avg*100:0)};
+}
+function stlFeeCheckHtml(rec){
+  const rows=stlPlatforms().map(p=>{ const v=rec.platforms[p.id]||{}; const S=Number(v.sales)||0; const ch=cmChannel(p.id); if(!S||!ch) return '';
+    const fee=(v.feeMid||0)+(v.feePay||0)+(v.feeEtc||0); if(!fee) return '';
+    const a={mid:(v.feeMid||0)/S*100, pay:(v.feePay||0)/S*100, etc:(v.feeEtc||0)/S*100}; const e=stlExpectedRate(ch);
+    const at=a.mid+a.pay+a.etc, et=e.mid+e.pay+e.etc, gap=at-et;
+    const cell=(x,y)=>`<td class="num">${x.toFixed(1)}%<small style="display:block;color:var(--sub2);">설정 ${y.toFixed(1)}%</small></td>`;
+    return `<tr><td style="font-weight:700;">${cmEsc(p.name)}</td>${cell(a.mid,e.mid)}${cell(a.pay,e.pay)}${cell(a.etc,e.etc)}
+      <td class="num" style="font-weight:800;color:${Math.abs(gap)<1?'var(--green)':gap>0?'var(--red)':'var(--orange)'};">${at.toFixed(1)}%<small style="display:block;font-weight:500;">${Math.abs(gap)<1?'설정과 비슷 ✓':(gap>0?'설정보다 '+gap.toFixed(1)+'%p 더 나감':'설정보다 '+(-gap).toFixed(1)+'%p 덜 나감')}</small></td>
+      <td><button class="btn btn-out btn-sm" onclick="stlApplyActualRates('${p.id}')">설정에 반영</button></td></tr>`; }).join('');
+  if(!rows) return '';
+  return `<div class="stl-block">
+    <div class="stl-block-hd"><h4>📐 정산서 vs 채널 설정 점검</h4><button class="btn btn-out btn-sm" onclick="navigate('fees');cmSetTab('channels')">채널 설정 열기</button></div>
+    <div class="stl-block-desc">정산서에서 실제로 빠진 수수료 비율과, <b>원가 분석에 쓰는 채널 설정</b>을 비교합니다. 차이가 크면 메뉴별 순이익이 실제와 달라요. <b>[설정에 반영]</b>을 누르면 중개·결제 수수료율이 실제 값으로 바뀝니다(광고·배달비 등 기타는 내용이 섞여 있어 참고만).</div>
+    <div class="stl-scroll"><table class="stl-tbl" style="min-width:620px;"><thead><tr><th>배달앱</th><th>중개</th><th>결제</th><th>광고·배달·기타</th><th>총 차감률</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  </div>`;
+}
+function stlApplyActualRates(chId){
+  const rec=stlGetRecord(stlMonth); const v=rec.platforms[chId]||{}; const S=Number(v.sales)||0; const ch=cmChannel(chId); if(!S||!ch) return;
+  const before={c:ch.commissionPct, p:ch.paymentFeePct};
+  const r1=x=>Math.round(x*10)/10;
+  if(v.feeMid>0) ch.commissionPct=r1(v.feeMid/S*100);
+  if(v.feePay>0) ch.paymentFeePct=r1(v.feePay/S*100);
+  ch.monthlySales=S;
+  cmSave(); stlBuildBody();
+  appUndoToast(`${ch.name}: 중개 ${ch.commissionPct}% · 결제 ${ch.paymentFeePct}%로 설정했어요`, ()=>{ ch.commissionPct=before.c; ch.paymentFeePct=before.p; cmSave(); stlBuildBody(); });
+}
 let settlements = DB.load('settlements', {});   // { 'YYYY-MM': record }
 let stlMonth = '';
 
 function stlBlankRecord(month){
   const plat={};
-  STL_PLATFORMS.forEach(p=>plat[p.id]={sales:0,feeMid:0,feePay:0,feeEtc:0,deposit:0});
+  stlPlatforms().forEach(p=>plat[p.id]={sales:0,feeMid:0,feePay:0,feeEtc:0,deposit:0});
   return { month, posDaily:[], posExcel:null, posExcelTotal:0, platforms:plat, card:{fee:0,deposit:0}, memo:'', locked:false };
 }
 function stlGetRecord(month){
   if(!settlements[month]) settlements[month]=stlBlankRecord(month);
   const r=settlements[month];
   if(!r.platforms) r.platforms={};
-  STL_PLATFORMS.forEach(p=>{ if(!r.platforms[p.id]) r.platforms[p.id]={sales:0,feeMid:0,feePay:0,feeEtc:0,deposit:0}; });
+  stlPlatforms().forEach(p=>{ if(!r.platforms[p.id]) r.platforms[p.id]={sales:0,feeMid:0,feePay:0,feeEtc:0,deposit:0}; });
   if(!r.posDaily) r.posDaily=[];
   if(!r.card) r.card={fee:0,deposit:0};
   if(typeof r.posExcelTotal!=='number') r.posExcelTotal=0;
@@ -12220,7 +12274,7 @@ function stlBuildBody(){
       <td><button class="btn btn-out btn-sm" style="padding:3px 8px;" onclick="stlDelPosRow(${i})">✕</button></td>
     </tr>`).join('');
 
-  const platRows = STL_PLATFORMS.map(p=>{
+  const platRows = stlPlatforms().map(p=>{
     const v=rec.platforms[p.id]||{};
     return `<tr>
       <td style="font-weight:700;color:var(--acc-dark);">${p.name}</td>
@@ -12268,7 +12322,7 @@ function stlBuildBody(){
         </div>
         <div style="background:var(--bg2);border-radius:9px;padding:10px 13px;">
           <div style="font-size:12px;font-weight:700;margin-bottom:2px;">🛵 배달앱 정산 파일 <span style="color:var(--sub2);font-weight:400;">— 수수료·정산금 (매출은 위 POS 리포트에서 자동)</span></div>
-          ${STL_PLATFORMS.map(p=>{
+          ${stlPlatforms().map(p=>{
             const pl=rec.platforms[p.id]||{};
             const st = pl.loaded ? `<span style="color:var(--green);font-weight:600;">정산금 ${comma(pl.settlement||0)}원</span>`
                      : pl.file ? `<span style="color:var(--acc-dark);">📎 첨부됨(수기)</span>`
@@ -12325,7 +12379,9 @@ function stlBuildBody(){
           <tfoot><tr><td>합계</td><td class="num" id="stl-p-tsales">0</td><td class="num" id="stl-p-tfee">0</td><td></td><td></td><td class="num" id="stl-p-texp">0</td><td class="num" id="stl-p-tdep">0</td><td id="stl-p-tchip"></td></tr></tfoot>
         </table>
       </div>
+      <div class="stl-block-desc" style="margin:8px 0 0;">배달앱 목록은 <a href="#" onclick="navigate('fees');cmSetTab('channels');return false;">판매 채널 설정</a>에서 켠 배달 채널을 따릅니다. 새 앱을 추가하면 여기에도 자동으로 생겨요.</div>
     </div>
+    <div id="stl-feecheck"></div>
 
     <!-- 카드 정산 -->
     <div class="stl-block">
@@ -12372,7 +12428,7 @@ function stlSync(){
     d.transfer=stlNum('stl-pos-'+i+'-transfer'); d.etc=stlNum('stl-pos-'+i+'-etc');
   });
   rec.posExcelTotal=stlNum('stl-pos-exceltotal');
-  STL_PLATFORMS.forEach(p=>{
+  stlPlatforms().forEach(p=>{
     rec.platforms[p.id]={
       sales:stlNum('stl-p-'+p.id+'-sales'), feeMid:stlNum('stl-p-'+p.id+'-feeMid'),
       feePay:stlNum('stl-p-'+p.id+'-feePay'), feeEtc:stlNum('stl-p-'+p.id+'-feeEtc'),
@@ -12412,9 +12468,10 @@ function stlRefreshDerived(){
     } else diffEl.textContent='';
   }
 
+  const fc=document.getElementById('stl-feecheck'); if(fc) fc.innerHTML=stlFeeCheckHtml(rec);
   // 배달앱
   let tSales=0,tFee=0,tExp=0,tDep=0;
-  STL_PLATFORMS.forEach(p=>{
+  stlPlatforms().forEach(p=>{
     const v=rec.platforms[p.id];
     const fee=(v.feeMid||0)+(v.feePay||0)+(v.feeEtc||0);
     const exp=(v.sales||0)-fee;
@@ -12445,12 +12502,12 @@ function stlRefreshDerived(){
   }
 
   // 요약
-  const platGap = STL_PLATFORMS.reduce((s,p)=>{const v=rec.platforms[p.id]; const exp=(v.sales||0)-((v.feeMid||0)+(v.feePay||0)+(v.feeEtc||0)); return s+(v.deposit?exp-v.deposit:0);},0);
+  const platGap = stlPlatforms().reduce((s,p)=>{const v=rec.platforms[p.id]; const exp=(v.sales||0)-((v.feeMid||0)+(v.feePay||0)+(v.feeEtc||0)); return s+(v.deposit?exp-v.deposit:0);},0);
   const cardGap = (rec.card.buyLoaded||rec.card.depLoaded) ? 0 : (rec.card.deposit ? cardExp-rec.card.deposit : 0);
   const totalGap = Math.round(platGap+cardGap);
   // POS 리포트가 있으면 배민·요기요·쿠팡은 POS총액에 포함 → 중복합산 방지.
   // 단 땡겨요·먹깨비는 POS에 안 잡히므로 그 매출만 더한다.
-  const extraSales = STL_PLATFORMS.filter(p=>STL_POS_PLATFORMS.indexOf(p.id)<0)
+  const extraSales = stlPlatforms().filter(p=>STL_POS_PLATFORMS.indexOf(p.id)<0)
     .reduce((s,p)=>s+(rec.platforms[p.id].sales||0),0);
   const totalSales = pos.fromReport ? (pos.total + mk.total + extraSales) : (pos.total + tSales + mk.total);
   set('stl-s-pos', comma(pos.total)+'원'); set('stl-s-plat', comma(tSales)+'원');
@@ -12518,7 +12575,7 @@ function stlImportPosReport(input){
     const rec=stlGetRecord(stlMonth);
     rec.posReport={total:pick('결제금액'),cash:pick('현금'),card:pick('카드'),qr:pick('QR결제'),transfer:pick('계좌이체'),etc:pick('기타'),
       acquirers:{baemin:pick('배달의민족'),yogiyo:pick('요기요'),coupang:pick('쿠팡이츠'),ttangyeo:pick('땡겨요'),mukkebi:pick('먹깨비')}};
-    STL_PLATFORMS.forEach(p=>{ const g=rec.posReport.acquirers[p.id]; if(g) rec.platforms[p.id].sales=g; });
+    stlPlatforms().forEach(p=>{ const g=rec.posReport.acquirers[p.id]; if(g) rec.platforms[p.id].sales=g; });
     DB.save('settlements',settlements); stlBuildBody();
     alert('✅ POS 매출리포트 반영 완료\n총매출 '+comma(rec.posReport.total)+'원\n(배민 '+comma(rec.posReport.acquirers.baemin)+' · 요기요 '+comma(rec.posReport.acquirers.yogiyo)+' · 쿠팡 '+comma(rec.posReport.acquirers.coupang)+')');
   });
@@ -12590,7 +12647,7 @@ function stlImportPlatform(pid, input){
   if(pid==='ttangyeo'){ stlImportTtangyeo(input); return; }
   if(pid==='mukkebi'){ stlImportMukkebi(input); return; }
   const rec=stlGetRecord(stlMonth);
-  const pname=(STL_PLATFORMS.find(p=>p.id===pid)||{}).name||pid;
+  const pname=(stlPlatforms().find(p=>p.id===pid)||{}).name||pid;
   const rd=new FileReader();
   rd.onload=e=>{
     let wb;
@@ -12760,7 +12817,7 @@ function _stlApply_pos(wb){ const ws=wb.Sheets['결제 합계']; if(!ws) return 
   const pick=n=>{const i=hdr.indexOf(n); return i>=0?stlNumV(val[i]):0;}; const rec=stlGetRecord(stlMonth);
   rec.posReport={total:pick('결제금액'),cash:pick('현금'),card:pick('카드'),qr:pick('QR결제'),transfer:pick('계좌이체'),etc:pick('기타'),
     acquirers:{baemin:pick('배달의민족'),yogiyo:pick('요기요'),coupang:pick('쿠팡이츠'),ttangyeo:pick('땡겨요'),mukkebi:pick('먹깨비')}};
-  STL_PLATFORMS.forEach(p=>{ const g=rec.posReport.acquirers[p.id]; if(g) rec.platforms[p.id].sales=g; });
+  stlPlatforms().forEach(p=>{ const g=rec.posReport.acquirers[p.id]; if(g) rec.platforms[p.id].sales=g; });
   return '총매출 '+comma(rec.posReport.total)+'원'; }
 function _stlApply_cardBuy(wb){ const r=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
   const hi=_stlFindHeaderRow(r,'매입합계'); if(hi<0) return null; const hdr=r[hi].map(x=>String(x).trim());
@@ -12823,9 +12880,16 @@ function _stlSingle(input, type){
       if(type==='baemin'){ const rec=stlGetRecord(stlMonth); rec.platforms.baemin.file={name:file.name,at:todayStr()}; DB.save('settlements',settlements); stlBuildBody();
         alert('🔒 배민 파일은 암호화되어 앱에서 바로 못 엽니다.\n① 엑셀에서 열기(암호 850504 등) → ② [파일 > 정보 > 통합문서 보호 > 암호 설정]에서 암호 지우고 저장 → ③ 다시 업로드하면 자동 인식.\n또는 정산금을 아래 표에 직접 입력하세요.'); return; }
       alert('파일을 열 수 없습니다(암호화 등). 표에 직접 입력하세요.'); return; }
-    const fn=_STL_APPLY[type]; if(!fn){ alert('종류를 인식하지 못했습니다.'); return; }
+    let fn=_STL_APPLY[type];
+    if(!fn && stlPlatforms().some(p=>p.id===type)){
+      // 직접 추가한 배달앱 — 범용 인식(정산금·매출 열을 찾아 합산)
+      fn=wb2=>{ const g=_stlGenericSettle(wb2); if(!g.settle) return null; const pl=stlGetRecord(stlMonth).platforms[type];
+        if(g.sales) pl.sales=g.sales; pl.settlement=g.settle; pl.deposit=g.settle; if(!(pl.feeMid||pl.feePay)) pl.feeEtc=Math.max(0,(pl.sales||0)-g.settle); pl.loaded=true; return '정산금 '+comma(g.settle)+'원'; };
+      _STL_LABEL[type]=(cmChannel(type)||{}).name||type;
+    }
+    if(!fn){ alert('종류를 인식하지 못했습니다.'); return; }
     let msg=null; try{ msg=fn(wb); }catch(e){}
-    if(_STL_PLAT_IDS.indexOf(type)>=0) stlGetRecord(stlMonth).platforms[type].file={name:file.name,at:todayStr()};
+    if(_STL_PLAT_IDS.indexOf(type)>=0 || stlPlatforms().some(p=>p.id===type)) stlGetRecord(stlMonth).platforms[type].file={name:file.name,at:todayStr()};
     DB.save('settlements',settlements); stlBuildBody();
     alert(msg? ('✅ '+_STL_LABEL[type]+' 반영\n'+msg) : '⚠️ 값을 인식하지 못했습니다. 표에 직접 입력하세요.');
   });
@@ -13073,7 +13137,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD='2026-11-28-01';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD='2026-11-28-02';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
