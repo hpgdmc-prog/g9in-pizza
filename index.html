@@ -1199,6 +1199,8 @@ img{max-width:100%;height:auto;}
   .sm-adjrow{grid-template-columns:1fr 100px;} .sm-adjrow small{grid-column:1;} .sm-adjrow b{grid-column:2;}
   .sm-opthead{grid-template-columns:1fr 100px auto;} .sm-opthead span{grid-column:1/4;}
 }
+
+.mm-ver{grid-column:1/-1;background:none;border:1px dashed var(--border-strong);border-radius:12px;padding:10px;font:inherit;font-size:12px;color:var(--sub);cursor:pointer;margin-top:6px;}
 </style>
 </head>
 <body>
@@ -1264,7 +1266,7 @@ img{max-width:100%;height:auto;}
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/></svg></span>설정
     </div>
   </nav>
-  <div id="sidebar-footer">v2.0 · 지구인피자 © 2026</div>
+  <div id="sidebar-footer" onclick="appCheckUpdateNow()" style="cursor:pointer;" title="눌러서 업데이트 확인">v2.0 · 지구인피자 © 2026<br><span class="app-ver"></span> · <u>업데이트 확인</u></div>
 </aside>
 <div id="sidebar-overlay" onclick="closeSidebar()"></div>
 <button id="menu-fab" onclick="toggleSidebar()" aria-label="메뉴 열기" title="메뉴"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -3638,6 +3640,7 @@ function openMobileMenu(){
     const sec=m[1]; const icon=el.querySelector('.nav-icon')?el.querySelector('.nav-icon').innerHTML:''; const label=el.textContent.trim();
     html+=`<button class="mm-tile${sec===cur?' active':''}" onclick="navigate('${sec}');closeMobileMenu()">${icon}<span>${label}</span></button>`;
   });
+  html+=`<button class="mm-ver" onclick="closeMobileMenu();appCheckUpdateNow()"><span class="app-ver">버전 ${APP_BUILD}</span> · 업데이트 확인</button>`;
   grid.innerHTML=html;
   document.getElementById('mm-backdrop').classList.add('open');
   document.getElementById('mm-sheet').classList.add('open');
@@ -13469,7 +13472,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD='2026-11-28-04';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD='2026-11-28-05';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
@@ -13505,7 +13508,17 @@ function appApplyUpdate(btn){
     else done();
   }catch(_){ done(); }
 }
+/* 지금 버전 표시 + 수동 업데이트 확인 */
+function appShowVersion(){ document.querySelectorAll('.app-ver').forEach(e=>e.textContent='버전 '+APP_BUILD); }
+async function appCheckUpdateNow(){
+  appToast('업데이트 확인 중…');
+  const remote=await _updRemoteBuild();
+  if(!remote){ appToast('인터넷 연결을 확인해 주세요'); return; }
+  if(remote!==APP_BUILD){ _updShown=false; showUpdateBanner(); appToast('새 버전('+remote+')이 있어요 — 위 [업데이트]를 눌러주세요'); }
+  else appToast('최신 버전이에요 ('+APP_BUILD+')');
+}
 function initUpdateCheck(){
+  appShowVersion();
   if(!location.protocol.startsWith('http')) return;   // file:// 로컬 열람 등은 제외
   setTimeout(_updCheck, 3000);       // 로드 직후 한 번(캐시로 옛 버전이 떠 있으면 바로 알림)
   setInterval(_updCheck, 60000);     // 1분마다
