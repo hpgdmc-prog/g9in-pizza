@@ -990,6 +990,160 @@ img{max-width:100%;height:auto;}
   .rb-sheet-hd h3{font-size:20px;}
   .rb-stat{min-width:0;}
 }
+/* ===== 원가·채널 v2 (cm-*) ===== */
+.cm-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+.cm-toolbar select,.cm-search input{padding:9px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:13.5px;background:var(--card);color:var(--text);}
+.cm-search{flex:1 1 240px;min-width:200px;}
+.cm-search input{width:100%;font-size:14.5px;}
+.cm-search input:focus,.cm-toolbar select:focus{outline:none;border-color:var(--acc);}
+.cm-toggle{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-size:13px;cursor:pointer;user-select:none;white-space:nowrap;}
+.cm-toggle input{accent-color:var(--acc);width:16px;height:16px;}
+.cm-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;}
+.cm-chips::-webkit-scrollbar{display:none;}
+.cm-chip{flex-shrink:0;border:1px solid var(--border-strong);background:var(--card);color:var(--sub);border-radius:20px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.cm-chip span{font-weight:500;opacity:.7;font-size:11px;}
+.cm-chip.on{background:var(--acc);border-color:var(--acc);color:#fff;}
+.cm-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 10px;}
+.cm-sum>div{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;}
+.cm-sum span{display:block;font-size:11px;color:var(--sub);margin-bottom:3px;}
+.cm-sum small{font-size:10px;color:var(--sub2);}
+.cm-sum b{font-size:17px;font-weight:800;}
+.neg{color:var(--red)!important;} .pos{color:var(--green);} .warn{color:var(--orange);}
+.cm-note{background:var(--acc-pale);color:var(--acc-dark);border-radius:10px;padding:10px 13px;font-size:12.5px;line-height:1.6;margin-bottom:10px;}
+.cm-note.warn{background:#FFF4E0;color:#8A5300;}
+.cm-rows{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.cm-row{display:grid;grid-template-columns:minmax(0,2.3fr) 1fr 0.9fr 1fr 1.2fr;gap:8px;align-items:center;padding:11px 14px;cursor:pointer;}
+.cm-row>div{text-align:right;font-size:13.5px;}
+.cm-row>div:first-child{text-align:left;}
+.cm-head{background:var(--bg2);cursor:default;font-size:11.5px!important;color:var(--sub);font-weight:700;padding:8px 14px;}
+.cm-head>div{font-size:11.5px!important;} .cm-head small{display:block;font-size:9.5px;font-weight:400;}
+.cm-item{border-top:1px solid var(--border);}
+.cm-item:hover>.cm-row{background:var(--bg);}
+.cm-item.open>.cm-row{background:var(--acc-pale);}
+.cm-name b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cm-name small{font-size:11px;color:var(--sub2);}
+.cm-net{font-weight:800;} .cm-net small{display:block;font-size:11px;font-weight:600;opacity:.8;}
+.cm-detail{padding:4px 14px 16px;background:var(--acc-pale);}
+.cm-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.cm-lines{background:var(--card);border-radius:12px;padding:6px 12px;border:1px solid var(--border);}
+.cm-line{display:grid;grid-template-columns:1fr auto 52px;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--border);font-size:13px;}
+.cm-line small{display:block;font-size:10.5px;color:var(--sub2);}
+.cm-line i{font-style:normal;font-size:11px;color:var(--sub2);text-align:right;}
+.cm-line.g-fixed span{color:var(--p2);} .cm-line.g-fixed span::before{content:'🏠 ';}
+.cm-line.total{border-bottom:none;font-weight:700;}
+.cm-line.net{border:none;background:#EAF2EA;margin:4px -12px -6px;padding:10px 12px;border-radius:0 0 12px 12px;font-weight:800;}
+.cm-line.net.neg{background:#F5E6E6;}
+.cm-sub{font-size:12.5px;font-weight:700;color:var(--p2);margin:10px 0 6px;}
+.cm-sub small{font-weight:400;color:var(--sub2);}
+.cm-minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;}
+.cm-mini{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:7px 9px;}
+.cm-mini.cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;}
+.cm-mini span{display:block;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cm-mini b{font-size:14px;} .cm-mini small{display:block;font-size:10.5px;color:var(--sub2);}
+.cm-whatif{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.cm-whatif input{width:120px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;}
+.cm-wi-out{font-size:13px;}
+.cm-sug{margin-top:10px;background:var(--card);border:1px dashed var(--acc);border-radius:10px;padding:8px 11px;font-size:13px;}
+.cm-sug small{color:var(--sub2);}
+.cm-packsel select{width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:12.5px;background:var(--card);}
+.cm-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;}
+.cm-cmp-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--card);-webkit-overflow-scrolling:touch;}
+.cm-cmp{border-collapse:collapse;width:100%;font-size:13px;}
+.cm-cmp th{background:var(--bg2);font-size:11.5px;color:var(--sub);padding:8px 10px;white-space:nowrap;text-align:right;position:sticky;top:0;}
+.cm-cmp th:first-child,.cm-cmp td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;min-width:130px;}
+.cm-cmp th:first-child{background:var(--bg2);}
+.cm-cmp td{padding:8px 10px;border-top:1px solid var(--border);text-align:right;white-space:nowrap;cursor:pointer;}
+.cm-cmp td small{display:block;font-size:10.5px;color:var(--sub2);}
+.cm-cmp td.best b{color:var(--green);text-decoration:underline;text-underline-offset:3px;}
+.cm-ruletbl td,.cm-mtbl td{cursor:default;}
+.cm-ruletbl select{padding:6px 8px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:12px;max-width:190px;background:var(--card);}
+.cm-tabs{position:relative;flex-wrap:wrap;}
+.cm-saved{margin-left:auto;align-self:center;font-size:12px;color:var(--green);opacity:0;transition:opacity .3s;font-weight:700;}
+.cm-saved.on{opacity:1;}
+.cm-chcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;}
+.cm-chcard.off{opacity:.65;}
+.cm-chhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+.cm-chname{display:flex;align-items:center;gap:8px;min-width:0;flex:1;}
+.cm-chico{font-size:20px;}
+.cm-chname input{border:1px solid transparent;background:transparent;font:inherit;font-size:16px;font-weight:800;padding:4px 6px;border-radius:8px;min-width:0;width:100%;max-width:260px;color:var(--text);}
+.cm-chname input:hover,.cm-chname input:focus{border-color:var(--border);outline:none;background:var(--bg);}
+.cm-chright{display:flex;align-items:center;gap:10px;}
+.cm-chprev{font-size:12.5px;color:var(--sub);} .cm-chprev small{color:var(--sub2);}
+.cm-switch{position:relative;display:inline-block;width:44px;height:26px;flex-shrink:0;}
+.cm-switch input{opacity:0;width:0;height:0;}
+.cm-switch i{position:absolute;inset:0;background:var(--border-strong);border-radius:13px;transition:.2s;cursor:pointer;}
+.cm-switch i::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.cm-switch input:checked+i{background:var(--acc);}
+.cm-switch input:checked+i::after{transform:translateX(18px);}
+.cm-fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:12px;}
+.cm-f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--sub);font-weight:600;}
+.cm-f small{display:block;font-weight:400;color:var(--sub2);font-size:10.5px;}
+.cm-f>input,.cm-f>select{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:14px;background:var(--card);color:var(--text);}
+.cm-in{display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;background:var(--card);overflow:hidden;}
+.cm-in input{flex:1;min-width:0;border:none;padding:8px 10px;font:inherit;font-size:14px;font-weight:600;background:transparent;text-align:right;color:var(--text);}
+.cm-in input:focus{outline:none;} .cm-in:focus-within{border-color:var(--acc);}
+.cm-in em{font-style:normal;font-size:11.5px;color:var(--sub2);padding-right:10px;white-space:nowrap;}
+.cm-offmsg{color:var(--sub2);font-size:12.5px;padding:8px 0;}
+.cm-addch{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1.5px dashed var(--border-strong);border-radius:14px;font-size:13px;}
+.cm-kits{display:flex;flex-direction:column;gap:8px;}
+.cm-kit{background:var(--card);border:1px solid var(--border);border-radius:12px;}
+.cm-kit.open{border-color:var(--acc);}
+.cm-kithead{display:grid;grid-template-columns:1fr auto 20px;gap:4px 10px;align-items:center;padding:10px 14px;cursor:pointer;}
+.cm-kithead small{grid-column:1/3;font-size:11px;color:var(--sub2);}
+.cm-kithead .num{font-weight:800;}
+.cm-caret{grid-row:1/3;grid-column:3;color:var(--sub2);font-size:11px;}
+.cm-kitbody{padding:0 14px 14px;border-top:1px solid var(--border);}
+.cm-kitbody>.cm-f{margin:10px 0;}
+.cm-kitrow{display:grid;grid-template-columns:1fr 64px 26px 70px auto;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--border);font-size:13px;}
+.cm-kitrow input{padding:5px 6px;border:1px solid var(--border);border-radius:6px;font:inherit;text-align:right;width:100%;}
+.cm-kitrow em{font-style:normal;font-size:11px;color:var(--sub2);}
+.cm-kitrow b{text-align:right;}
+.cm-kitadd{position:relative;margin-top:8px;}
+.cm-kitadd input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;}
+.cm-ac{position:absolute;left:0;right:0;top:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow-md);z-index:20;max-height:260px;overflow:auto;}
+.cm-ac:empty{display:none;}
+.cm-ac>div{padding:8px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border);}
+.cm-ac>div:hover{background:var(--acc-pale);}
+.cm-ac small{color:var(--sub2);}
+.cm-acnone{cursor:default!important;color:var(--sub2);}
+.cm-fixlist{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;}
+.cm-fixrow{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:center;padding:5px 0;}
+.cm-fixrow>input,.cm-fixrow>select{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:13.5px;background:var(--card);min-width:0;}
+.cm-fixadd{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.cm-fixtotal{text-align:right;margin-top:10px;font-size:13px;color:var(--sub);} .cm-fixtotal b{font-size:17px;color:var(--text);}
+.cm-radio{display:flex;flex-direction:column;gap:6px;}
+.cm-radio label{display:grid;grid-template-columns:22px 1fr;gap:2px 6px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:13.5px;}
+.cm-radio label input{accent-color:var(--acc);width:17px;height:17px;grid-row:1/3;}
+.cm-radio small{color:var(--sub2);font-size:11.5px;}
+.cm-radio label:has(input:checked){border-color:var(--acc);background:var(--acc-pale);}
+.cm-mtbl .cm-in{min-width:130px;}
+.cm-bepcard{margin-top:16px;background:linear-gradient(135deg,var(--card),var(--acc-pale));border:1px solid var(--border);border-radius:14px;padding:14px 16px;}
+.cm-bepgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.cm-bepgrid span{display:block;font-size:11.5px;color:var(--sub);} .cm-bepgrid b{font-size:18px;font-weight:800;} .cm-bepgrid small{display:block;font-size:10.5px;color:var(--sub2);}
+.cm-linkcard{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 15px;margin-bottom:14px;cursor:pointer;}
+.cm-linkcard:hover{border-color:var(--acc);}
+.cm-linkcard small{display:block;font-size:11.5px;color:var(--sub2);font-weight:400;margin-top:2px;}
+.cm-linkcard>span{color:var(--acc);font-weight:700;font-size:13px;white-space:nowrap;}
+.cm-linksum{font-size:12px;color:var(--sub);margin-top:5px;}
+@media(max-width:768px){
+  .cm-sum{grid-template-columns:1fr 1fr;}
+  .cm-detail-grid{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  .cm-toolbar select{flex:1 1 45%;}
+  .cm-toggle{flex:1 1 45%;justify-content:center;}
+  .cm-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n net" "m m";row-gap:4px;padding:10px 12px;}
+  .cm-row.cm-head{display:none;}
+  .cm-row>div:nth-child(1){grid-area:n;}
+  .cm-row>div.cm-net{grid-area:net;font-size:15px;}
+  .cm-row>div:nth-child(2),.cm-row>div:nth-child(3),.cm-row>div:nth-child(4){font-size:11.5px;color:var(--sub);text-align:left;display:inline;}
+  .cm-row>div:nth-child(2)::before,.cm-row>div:nth-child(3)::before,.cm-row>div:nth-child(4)::before{content:attr(data-l) ' ';color:var(--sub2);}
+  .cm-row{grid-template-areas:"n net" "a b" "c c";grid-template-columns:minmax(0,1fr) auto;}
+  .cm-row>div:nth-child(2){grid-area:a;} .cm-row>div:nth-child(3){grid-area:b;text-align:right;} .cm-row>div:nth-child(4){grid-area:c;}
+  .cm-fixrow{grid-template-columns:1fr 1fr auto;} .cm-fixrow>select{grid-column:1/3;}
+  .cm-kitrow{grid-template-columns:1fr 56px 22px 62px auto;font-size:12px;}
+  .cm-chprev{display:none;}
+}
 </style>
 </head>
 <body>
@@ -1220,7 +1374,7 @@ img{max-width:100%;height:auto;}
   <div class="section" id="sec-costs">
     <div class="page-hdr">
       <h3>원가 분석</h3>
-      <div style="font-size:12px;color:var(--sub2);">판매가 대비 총 원가 = 재료원가 + 수수료/세금/공과금</div>
+      <button class="btn btn-out btn-sm" onclick="navigate('fees')">⚙️ 채널·수수료 설정</button>
     </div>
     <div id="cost-cards"></div>
   </div>
@@ -1228,19 +1382,10 @@ img{max-width:100%;height:auto;}
   <!-- ===FEES=== -->
   <div class="section" id="sec-fees">
     <div class="page-hdr">
-      <h3>수수료 · 세금 · 공과금 설정</h3>
-      <button class="btn btn-acc" onclick="saveFees()">저장</button>
+      <h3>판매 채널 · 원가 설정</h3>
+      <button class="btn btn-out btn-sm" onclick="navigate('costs')">🧮 원가 분석 보기</button>
     </div>
-    <div style="margin-bottom:20px;padding:14px 18px;background:var(--acc-pale);border-radius:var(--r-md);font-size:13px;color:var(--acc-dark);">
-      💡 여기서 설정한 수치가 원가 분석 · 마진 계산에 자동 반영됩니다.
-    </div>
-    <div style="font-size:13px;font-weight:600;color:var(--sub);margin-bottom:10px;letter-spacing:.1em;text-transform:uppercase;">배달 & 플랫폼 수수료</div>
-    <div class="fee-grid" id="fee-grid-delivery" style="margin-bottom:20px;"></div>
-    <div style="font-size:13px;font-weight:600;color:var(--sub);margin-bottom:10px;letter-spacing:.1em;text-transform:uppercase;">세금</div>
-    <div class="fee-grid" id="fee-grid-tax" style="margin-bottom:20px;"></div>
-    <div style="font-size:13px;font-weight:600;color:var(--sub);margin-bottom:10px;letter-spacing:.1em;text-transform:uppercase;">고정비 (월 기준 → 메뉴 1개당 분할 적용)</div>
-    <div class="fee-grid" id="fee-grid-fixed" style="margin-bottom:20px;"></div>
-    <div id="fee-margin-preview"></div>
+    <div id="cm-settings"></div>
   </div>
 
   <!-- ===SETTLEMENT (매출 정산)=== -->
@@ -1891,37 +2036,9 @@ img{max-width:100%;height:auto;}
     <!-- 원가 · 수익 분석 -->
     <div id="mk-pane-costs" style="display:none;">
       <div style="font-size:12px;color:var(--sub);margin-bottom:16px;line-height:1.6;">밀키트는 일반 피자와 원가 구조가 달라서 <b>배달앱 수수료 대신 포장비 · 택배비</b>를 반영해 별도로 계산합니다. 재료원가는 상품별 레시피를 등록해야 계산됩니다. ※ <b>개별 포장비</b>는 피자 개수만큼, <b>포장 박스·택배비</b>는 주문(세트) 1건당 1번만 반영되므로, 세트로 묶어 보내면 박스·배송을 나눠 써 개당 비용이 낮아집니다.</div>
-      <details class="mk-fold" style="border:1px solid var(--border);border-radius:12px;padding:11px 15px;margin-bottom:14px;background:var(--card);">
-        <summary style="cursor:pointer;font-size:14px;font-weight:700;color:var(--acc-dark);">💰 비용 설정 <span style="font-size:11.5px;font-weight:400;color:var(--sub2);">— 주문 1건당 비용·수수료·로스·고정비 · 기록/수정할 때 펼치기</span></summary>
-        <div style="padding-top:12px;">
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:6px;padding-bottom:0;">
-        <h3 style="font-size:14px;">① 주문 1건당 드는 비용</h3>
+      <div class="cm-linkcard" onclick="navigate('fees');cmSetTab('channels')">
+        <div><b>💰 밀키트 비용 설정</b> <small>포장비·택배비·수수료·고정비는 [판매 채널 · 원가 설정]에서 한 번에 관리해요</small><div id="mk-fee-summary" class="cm-linksum"></div></div><span>설정 열기 ›</span>
       </div>
-      <div style="font-size:11.5px;color:var(--sub2);margin-bottom:10px;line-height:1.6;">주문을 보낼 때 나가는 돈입니다. <b>개별 포장비</b>는 피자 <b>1개당</b> 드는 진공팩·라벨·속지 등, <b>포장 박스·부자재</b>는 바깥 상자·보냉백·아이스팩처럼 <b>주문(세트) 1건에 1번</b> 드는 비용입니다.</div>
-      <div class="fee-grid" id="mk-fee-grid-per" style="margin-bottom:20px;"></div>
-
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:6px;padding-bottom:0;">
-        <h3 style="font-size:14px;">② 수수료 · 세금</h3>
-      </div>
-      <div style="font-size:11.5px;color:var(--sub2);margin-bottom:10px;">판매가에 대한 비율로 계산됩니다.</div>
-      <div class="fee-grid" id="mk-fee-grid-rate" style="margin-bottom:20px;"></div>
-
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:6px;padding-bottom:0;">
-        <h3 style="font-size:14px;">③ 배송사고 · 로스</h3>
-      </div>
-      <div style="font-size:11.5px;color:var(--sub2);margin-bottom:10px;line-height:1.6;">택배 파손·분실·반품 등으로 다시 만들어 보내야 하는 비율입니다. 예를 들어 100건 중 2건에 사고가 난다면 <b>2</b>를 입력하세요. 재료비·포장재·택배비에 이 비율만큼 더해 계산합니다.</div>
-      <div class="fee-grid" id="mk-fee-grid-loss" style="margin-bottom:20px;"></div>
-
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:6px;padding-bottom:0;">
-        <h3 style="font-size:14px;">④ 월 고정비</h3>
-      </div>
-      <div style="font-size:11.5px;color:var(--sub2);margin-bottom:10px;line-height:1.6;"><b>한 달에 나가는 전체 금액</b>을 그대로 넣으세요. 월 주문 건수로 나눠서 주문 1건당 얼마인지 자동으로 계산해 드립니다.</div>
-      <div class="fee-grid" id="mk-fee-grid-fixed" style="margin-bottom:10px;"></div>
-      <div id="mk-fixed-preview" style="background:var(--acc-pale);border-radius:8px;padding:11px 13px;font-size:12.5px;line-height:1.7;margin-bottom:14px;"></div>
-
-      <button class="btn btn-acc btn-sm" onclick="saveMilkitFees()" style="margin-bottom:8px;">비용 설정 저장</button>
-        </div>
-      </details>
 
       <details class="mk-fold" style="border:1px solid var(--border);border-radius:12px;padding:11px 15px;margin-bottom:14px;background:var(--card);">
         <summary style="cursor:pointer;font-size:14px;font-weight:700;color:var(--acc-dark);">📊 수익 · 마진 분석 <span style="font-size:11.5px;font-weight:400;color:var(--sub2);">— 세트 순수익 · 할인 시뮬레이션 · 상품별 원가/마진</span></summary>
@@ -3637,35 +3754,13 @@ function calcRecipeCost(recipe){
   },0);
 }
 
-/* total cost including fees per item */
-function calcTotalCostPerItem(recipe){
-  const matCost = calcRecipeCost(recipe);
-  const price   = Number(recipe.price)||0;
-  const f       = fees;
-  const delivFeeAmt   = price * (Number(f.deliveryFee)||0)/100;
-  const platformFeeAmt= price * (Number(f.platformFee)||0)/100;
-  const cardFeeAmt    = price * (Number(f.cardFee)||0)/100;
-  const vatAmt        = price * (Number(f.vat)||0)/100;
-  const localTaxAmt   = price * (Number(f.localTax)||0)/100;
-  const monthlyFixed  = (Number(f.rent)||0)+(Number(f.labor)||0)+(Number(f.utilities)||0)+(Number(f.other)||0);
-  const orders        = Math.max(Number(f.monthlyOrders)||1,1);
-  const fixedPerItem  = monthlyFixed / orders;
-  return {
-    matCost, delivFeeAmt, platformFeeAmt, cardFeeAmt,
-    vatAmt, localTaxAmt, fixedPerItem,
-    total: matCost+delivFeeAmt+platformFeeAmt+cardFeeAmt+vatAmt+localTaxAmt+fixedPerItem,
-    margin: price-(matCost+delivFeeAmt+platformFeeAmt+cardFeeAmt+vatAmt+localTaxAmt+fixedPerItem),
-    marginRate: price>0?(price-(matCost+delivFeeAmt+platformFeeAmt+cardFeeAmt+vatAmt+localTaxAmt+fixedPerItem))/price:0
-  };
-}
-
 /* ============================
    NAVIGATION
    ============================ */
 const SECTIONS = {
   dashboard:'대시보드', ingredients:'원부자재 관리', suppliers:'구입처 관리', orders:'발주 · 입고 관리',
   recipes:'레시피 관리', recipebook:'레시피북 출력', labels:'표시사항 (백라벨)',
-  costs:'원가 분석', fees:'수수료 · 세금 설정', settlement:'매출 정산', stores:'가맹점 관리', scout:'매장 조사', milkit:'밀키트 판매관리', settings:'설정'
+  costs:'원가 분석', fees:'판매 채널 · 원가 설정', settlement:'매출 정산', stores:'가맹점 관리', scout:'매장 조사', milkit:'밀키트 판매관리', settings:'설정'
 };
 function navigate(name, fromHistory){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
@@ -3999,11 +4094,11 @@ function calcMkOrderProfit(o){
   const packaging=packItems+box;
   const shipping=(o.deliveryMethod==='택배발송') ? (Number(f.shippingCost)||0) : 0;
   const cardFee=(o.payMethod==='카드') ? revenue*(Number(f.cardFee)||0)/100 : 0;
-  const vat=revenue*(Number(f.vat)||0)/100;
-  const localTax=revenue*(Number(f.localTax)||0)/100;
+  const vat=cmVat(revenue);
+  const localTax=0;
   const loss=(material+packaging+shipping)*(Number(f.lossRate)||0)/100;
   const monthlyFixed=(Number(f.rent)||0)+(Number(f.labor)||0)+(Number(f.utilities)||0)+(Number(f.other)||0);
-  const fixedPerOrder=monthlyFixed/Math.max(Number(f.monthlyOrders)||1,1);
+  const fixedPerOrder=cmMkFixedPerOrder();
   const cost=material+packaging+shipping+cardFee+vat+localTax+loss+fixedPerOrder;
   return {revenue, cost, profit:revenue-cost, material, packaging, packItems, box, shipping, cardFee, vat, localTax, loss, fixedPerOrder};
 }
@@ -5052,158 +5147,678 @@ function exportRecipeBookExcel(){
 /* ============================
    COST ANALYSIS
    ============================ */
-function renderCosts(){
-  const el=document.getElementById('cost-cards');
-  if(!recipes.length){
-    el.innerHTML='<div class="empty-state"><div class="empty-icon">💰</div><p>레시피를 등록하면 원가 분석이 표시됩니다.</p></div>';
-    return;
+/* =====================================================================
+   💡 원가 · 채널 엔진 v2  (COST MODEL)
+   ---------------------------------------------------------------------
+   - 모든 원가·순이익 계산은 cmProfit() 하나로 통일 (원가분석·레시피·대시보드·설정 미리보기)
+   - 설정은 costModel 한 덩어리(DB 'costModel')에 저장 → 나중에 매장이 늘면
+     매장별 costModel(=매장 프로필)로 복제해 쓰거나 통합관리 프로그램과 주고받기 쉬움
+   - 다른 업종 재사용: CM_BIZ(용어) · CM_CHANNEL_TEMPLATES(채널 기본값) · CM_FIELDS(입력 항목)만 바꾸면 됨
+   ===================================================================== */
+const CM_BIZ = { item:'메뉴', ing:'재료', pack:'부자재', unitSold:'개' };
+
+/* 채널 기본값 — 수수료는 2025~26 일반적인 예시값. 실제 계약에 맞게 설정 화면에서 수정 */
+const CM_CHANNEL_TEMPLATES = {
+  store:   {type:'store', name:'매장 (홀·방문포장)', icon:'🏪', cardFeePct:1.5, cardRatio:90, priceAdd:0, otherPct:0},
+  baemin:  {type:'delivery', name:'배달의민족', icon:'🛵', commissionPct:7.8, paymentFeePct:3.0, deliveryMode:'app', ownerDeliveryFee:2900, customerTip:0, avgOrder:28000, couponPerOrder:0, priceAdd:0, otherPct:0},
+  coupang: {type:'delivery', name:'쿠팡이츠', icon:'🛵', commissionPct:7.8, paymentFeePct:3.0, deliveryMode:'app', ownerDeliveryFee:2900, customerTip:0, avgOrder:28000, couponPerOrder:0, priceAdd:0, otherPct:0},
+  yogiyo:  {type:'delivery', name:'요기요', icon:'🛵', commissionPct:9.7, paymentFeePct:3.0, deliveryMode:'app', ownerDeliveryFee:2900, customerTip:0, avgOrder:28000, couponPerOrder:0, priceAdd:0, otherPct:0},
+  ttangyeo:{type:'delivery', name:'땡겨요', icon:'🛵', commissionPct:2.0, paymentFeePct:2.0, deliveryMode:'self', ownerDeliveryFee:3800, customerTip:2000, avgOrder:28000, couponPerOrder:0, priceAdd:0, otherPct:0},
+  mukkebi: {type:'delivery', name:'먹깨비', icon:'🛵', commissionPct:0, paymentFeePct:3.0, deliveryMode:'self', ownerDeliveryFee:3800, customerTip:2000, avgOrder:28000, couponPerOrder:0, priceAdd:0, otherPct:0},
+  milkit:  {type:'milkit', name:'밀키트 (택배·직접판매)', icon:'📦'}
+};
+/* 채널 유형별 입력 항목 (설정 화면이 이 표를 보고 자동으로 그려짐) */
+const CM_FIELDS = {
+  store: [
+    {k:'cardFeePct', label:'카드 수수료', unit:'%', hint:'영세 0.5 · 중소 1.1~1.5'},
+    {k:'cardRatio', label:'카드 결제 비율', unit:'%', hint:'현금·계좌이체 제외 비율'},
+    {k:'priceAdd', label:'판매가 차이', unit:'원', hint:'기본가 대비 (+/−)'},
+    {k:'otherPct', label:'기타 비용', unit:'%', hint:'POS·쿠폰 등 매출 대비'}
+  ],
+  delivery: [
+    {k:'commissionPct', label:'중개 수수료', unit:'%'},
+    {k:'paymentFeePct', label:'결제 수수료', unit:'%', hint:'결제대행·카드'},
+    {k:'deliveryMode', label:'배달 방식', type:'select', options:[['app','앱 배달 (배민1·쿠팡 등)'],['self','가게배달 (대행사)']]},
+    {k:'ownerDeliveryFee', label:'가게가 내는 배달비', unit:'원/건', hint:'앱 배달비 또는 대행비'},
+    {k:'customerTip', label:'손님이 낸 배달팁', unit:'원/건', hint:'가게 수입으로 들어오는 금액'},
+    {k:'avgOrder', label:'평균 주문금액', unit:'원', hint:'건당 비용을 메뉴 가격 비율로 나눔'},
+    {k:'couponPerOrder', label:'가게 부담 할인·쿠폰', unit:'원/건'},
+    {k:'priceAdd', label:'판매가 차이', unit:'원', hint:'앱 가격이 매장보다 비싸면 +'},
+    {k:'otherPct', label:'기타 비용', unit:'%', hint:'광고비(울트라콜 등) 매출 대비'}
+  ],
+  milkit: [
+    {k:'packagingCost', src:'mk', label:'개별 포장비', unit:'원/개', hint:'진공팩·라벨·속지'},
+    {k:'boxCost', src:'mk', label:'포장 박스·부자재', unit:'원/건', hint:'박스·아이스팩·테이프'},
+    {k:'shippingCost', src:'mk', label:'택배비', unit:'원/건'},
+    {k:'cardFee', src:'mk', label:'카드 수수료', unit:'%', hint:'카드 결제일 때'},
+    {k:'lossRate', src:'mk', label:'배송사고·로스율', unit:'%', hint:'100건 중 2건 → 2'}
+  ]
+};
+const CM_COMMON_FIELDS = [
+  {k:'monthlySales', label:'월 예상 매출', unit:'원', hint:'고정비를 매출 비중으로 나눌 때 사용'},
+  {k:'monthlyCount', label:'월 판매 개수', unit:CM_BIZ.unitSold, hint:'고정비를 개수로 나눌 때 사용'}
+];
+
+function cmDefaultModel(){
+  const chs=['store','baemin','coupang','yogiyo','ttangyeo','mukkebi','milkit'].map(id=>Object.assign({id, enabled:true, monthlySales:0, monthlyCount:0}, JSON.parse(JSON.stringify(CM_CHANNEL_TEMPLATES[id]))));
+  return {
+    version:1,
+    storeProfile:{name:'지구인피자 본점', id:'main'},
+    vatMode:'standard',            // standard(판매가÷11) | simple(간이) | none
+    simpleVatPct:1.0,              // 간이과세: 매출 × 부가가치율 10% × 10% ≈ 1%
+    channels:chs,
+    fixed:{ items:[], method:'sales', includeDefault:false },
+    packKits:[],                   // [{id,name,items:[{ingredientId,amount}]}]
+    packRules:{},                  // { '피자 L': { store:kitId, baemin:kitId, ... } }
+    targets:{ foodPct:35, netPct:15 },
+    migratedV1:false
+  };
+}
+let costModel = DB.load('costModel', null);
+let cmView = (function(){ try{ return Object.assign({ch:'store', q:'', group:'', sort:'group', fixed:false, warnOnly:false}, JSON.parse(localStorage.getItem('jgp_cmView')||'{}')); }catch(_){ return {ch:'store',q:'',group:'',sort:'group',fixed:false,warnOnly:false}; } })();
+function cmSaveView(){ try{ localStorage.setItem('jgp_cmView', JSON.stringify(cmView)); }catch(_){} }
+
+/* ---------- 초기화 · 기존 데이터 이전 (원본은 지우지 않음) ---------- */
+function cmInit(){
+  const fresh=!costModel;
+  if(fresh) costModel=cmDefaultModel();
+  const d=cmDefaultModel();
+  // 빠진 필드 보정 (버전 업 대비)
+  ['vatMode','simpleVatPct','fixed','packKits','packRules','targets','storeProfile'].forEach(k=>{ if(costModel[k]==null) costModel[k]=d[k]; });
+  if(!Array.isArray(costModel.channels)) costModel.channels=d.channels;
+  d.channels.forEach(dc=>{ if(!costModel.channels.some(c=>c.id===dc.id)) costModel.channels.push(dc); });
+  costModel.channels.forEach(c=>{ const t=CM_CHANNEL_TEMPLATES[c.id]||{}; Object.keys(t).forEach(k=>{ if(c[k]==null) c[k]=t[k]; }); if(c.monthlySales==null) c.monthlySales=0; if(c.monthlyCount==null) c.monthlyCount=0; if(c.enabled==null) c.enabled=true; });
+  if(!costModel.fixed.items) costModel.fixed.items=[];
+  if(!costModel.migratedV1){
+    try{
+      // ① 옛 '수수료·세금 설정'의 고정비 → 고정비 항목 (전체 공통)
+      const f=fees||{};
+      const add=(name,amt,scope)=>{ amt=Number(amt)||0; if(amt>0) costModel.fixed.items.push({id:uid(), name, amount:amt, scope}); };
+      if(!costModel.fixed.items.length){
+        add('월세(임차료)', f.rent, 'all'); add('인건비', f.labor, 'all'); add('전기·가스·수도', f.utilities, 'all'); add('기타 고정비', f.other, 'all');
+        const mf=milkitFees||{};
+        add('밀키트 임차료', mf.rent, 'milkit'); add('밀키트 인건비', mf.labor, 'milkit'); add('밀키트 공과금', mf.utilities, 'milkit'); add('밀키트 기타 고정비', mf.other, 'milkit');
+      }
+      const st=cmChannel('store'); if(st && f.cardFee!=null) st.cardFeePct=Number(f.cardFee)||0;
+      const mk=cmChannel('milkit'); if(mk && !mk.monthlyCount) mk.monthlyCount=Number((milkitFees||{}).monthlyOrders)||0;
+      if(st && !st.monthlyCount) st.monthlyCount=Number(f.monthlyOrders)||0;
+      // ② 레시피 속 부자재 → 메뉴 종류별 '기본 부자재' 세트 자동 생성 (레시피 원본은 그대로 둠)
+      cmAutoBuildKits();
+    }catch(e){ console.warn('costModel 이전 중 오류', e); }
+    costModel.migratedV1=true;
   }
-  const sorted=[...recipes].sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
-  el.innerHTML=sorted.map(r=>{
-    const c=calcTotalCostPerItem(r);
-    const price=Number(r.price)||0;
-    const totalRatio=price>0?c.total/price:0;
-    const barCls=totalRatio>0.8?'bad':totalRatio>0.65?'warn':'good';
-    return `<div class="cost-card">
-      <div class="cost-card-hdr">
-        <div>
-          <div class="cost-card-title">${r.name}</div>
-          <div style="font-size:11px;color:var(--sub2);margin-top:3px;">${r.category}${r.size?` · ${formatSize(r.size)}`:''}</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-family:var(--sans);font-size:21px;font-weight:800;color:var(--dark);letter-spacing:-.02em;font-variant-numeric:tabular-nums;" class="num">${comma(Math.round(price))}원</div>
-          <div style="font-size:11px;color:var(--sub2);">판매가</div>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px;">
-        ${costRow('재료원가', c.matCost, price)}
-        ${costRow('배달비', c.delivFeeAmt, price)}
-        ${costRow('플랫폼 수수료', c.platformFeeAmt, price)}
-        ${costRow('카드 수수료', c.cardFeeAmt, price)}
-        ${costRow('부가세', c.vatAmt, price)}
-        ${costRow('지방세', c.localTaxAmt, price)}
-        ${costRow('고정비 분담', c.fixedPerItem, price)}
-      </div>
-      <div style="border-top:1px solid var(--border);padding-top:12px;">
-        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-          <span style="font-size:13px;font-weight:600;">총 원가</span>
-          <span class="num" style="font-weight:700;">${comma(Math.round(c.total))}원 (${pct(totalRatio)})</span>
-        </div>
-        <div class="cost-bar"><div class="cost-bar-fill ${barCls}" style="width:${Math.min(totalRatio*100,100)}%;"></div></div>
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;">
-          <span style="font-size:12.5px;color:var(--sub);">마진 <span style="font-size:11px;color:var(--sub2);">(재료비만 뺀 1차 이익)</span></span>
-          <span class="num" style="font-weight:700;color:var(--text);">${(price-c.matCost)>=0?'+':''}${comma(Math.round(price-c.matCost))}원 (${pct(price>0?(price-c.matCost)/price:0)})</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:11px 14px;border-radius:var(--r-sm);background:${c.margin>0?'#EAF2EA':'#F5E6E6'};">
-          <span style="font-size:13px;font-weight:700;">순수익 <span style="font-size:10.5px;font-weight:400;color:var(--sub);">모든 비용 뺀 실제 이익</span></span>
-          <span class="num" style="font-size:16px;font-weight:800;color:${c.margin>0?'var(--green)':'var(--red)'};">${c.margin>0?'+':''}${comma(Math.round(c.margin))}원 (${pct(c.marginRate)})</span>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
+  DB.save('costModel', costModel);
+}
+function cmSave(){ DB.save('costModel', costModel); }
+let _cmSaveT=null;
+function cmSaveSoon(){ clearTimeout(_cmSaveT); _cmSaveT=setTimeout(()=>{ cmSave(); if(typeof milkitFees!=='undefined') DB.save('milkitFees', milkitFees); cmFlashSaved(); },400); }
+function cmFlashSaved(){ const el=document.getElementById('cm-saved'); if(!el) return; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1400); }
+
+/* ---------- 기본 조회 ---------- */
+function cmChannels(all){ return (costModel&&costModel.channels||[]).filter(c=>all||c.enabled); }
+function cmChannel(id){ return (costModel&&costModel.channels||[]).find(c=>c.id===id); }
+function cmIng(id){ return ingredients.find(x=>x.id===id); }
+/* 부자재(포장재·일회용품) 여부 — 재료에 직접 지정한 값이 우선, 없으면 카테고리/이름으로 추정 */
+function cmIsPackIng(ing){
+  if(!ing) return false;
+  if(ing.kind) return ing.kind==='pack';
+  return (ing.category||'')==='포장재' || /일회용|비닐장갑|지퍼팩|박스|봉투|속지/.test(ing.name||'');
+}
+function cmIsPackItem(it){ if(!it || it.ingredientId===OVEN_ID) return false; return cmIsPackIng(cmIng(it.ingredientId)); }
+function cmItemCost(it){ return ingCostPer(it.ingredientId)*(Number(it.amount)||0); }
+function cmFoodCost(recipe){ return (recipe.items||[]).filter(it=>!cmIsPackItem(it)).reduce((s,it)=>s+cmItemCost(it),0); }
+function cmLegacyPackItems(recipe){ return (recipe.items||[]).filter(cmIsPackItem); }
+/* 메뉴 종류(부자재 세트를 묶는 단위): 피자는 등급과 무관하게 '피자 L/M', 나머지는 카테고리(+사이즈) */
+function cmRecipeGroup(r){ const c=r.category||'기타'; const base=(typeof PIZZA_CATS!=='undefined'&&PIZZA_CATS.includes(c))||c==='피자'?'피자':c; return (base+(r.size?' '+String(r.size).trim():'')).trim(); }
+function cmAllGroups(){ const s=[]; [...recipes].sort((a,b)=>catRank(a.category)-catRank(b.category)||String(a.size||'').localeCompare(String(b.size||''))).forEach(r=>{ const g=cmRecipeGroup(r); if(!s.includes(g)) s.push(g); }); return s; }
+function cmKit(id){ return (costModel.packKits||[]).find(k=>k.id===id); }
+function cmKitCost(kit){ return kit ? (kit.items||[]).reduce((s,it)=>s+cmItemCost(it),0) : 0; }
+
+/* 메뉴 + 채널 → 쓰는 부자재 세트. 우선순위: 메뉴별 지정 → 메뉴종류×채널 표 → 레시피에 든 부자재 */
+function cmResolvePack(recipe, chId){
+  const ov=recipe.packKits && recipe.packKits[chId];
+  if(ov==='none') return {kind:'none', name:'부자재 없음', cost:0, items:[]};
+  if(ov==='legacy'){ const li=cmLegacyPackItems(recipe); return {kind:'legacy', name:'레시피에 든 부자재', cost:li.reduce((s,it)=>s+cmItemCost(it),0), items:li, override:true}; }
+  if(ov && cmKit(ov)){ const k=cmKit(ov); return {kind:'kit', kit:k, name:k.name, cost:cmKitCost(k), items:k.items, override:true}; }
+  const rule=(costModel.packRules[cmRecipeGroup(recipe)]||{})[chId];
+  if(rule==='none') return {kind:'none', name:'부자재 없음', cost:0, items:[]};
+  if(rule && cmKit(rule)){ const k=cmKit(rule); return {kind:'kit', kit:k, name:k.name, cost:cmKitCost(k), items:k.items}; }
+  const li=cmLegacyPackItems(recipe);
+  return {kind:'legacy', name:li.length?'레시피에 든 부자재':'부자재 없음', cost:li.reduce((s,it)=>s+cmItemCost(it),0), items:li};
 }
 
-function costRow(label, amt, price){
-  const r=price>0?amt/price:0;
-  return `<div style="background:var(--bg2);border-radius:var(--r-sm);padding:8px 10px;">
-    <div style="font-size:10px;color:var(--sub2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;">${label}</div>
-    <div class="num" style="font-weight:600;font-size:13px;">${comma(Math.round(amt))}원</div>
-    <div style="font-size:11px;color:var(--sub2);">${pct(r)}</div>
-  </div>`;
+/* 판매가 (채널별) — 메뉴에 채널가격을 직접 넣었으면 그 값, 아니면 기본가 + 채널 가격차 */
+function cmPrice(recipe, ch){
+  if(!ch) return Number(recipe.price)||0;
+  const cp=recipe.channelPrices && recipe.channelPrices[ch.id];
+  if(cp!=null && cp!=='' && Number(cp)>0) return Number(cp);
+  const base=Number(recipe.price)||0;
+  return base>0 ? Math.max(base+(Number(ch.priceAdd)||0),0) : 0;
+}
+/* 부가세: 판매가에 포함된 부가세만 정확히 */
+function cmVat(price){
+  const m=(costModel&&costModel.vatMode)||'standard';
+  if(m==='none') return 0;
+  if(m==='simple') return price*(Number(costModel.simpleVatPct)||0)/100;
+  return price/11;
+}
+/* ---------- 고정비 ---------- */
+function cmFixedTotal(scope){ return (costModel.fixed.items||[]).filter(i=>!scope||i.scope===scope).reduce((s,i)=>s+(Number(i.amount)||0),0); }
+function cmTotalMonthly(key){ return cmChannels().reduce((s,c)=>s+(Number(c[key])||0),0); }
+/* 고정비를 메뉴 1개에 나눈 금액 (항목별 세부 내역) */
+function cmFixedLines(price, chId){
+  const fx=costModel.fixed, method=fx.method||'sales';
+  const ch=cmChannel(chId)||{};
+  const out=[]; let warn='';
+  (fx.items||[]).forEach(it=>{
+    const amt=Number(it.amount)||0; if(!amt) return;
+    if(it.scope!=='all' && it.scope!==chId) return;
+    let v=0;
+    if(method==='sales'){
+      const base= it.scope==='all' ? cmTotalMonthly('monthlySales') : (Number(ch.monthlySales)||0);
+      if(base>0) v=amt*price/base; else warn='월 예상 매출을 입력해야 고정비가 계산됩니다';
+    } else {
+      const base= it.scope==='all' ? cmTotalMonthly('monthlyCount') : (Number(ch.monthlyCount)||0);
+      if(base>0) v=amt/base; else warn='월 판매 개수를 입력해야 고정비가 계산됩니다';
+    }
+    if(v) out.push({key:'fx_'+it.id, label:it.name, amount:v, group:'fixed'});
+  });
+  return {lines:out, warn};
+}
+/* 밀키트 주문 1건당 고정비 (고정비 포함 보기일 때만) */
+function cmMkFixedPerOrder(force){
+  if(!(force||cmView.fixed)) return 0;
+  const ch=cmChannel('milkit')||{}; const avg=Number(ch.monthlyCount)>0 ? (Number(ch.monthlySales)||0)/Number(ch.monthlyCount) : 0;
+  const r=cmFixedLines(avg||20000,'milkit');
+  return r.lines.reduce((s,l)=>s+l.amount,0);
 }
 
-/* ============================
-   FEES
-   ============================ */
-function renderFees(){
-  const f=fees;
-  document.getElementById('fee-grid-delivery').innerHTML=`
-    ${feeInput('배달 수수료', 'fee-delivery', f.deliveryFee, '%')}
-    ${feeInput('플랫폼 수수료', 'fee-platform', f.platformFee, '%')}
-    ${feeInput('카드 수수료', 'fee-card', f.cardFee, '%')}
-  `;
-  document.getElementById('fee-grid-tax').innerHTML=`
-    ${feeInput('부가세 (VAT)', 'fee-vat', f.vat, '%')}
-    ${feeInput('지방소비세', 'fee-localtax', f.localTax, '%')}
-  `;
-  document.getElementById('fee-grid-fixed').innerHTML=`
-    ${feeInput('월 임차료', 'fee-rent', f.rent, '원')}
-    ${feeInput('월 인건비', 'fee-labor', f.labor, '원')}
-    ${feeInput('월 공과금', 'fee-utilities', f.utilities, '원')}
-    ${feeInput('기타 고정비', 'fee-other', f.other, '원')}
-    ${feeInput('월 평균 판매 건수', 'fee-orders', f.monthlyOrders, '건')}
-  `;
-  renderFeePreview();
+/* =====================================================================
+   ⭐ 핵심: 메뉴 1개를 특정 채널에서 팔았을 때의 원가·순이익
+   opts: {includeFixed, price(가격 가정)}
+   ===================================================================== */
+function cmProfit(recipe, chId, opts){
+  opts=opts||{};
+  const ch=cmChannel(chId)||cmChannel('store')||{type:'store'};
+  const price= opts.price!=null ? Number(opts.price)||0 : cmPrice(recipe, ch);
+  const lines=[];
+  const add=(key,label,amount,group,note)=>{ if(amount) lines.push({key,label,amount,group,note}); };
+  const food=cmFoodCost(recipe);
+  add('food', CM_BIZ.ing+'원가', food, 'food');
+  const pk=cmResolvePack(recipe, ch.id);
+  add('pack', CM_BIZ.pack+' ('+pk.name+')', pk.cost, 'pack');
+  if(ch.type==='store'){
+    add('card','카드 수수료', price*(Number(ch.cardFeePct)||0)/100*(Number(ch.cardRatio==null?100:ch.cardRatio))/100, 'fee', `${ch.cardFeePct}% × 카드비율 ${ch.cardRatio}%`);
+  } else if(ch.type==='delivery'){
+    add('commission','중개 수수료', price*(Number(ch.commissionPct)||0)/100, 'fee', ch.commissionPct+'%');
+    add('payment','결제 수수료', price*(Number(ch.paymentFeePct)||0)/100, 'fee', ch.paymentFeePct+'%');
+    const avg=Number(ch.avgOrder)||price||1;
+    const share=Math.min(price/avg,1);
+    const deliv=(Number(ch.ownerDeliveryFee)||0)-(Number(ch.customerTip)||0);
+    add('delivery', ch.deliveryMode==='self'?'배달대행비 (팁 차감)':'가게 부담 배달비', deliv*share, 'delivery', `건당 ${comma(deliv)}원 × ${Math.round(share*100)}% (가격÷평균주문)`);
+    add('coupon','할인·쿠폰', (Number(ch.couponPerOrder)||0)*share, 'delivery');
+  }
+  if(ch.type!=='milkit') add('other','기타 비용', price*(Number(ch.otherPct)||0)/100, 'fee', ch.otherPct+'%');
+  add('vat','부가세', cmVat(price), 'tax', costModel.vatMode==='simple'?'간이과세':'판매가÷11');
+  const variable=lines.reduce((s,l)=>s+l.amount,0);
+  let fixedSum=0, fixedWarn='';
+  const incFixed= opts.includeFixed!=null ? opts.includeFixed : cmView.fixed;
+  if(incFixed){ const fr=cmFixedLines(price, ch.id); fr.lines.forEach(l=>lines.push(l)); fixedSum=fr.lines.reduce((s,l)=>s+l.amount,0); fixedWarn=fr.warn; }
+  const cost=variable+fixedSum;
+  const net=price-cost;
+  return {recipe, ch, price, lines, food, pack:pk, packCost:pk.cost, variable, fixed:fixedSum, fixedWarn, cost, net,
+    rate: price>0?net/price:0, foodRate: price>0?(food+pk.cost)/price:0, contribution:price-variable};
+}
+/* 밀키트 상품 → 같은 모양의 결과 (calcMkTotalCostPerItem 재사용) */
+function cmProfitMilkit(p, opts){
+  opts=opts||{};
+  const c=calcMkTotalCostPerItem(p, opts);
+  const price=Number(p.price)||0;
+  const lines=[];
+  const add=(key,label,amount,group,note)=>{ if(amount) lines.push({key,label,amount,group,note}); };
+  add('food', CM_BIZ.ing+'원가', c.matCost, 'food');
+  add('pack','개별 포장비', c.packagingAmt, 'pack');
+  add('box','포장 박스·부자재', c.boxAmt, 'pack');
+  add('ship','택배비', c.shippingAmt, 'delivery');
+  add('card','카드 수수료', c.cardFeeAmt, 'fee');
+  add('loss','배송사고·로스', c.lossAmt, 'fee');
+  add('vat','부가세', c.vatAmt, 'tax');
+  if(c.fixedPerItem) add('fixed','고정비 분담', c.fixedPerItem, 'fixed');
+  return {product:p, ch:cmChannel('milkit'), price, lines, food:c.matCost, packCost:c.packagingAmt+c.boxAmt, variable:c.total-c.fixedPerItem, fixed:c.fixedPerItem,
+    cost:c.total, net:c.margin, rate:c.marginRate, foodRate: price>0?(c.matCost+c.packagingAmt+c.boxAmt)/price:0, contribution:price-(c.total-c.fixedPerItem)};
+}
+/* 목표 순이익률을 맞추는 권장 판매가 (비용이 가격에 선형이라는 점을 이용: 두 점으로 계산) */
+function cmSuggestPrice(recipe, chId, targetPct, includeFixed){
+  const t=(Number(targetPct)||0)/100;
+  const p1=10000, p2=30000;
+  const c1=cmProfit(recipe, chId, {price:p1, includeFixed}).cost, c2=cmProfit(recipe, chId, {price:p2, includeFixed}).cost;
+  const B=(c2-c1)/(p2-p1), A=c1-B*p1;
+  const denom=1-B-t; if(denom<=0.02) return 0;
+  return Math.ceil((A/denom)/500)*500;
 }
 
-function feeInput(label, id, val, unit, onInputExtra){
-  const cb = onInputExtra || 'renderFeePreview()';
-  const input = unit==='%'
-    ? `<input type="text" inputmode="decimal" id="${id}" value="${val||0}" oninput="this.value=this.value.replace(/[^0-9.]/g,'');${cb}">`
-    : `<input type="text" inputmode="numeric" id="${id}" value="${commaFmt(val||0)}" oninput="this.value=commaFmt(this.value);${cb}">`;
-  return `<div class="fee-item">
-    <label>${label}</label>
-    ${input}
-    <div class="unit">${unit}</div>
-  </div>`;
+/* 이전 calcTotalCostPerItem 호환 (다른 곳에서 부를 수 있어 유지) */
+function calcTotalCostPerItem(recipe){
+  const r=cmProfit(recipe,'store');
+  const g=k=>r.lines.filter(l=>l.key===k).reduce((s,l)=>s+l.amount,0);
+  return {matCost:r.food+r.packCost, delivFeeAmt:0, platformFeeAmt:0, cardFeeAmt:g('card'), vatAmt:g('vat'), localTaxAmt:0, fixedPerItem:r.fixed, total:r.cost, margin:r.net, marginRate:r.rate};
 }
 
-function saveFees(){
-  fees={
-    deliveryFee:Number(document.getElementById('fee-delivery').value)||0,
-    platformFee:Number(document.getElementById('fee-platform').value)||0,
-    cardFee:Number(document.getElementById('fee-card').value)||0,
-    vat:Number(document.getElementById('fee-vat').value)||0,
-    localTax:Number(document.getElementById('fee-localtax').value)||0,
-    rent:numVal('fee-rent'),
-    labor:numVal('fee-labor'),
-    utilities:numVal('fee-utilities'),
-    other:numVal('fee-other'),
-    monthlyOrders:numVal('fee-orders')||1
-  };
-  DB.save('fees',fees);
-  alert('저장되었습니다.');
+/* 레시피 속 부자재로 '메뉴 종류별 기본 부자재' 세트 만들기 (가장 많이 쓰인 구성 기준) */
+function cmAutoBuildKits(){
+  const byGroup={};
+  recipes.forEach(r=>{ const li=cmLegacyPackItems(r); if(!li.length) return; const g=cmRecipeGroup(r); const sig=JSON.stringify(li.map(it=>[it.ingredientId, Number(it.amount)||0]).sort()); (byGroup[g]=byGroup[g]||{})[sig]=((byGroup[g]||{})[sig]||0)+1; });
+  Object.keys(byGroup).forEach(g=>{
+    const best=Object.entries(byGroup[g]).sort((a,b)=>b[1]-a[1])[0][0];
+    const items=JSON.parse(best).map(([ingredientId,amount])=>({ingredientId,amount}));
+    let kit=(costModel.packKits||[]).find(k=>k.name===g+' 기본 부자재');
+    if(!kit){ kit={id:'kit_'+uid(), name:g+' 기본 부자재', items}; costModel.packKits.push(kit); }
+    const rule=costModel.packRules[g]=costModel.packRules[g]||{};
+    cmChannels(true).forEach(c=>{ if(c.type!=='milkit' && !rule[c.id]) rule[c.id]=kit.id; });
+    // 구성이 다른 메뉴(예: 꿀 소스컵 추가)는 지금 원가가 바뀌지 않도록 '레시피에 든 부자재'로 고정
+    recipes.filter(r=>cmRecipeGroup(r)===g).forEach(r=>{
+      const sig=JSON.stringify(cmLegacyPackItems(r).map(it=>[it.ingredientId, Number(it.amount)||0]).sort());
+      if(sig!==best && cmLegacyPackItems(r).length){ r.packKits=r.packKits||{}; cmChannels(true).forEach(c=>{ if(c.type!=='milkit' && !r.packKits[c.id]) r.packKits[c.id]='legacy'; }); }
+    });
+  });
+  DB.save('recipes', recipes);
 }
 
-function renderFeePreview(){
-  const tempFees={
-    deliveryFee:Number(document.getElementById('fee-delivery')?.value)||0,
-    platformFee:Number(document.getElementById('fee-platform')?.value)||0,
-    cardFee:Number(document.getElementById('fee-card')?.value)||0,
-    vat:Number(document.getElementById('fee-vat')?.value)||0,
-    localTax:Number(document.getElementById('fee-localtax')?.value)||0,
-    rent:numVal('fee-rent'),
-    labor:numVal('fee-labor'),
-    utilities:numVal('fee-utilities'),
-    other:numVal('fee-other'),
-    monthlyOrders:numVal('fee-orders')||1
-  };
-  const price=20000; // example 2만원 pizza
-  const matCost=price*0.28;
-  const delivFee=price*(tempFees.deliveryFee/100);
-  const platFee=price*(tempFees.platformFee/100);
-  const cardFee=price*(tempFees.cardFee/100);
-  const vatAmt=price*(tempFees.vat/100);
-  const localTaxAmt=price*(tempFees.localTax/100);
-  const monthlyFixed=(tempFees.rent+tempFees.labor+tempFees.utilities+tempFees.other);
-  const fixedPerItem=monthlyFixed/Math.max(tempFees.monthlyOrders,1);
-  const total=matCost+delivFee+platFee+cardFee+vatAmt+localTaxAmt+fixedPerItem;
-  const margin=price-total;
-  const el=document.getElementById('fee-margin-preview');
-  if(el) el.innerHTML=`
-    <div class="margin-summary">
-      <h4>📊 시뮬레이션 — 판매가 ${comma(Math.round(price))}원 기준 (재료원가 28% 가정)</h4>
-      <div class="margin-row"><span>재료원가 (28%)</span><span class="mval num">${comma(Math.round(matCost))}원</span></div>
-      <div class="margin-row"><span>배달 수수료 (${tempFees.deliveryFee}%)</span><span class="mval num">${comma(Math.round(delivFee))}원</span></div>
-      <div class="margin-row"><span>플랫폼 수수료 (${tempFees.platformFee}%)</span><span class="mval num">${comma(Math.round(platFee))}원</span></div>
-      <div class="margin-row"><span>카드 수수료 (${tempFees.cardFee}%)</span><span class="mval num">${comma(Math.round(cardFee))}원</span></div>
-      <div class="margin-row"><span>부가세 (${tempFees.vat}%)</span><span class="mval num">${comma(Math.round(vatAmt))}원</span></div>
-      <div class="margin-row"><span>지방세 (${tempFees.localTax}%)</span><span class="mval num">${comma(Math.round(localTaxAmt))}원</span></div>
-      <div class="margin-row"><span>고정비 분담 (월 ${comma(Math.round(monthlyFixed))}원 ÷ ${tempFees.monthlyOrders}건)</span><span class="mval num">${comma(Math.round(fixedPerItem))}원</span></div>
-      <div class="margin-row total"><span>🍕 순 마진</span><span class="mval num" style="color:${margin>0?'#7EC87E':'#E87878'}">${margin>0?'+':''}${comma(Math.round(margin))}원 (${pct(margin/price)})</span></div>
+/* ---------- 공통: 검색어 정규화 (전각→반각 · 공백 무시 · 초성 검색) ---------- */
+function cmNormWidth(s){ return String(s==null?'':s).replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[　 ]/g,' '); }
+function cmMatch(text, q){ q=cmNormWidth(q).trim(); if(!q) return true; return q.split(/\s+/).every(w=>_nameMatch(cmNormWidth(text), w)); }
+function cmEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function cmWon(n){ n=Math.round(Number(n)||0); return (n<0?'−':'')+comma(Math.abs(n))+'원'; }
+function cmSigned(n){ n=Math.round(Number(n)||0); return (n>0?'+':n<0?'−':'')+comma(Math.abs(n))+'원'; }
+function cmNumIn(v){ const s=String(v==null?'':v).replace(/[^\d.\-]/g,''); const n=Number(s); return isFinite(n)?n:0; }
+/* 공통 칩 바 */
+function cmChips(list, cur, onclick){
+  return `<div class="cm-chips">${list.map(([v,l,n])=>`<button class="cm-chip${cur===v?' on':''}" onclick="${onclick}('${String(v).replace(/'/g,"\\'")}')">${cmEsc(l)}${n!=null?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
+}
+
+/* =====================================================================
+   🧮 원가 분석 (검색 · 채널 · 정렬 · 적자 필터 · 채널 비교)
+   ===================================================================== */
+let _cmOpen=null;
+function renderCosts(){
+  const el=document.getElementById('cost-cards'); if(!el) return;
+  if(!recipes.length && !milkitProducts.length){ el.innerHTML='<div class="empty-state"><div class="empty-icon">💰</div><p>레시피를 등록하면 원가 분석이 표시됩니다.</p></div>'; return; }
+  const chs=cmChannels();
+  if(cmView.ch!=='compare' && !chs.some(c=>c.id===cmView.ch)) cmView.ch=chs[0]?chs[0].id:'store';
+  const chSel=`<select id="cm-ch" onchange="cmView.ch=this.value;cmView.group='';cmSaveView();renderCosts()">${chs.map(c=>`<option value="${c.id}"${cmView.ch===c.id?' selected':''}>${c.icon||''} ${cmEsc(c.name)}</option>`).join('')}<option value="compare"${cmView.ch==='compare'?' selected':''}>📊 채널 비교 (한눈에)</option></select>`;
+  const sortSel=`<select onchange="cmView.sort=this.value;cmSaveView();renderCosts()">${[['group','메뉴 종류순'],['name','이름순'],['net','순이익 낮은순'],['rate','순이익률 낮은순'],['cost','원가율 높은순'],['price','판매가 높은순']].map(([v,l])=>`<option value="${v}"${cmView.sort===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  el.innerHTML=`
+    <div class="cm-toolbar">
+      <div class="cm-search"><input type="search" id="cm-q" placeholder="🔍 메뉴 검색 (초성 가능: ㄱㄹㄱㅈ)" value="${cmEsc(cmView.q)}" oninput="cmView.q=this.value;cmSaveView();cmRenderCostList()"></div>
+      ${chSel}${sortSel}
+      <label class="cm-toggle"><input type="checkbox" ${cmView.fixed?'checked':''} onchange="cmView.fixed=this.checked;cmSaveView();cmRenderCostList()"><span>고정비 포함</span></label>
+      <label class="cm-toggle"><input type="checkbox" ${cmView.warnOnly?'checked':''} onchange="cmView.warnOnly=this.checked;cmSaveView();cmRenderCostList()"><span>주의 메뉴만</span></label>
     </div>
-  `;
+    <div id="cm-groupchips"></div>
+    <div id="cm-summary"></div>
+    <div id="cm-list"></div>`;
+  cmRenderCostList();
 }
+function cmCostRows(){
+  const q=cmView.q;
+  if(cmView.ch==='milkit'){
+    return milkitProducts.filter(p=>!p.noStock || Number(p.price)>0).map(p=>({id:p.id, name:p.name, group:'밀키트 '+(p.category||''), isMk:true, src:p, r:cmProfitMilkit(p)}))
+      .filter(x=>cmMatch(x.name+' '+x.group,q));
+  }
+  const chId=cmView.ch==='compare'?'store':cmView.ch;
+  return recipes.map(r=>({id:r.id, name:r.name, group:cmRecipeGroup(r), src:r, r:cmProfit(r, chId)})).filter(x=>cmMatch(x.name+' '+x.group,q));
+}
+function cmIsWarn(res){ const t=costModel.targets||{}; return res.price>0 && (res.net<0 || res.rate*100<(Number(t.netPct)||0) || res.foodRate*100>(Number(t.foodPct)||100)); }
+function cmRenderCostList(){
+  const box=document.getElementById('cm-list'); if(!box) return;
+  let rows=cmCostRows();
+  const groups=[...new Set(rows.map(x=>x.group))];
+  if(cmView.group && !groups.includes(cmView.group)) cmView.group='';
+  const chipList=[['','전체',rows.length]].concat(groups.map(g=>[g,g,rows.filter(x=>x.group===g).length]));
+  document.getElementById('cm-groupchips').innerHTML=cmChips(chipList, cmView.group, 'cmSetGroup');
+  if(cmView.group) rows=rows.filter(x=>x.group===cmView.group);
+  const priced=rows.filter(x=>x.r.price>0);
+  if(cmView.warnOnly) rows=rows.filter(x=>cmIsWarn(x.r));
+  const s=cmView.sort;
+  rows.sort((a,b)=> s==='name'?a.name.localeCompare(b.name) : s==='net'?a.r.net-b.r.net : s==='rate'?a.r.rate-b.r.rate : s==='cost'?b.r.foodRate-a.r.foodRate : s==='price'?b.r.price-a.r.price : 0);
+  // 요약
+  const t=costModel.targets||{};
+  const avgRate=priced.length?priced.reduce((s,x)=>s+x.r.rate,0)/priced.length:0;
+  const loss=priced.filter(x=>x.r.net<0).length, warn=priced.filter(x=>cmIsWarn(x.r)).length;
+  const fw=cmView.fixed && priced.find(x=>x.r.fixedWarn);
+  document.getElementById('cm-summary').innerHTML = cmView.ch==='compare' ? '' : `
+    <div class="cm-sum">
+      <div><span>평균 순이익률</span><b class="${avgRate<0?'neg':''}">${pct(avgRate)}</b></div>
+      <div><span>적자 메뉴</span><b class="${loss?'neg':''}">${loss}개</b></div>
+      <div><span>목표 미달 <small>(순이익 ${t.netPct}%·원가율 ${t.foodPct}%)</small></span><b class="${warn?'warn':''}">${warn}개</b></div>
+      <div><span>계산 기준</span><b style="font-size:12px;">${cmView.fixed?'고정비 포함 (최종 순이익)':'고정비 제외 (메뉴 자체 이익)'}</b></div>
+    </div>
+    ${fw?`<div class="cm-note warn">⚠️ ${fw.r.fixedWarn} — <a href="#" onclick="navigate('fees');cmSetTab('fixed');return false;">고정비 설정</a></div>`:''}`;
+  if(cmView.ch==='compare'){ box.innerHTML=cmCompareHtml(rows); return; }
+  if(!rows.length){ box.innerHTML='<div class="empty-state"><div class="empty-icon">🔍</div><p>조건에 맞는 메뉴가 없습니다</p></div>'; return; }
+  box.innerHTML=`<div class="cm-rows">
+    <div class="cm-row cm-head"><div>메뉴</div><div>판매가</div><div>원가율<small>재료+부자재</small></div><div>총비용</div><div>순이익</div></div>
+    ${rows.map(x=>cmRowHtml(x)).join('')}</div>`;
+}
+function cmSetGroup(g){ cmView.group=g; cmSaveView(); cmRenderCostList(); }
+function cmRowHtml(x){
+  const r=x.r, open=_cmOpen===x.id;
+  const cls=r.price<=0?'':r.net<0?'neg':cmIsWarn(r)?'warn':'pos';
+  return `<div class="cm-item${open?' open':''}" id="cmi-${x.id}">
+    <div class="cm-row" onclick="cmToggle('${x.id}')">
+      <div class="cm-name"><b>${cmEsc(x.name)}</b><small>${cmEsc(x.group)}</small></div>
+      <div class="num" data-l="판매가">${r.price?comma(r.price)+'원':'—'}</div>
+      <div class="num" data-l="원가율">${r.price?pct(r.foodRate):'—'}</div>
+      <div class="num" data-l="총비용">${comma(Math.round(r.cost))}원</div>
+      <div class="num cm-net ${cls}" data-l="순이익">${r.price?cmSigned(r.net)+'<small>'+pct(r.rate)+'</small>':'가격 없음'}</div>
+    </div>
+    ${open?`<div class="cm-detail">${cmDetailHtml(x)}</div>`:''}
+  </div>`;
+}
+function cmToggle(id){ _cmOpen=_cmOpen===id?null:id; cmRenderCostList(); const el=document.getElementById('cmi-'+id); if(el&&_cmOpen) el.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+const CM_GROUP_LBL={food:'재료',pack:'부자재·포장',fee:'수수료',delivery:'배달·택배',tax:'세금',fixed:'고정비'};
+function cmLinesHtml(r){
+  return `<div class="cm-lines">${r.lines.map(l=>`<div class="cm-line g-${l.group}"><span>${cmEsc(l.label)}${l.note?`<small>${cmEsc(l.note)}</small>`:''}</span><b class="num">${comma(Math.round(l.amount))}원</b><i>${r.price?pct(l.amount/r.price):''}</i></div>`).join('')}
+    <div class="cm-line total"><span>총비용</span><b class="num">${comma(Math.round(r.cost))}원</b><i>${r.price?pct(r.cost/r.price):''}</i></div>
+    <div class="cm-line net ${r.net<0?'neg':'pos'}"><span>순이익 ${cmView.fixed?'(고정비 포함)':'(고정비 제외)'}</span><b class="num">${cmSigned(r.net)}</b><i>${pct(r.rate)}</i></div></div>`;
+}
+function cmDetailHtml(x){
+  const r=x.r, t=costModel.targets||{};
+  if(x.isMk){
+    return `${cmLinesHtml(r)}<div class="cm-actions"><button class="btn btn-out btn-sm" onclick="navigate('milkit');showMilkitTab('products')">밀키트 메뉴·가격</button><button class="btn btn-out btn-sm" onclick="openMkProductRecipeModal('${x.id}')">밀키트 레시피</button><button class="btn btn-out btn-sm" onclick="navigate('fees');cmSetTab('channels')">밀키트 비용 설정</button></div>`;
+  }
+  const rec=x.src;
+  const sug=cmSuggestPrice(rec, r.ch.id, t.netPct, cmView.fixed);
+  const others=cmChannels().filter(c=>c.type!=='milkit').map(c=>{ const o=cmProfit(rec,c.id); return `<div class="cm-mini${c.id===r.ch.id?' cur':''}"><span>${c.icon||''} ${cmEsc(c.name)}</span><b class="${o.net<0?'neg':''}">${cmSigned(o.net)}</b><small>${pct(o.rate)} · ${comma(o.price)}원</small></div>`; }).join('');
+  return `<div class="cm-detail-grid">
+    <div>${cmLinesHtml(r)}</div>
+    <div>
+      <div class="cm-sub">채널별 순이익</div><div class="cm-minis">${others}</div>
+      <div class="cm-sub">가격 바꿔보기 <small>(저장 안 됨)</small></div>
+      <div class="cm-whatif"><input type="text" inputmode="numeric" placeholder="${comma(r.price)}" oninput="this.value=commaFmt(this.value);cmWhatIf('${x.id}',this.value)"><span id="cm-wi-${x.id}" class="cm-wi-out"></span></div>
+      ${sug?`<div class="cm-sug">🎯 순이익 ${t.netPct}%를 남기려면 <b>${comma(sug)}원</b> 이상 <small>(${cmEsc(r.ch.name)} 기준${cmView.fixed?', 고정비 포함':''})</small></div>`:''}
+      <div class="cm-sub">부자재 세트 <small>(${cmEsc(r.ch.name)})</small></div>
+      <div class="cm-packsel">${cmPackOverrideSelect(rec, r.ch.id)}</div>
+      <div class="cm-actions"><button class="btn btn-acc btn-sm" onclick="openRecipeModal('${rec.id}')">레시피·판매가 수정</button><button class="btn btn-out btn-sm" onclick="navigate('fees');cmSetTab('channels')">채널 수수료 설정</button></div>
+    </div></div>`;
+}
+function cmWhatIf(id, v){
+  const rec=recipes.find(r=>r.id===id); const out=document.getElementById('cm-wi-'+id); if(!rec||!out) return;
+  const p=unComma(v); if(!p){ out.innerHTML=''; return; }
+  const r=cmProfit(rec, cmView.ch==='compare'?'store':cmView.ch, {price:p});
+  out.innerHTML=`→ 순이익 <b class="${r.net<0?'neg':'pos'}">${cmSigned(r.net)}</b> (${pct(r.rate)})`;
+}
+function cmPackOverrideSelect(rec, chId){
+  const cur=(rec.packKits&&rec.packKits[chId])||'';
+  const rule=(costModel.packRules[cmRecipeGroup(rec)]||{})[chId];
+  const ruleName= rule==='none'?'부자재 없음' : rule&&cmKit(rule)?cmKit(rule).name : '레시피에 든 부자재';
+  return `<select onchange="cmSetRecipePack('${rec.id}','${chId}',this.value)">
+    <option value="">기본값 따름 (${cmEsc(ruleName)})</option>
+    ${(costModel.packKits||[]).map(k=>`<option value="${k.id}"${cur===k.id?' selected':''}>${cmEsc(k.name)} · ${comma(Math.round(cmKitCost(k)))}원</option>`).join('')}
+    <option value="legacy"${cur==='legacy'?' selected':''}>레시피에 든 부자재 그대로</option>
+    <option value="none"${cur==='none'?' selected':''}>부자재 없음</option></select>`;
+}
+function cmSetRecipePack(rid, chId, v){
+  const rec=recipes.find(r=>r.id===rid); if(!rec) return;
+  rec.packKits=rec.packKits||{}; if(v) rec.packKits[chId]=v; else delete rec.packKits[chId];
+  DB.save('recipes',recipes); cmRenderCostList(); appToast('부자재 세트를 바꿨어요');
+}
+function cmCompareHtml(rows){
+  const chs=cmChannels().filter(c=>c.type!=='milkit');
+  if(!rows.length) return '<div class="empty-state"><div class="empty-icon">🔍</div><p>조건에 맞는 메뉴가 없습니다</p></div>';
+  return `<div class="cm-note">메뉴 하나를 채널마다 팔면 얼마가 남는지 비교합니다. 칸을 누르면 그 채널의 계산 내역을 볼 수 있어요. <b>가장 많이 남는 채널</b>은 진하게 표시됩니다.</div>
+  <div class="cm-cmp-wrap"><table class="cm-cmp"><thead><tr><th>메뉴</th>${chs.map(c=>`<th>${c.icon||''} ${cmEsc(c.name)}</th>`).join('')}</tr></thead><tbody>
+  ${rows.map(x=>{ const res=chs.map(c=>cmProfit(x.src,c.id)); const best=Math.max(...res.map(r=>r.net));
+    return `<tr><td><b>${cmEsc(x.name)}</b><small>${cmEsc(x.group)}</small></td>${res.map((r,i)=>`<td class="${r.net<0?'neg':''}${r.net===best&&r.price?' best':''}" onclick="cmView.ch='${chs[i].id}';_cmOpen='${x.id}';cmSaveView();renderCosts()"><b>${r.price?cmSigned(r.net):'—'}</b><small>${r.price?pct(r.rate):''}</small></td>`).join('')}</tr>`; }).join('')}
+  </tbody></table></div>`;
+}
+
+/* =====================================================================
+   ⚙️ 판매 채널 · 원가 설정 (한 곳에서) — 탭: 채널 / 부자재 세트 / 고정비 / 기준
+   ===================================================================== */
+let cmTab=(function(){ try{ return localStorage.getItem('jgp_cmTab')||'channels'; }catch(_){ return 'channels'; } })();
+function cmSetTab(t){ cmTab=t; try{ localStorage.setItem('jgp_cmTab',t); }catch(_){} renderFees(); }
+function renderFees(){
+  const el=document.getElementById('cm-settings'); if(!el) return;
+  const tabs=[['channels','🛵 채널 · 수수료'],['packs','📦 부자재 세트'],['fixed','🏠 고정비'],['basis','🎯 부가세 · 목표']];
+  el.innerHTML=`<div class="tabs cm-tabs">${tabs.map(([k,l])=>`<button class="tab${cmTab===k?' active':''}" onclick="cmSetTab('${k}')">${l}</button>`).join('')}<span id="cm-saved" class="cm-saved">✓ 자동 저장됨</span></div><div id="cm-tabbody"></div>`;
+  const body=document.getElementById('cm-tabbody');
+  if(cmTab==='channels') body.innerHTML=cmChannelsHtml();
+  else if(cmTab==='packs') body.innerHTML=cmPacksHtml();
+  else if(cmTab==='fixed') body.innerHTML=cmFixedHtml();
+  else body.innerHTML=cmBasisHtml();
+  cmRefreshPreview();
+}
+function cmFieldHtml(ch, f){
+  const obj= f.src==='mk' ? milkitFees : ch;
+  const v=obj[f.k];
+  const path=(f.src==='mk'?'mk':'ch:'+ch.id)+':'+f.k;
+  if(f.type==='select') return `<label class="cm-f"><span>${f.label}</span><select onchange="cmSetField('${path}',this.value,'s')">${f.options.map(([o,l])=>`<option value="${o}"${v===o?' selected':''}>${l}</option>`).join('')}</select></label>`;
+  const isPct=f.unit==='%';
+  const shown= isPct ? (v==null?'':v) : (v==null||v===''?'':(Number(v)<0?'-':'')+commaFmt(Math.abs(Number(v)||0)));
+  return `<label class="cm-f"><span>${f.label}${f.hint?`<small>${f.hint}</small>`:''}</span><div class="cm-in"><input type="text" inputmode="${isPct?'decimal':'numeric'}" value="${shown}" oninput="cmSetField('${path}',this.value,'${isPct?'p':'n'}',this)"><em>${f.unit||''}</em></div></label>`;
+}
+function cmSetField(path, raw, kind, el){
+  const parts=path.split(':'); const key=parts.pop();
+  let obj= parts[0]==='mk' ? milkitFees : cmChannel(parts[1]);
+  if(!obj) return;
+  let v=raw;
+  if(kind==='n'){ const neg=/^\s*-/.test(raw); const d=String(raw).replace(/[^\d]/g,''); v=d?Number(d)*(neg?-1:1):0; if(el){ el.value=(neg?'-':'')+(d?Number(d).toLocaleString('ko-KR'):''); } }
+  else if(kind==='p'){ const s=String(raw).replace(/[^0-9.]/g,''); if(el && el.value!==s) el.value=s; v=Number(s)||0; }
+  obj[key]=v;
+  cmSaveSoon();
+  cmRefreshPreview();
+}
+function cmChannelsHtml(){
+  const sample=cmSampleRecipe();
+  return `<div class="cm-note">💡 채널마다 <b>수수료 · 배달비 · 판매가 차이</b>를 넣으면 원가 분석의 순이익에 바로 반영됩니다. 값을 바꾸면 <b>자동 저장</b>돼요. 수수료 기본값은 일반적인 예시이니 실제 계약서·정산서 숫자로 바꿔주세요.</div>
+  ${cmChannels(true).map(ch=>{
+    const fields=(CM_FIELDS[ch.type]||[]);
+    return `<div class="cm-chcard${ch.enabled?'':' off'}">
+      <div class="cm-chhead">
+        <div class="cm-chname"><span class="cm-chico">${ch.icon||'🏷️'}</span><input type="text" value="${cmEsc(ch.name)}" onchange="cmRenameChannel('${ch.id}',this.value)" aria-label="채널 이름"></div>
+        <div class="cm-chright"><span class="cm-chprev" id="cm-prev-${ch.id}"></span>
+        <label class="cm-switch" title="사용 여부"><input type="checkbox" ${ch.enabled?'checked':''} onchange="cmToggleChannel('${ch.id}',this.checked)"><i></i></label>
+        ${ch.custom?`<button class="btn btn-out btn-sm" onclick="cmDeleteChannel('${ch.id}')">삭제</button>`:''}</div>
+      </div>
+      ${ch.enabled?`<div class="cm-fgrid">${fields.map(f=>cmFieldHtml(ch,f)).join('')}</div>`:'<div class="cm-offmsg">사용 안 함 — 켜면 원가 분석에 나타납니다</div>'}
+    </div>`; }).join('')}
+  <div class="cm-addch"><b>+ 채널 추가</b> <button class="btn btn-out btn-sm" onclick="cmAddChannel('delivery')">배달앱</button><button class="btn btn-out btn-sm" onclick="cmAddChannel('store')">매장형 (예: 2호점·행사)</button></div>
+  ${sample?`<div class="cm-note" style="margin-top:14px;">각 채널 오른쪽 위 숫자 = <b>${cmEsc(sample.name)}</b> 1개를 팔았을 때 순이익 (고정비 제외)</div>`:''}`;
+}
+function cmSampleRecipe(){ return recipes.find(r=>/페퍼로니/.test(r.name)&&/L/.test(r.size||'')) || recipes.find(r=>r.category==='피자'&&Number(r.price)>0) || recipes.find(r=>Number(r.price)>0); }
+function cmRefreshPreview(){
+  const s=cmSampleRecipe();
+  cmChannels().forEach(ch=>{
+    const el=document.getElementById('cm-prev-'+ch.id); if(!el) return;
+    let r=null;
+    if(ch.type==='milkit'){ const p=milkitProducts.find(p=>Number(p.price)>0 && (p.items||[]).length) || milkitProducts.find(p=>Number(p.price)>0); if(p){ r=cmProfitMilkit(p,{includeFixed:false}); el.innerHTML=`${cmEsc(p.name)} <b class="${r.net<0?'neg':''}">${cmSigned(r.net)}</b>`; } return; }
+    if(!s) return;
+    r=cmProfit(s, ch.id, {includeFixed:false});
+    el.innerHTML=`<b class="${r.net<0?'neg':''}">${cmSigned(r.net)}</b> <small>${pct(r.rate)}</small>`;
+  });
+  if(cmTab==='fixed') cmRenderBep();
+}
+function cmToggleChannel(id,on){ const c=cmChannel(id); if(!c) return; c.enabled=on; cmSave(); renderFees(); cmRefreshPreview(); }
+function cmRenameChannel(id,name){ const c=cmChannel(id); if(!c) return; c.name=String(name||'').trim()||c.name; cmSave(); cmFlashSaved(); }
+function cmAddChannel(type){
+  const name=prompt(type==='delivery'?'배달앱 이름을 입력하세요 (예: 배달특급)':'채널 이름을 입력하세요 (예: 2호점, 행사 판매)'); if(!name) return;
+  const base=JSON.parse(JSON.stringify(type==='delivery'?CM_CHANNEL_TEMPLATES.baemin:CM_CHANNEL_TEMPLATES.store));
+  const c=Object.assign(base,{id:'ch_'+uid(), name:name.trim(), custom:true, enabled:true, monthlySales:0, monthlyCount:0});
+  costModel.channels.splice(costModel.channels.findIndex(x=>x.type==='milkit'),0,c);
+  // 같은 유형 첫 채널의 부자재 세트 규칙 복사
+  const ref=cmChannels(true).find(x=>x.type===type && x.id!==c.id);
+  if(ref) Object.values(costModel.packRules).forEach(rule=>{ if(rule[ref.id]) rule[c.id]=rule[ref.id]; });
+  cmSave(); renderFees(); cmRefreshPreview();
+}
+function cmDeleteChannel(id){ const c=cmChannel(id); if(!c||!c.custom) return; if(!confirm(`'${c.name}' 채널을 삭제할까요?`)) return; costModel.channels=costModel.channels.filter(x=>x.id!==id); cmSave(); renderFees(); }
+
+/* ---- 부자재 세트 ---- */
+let _cmKitOpen=null;
+function cmPacksHtml(){
+  const groups=cmAllGroups(); const chs=cmChannels().filter(c=>c.type!=='milkit');
+  const kitOpts=(sel)=>`<option value="">레시피에 든 부자재</option>${costModel.packKits.map(k=>`<option value="${k.id}"${sel===k.id?' selected':''}>${cmEsc(k.name)} (${comma(Math.round(cmKitCost(k)))}원)</option>`).join('')}<option value="none"${sel==='none'?' selected':''}>없음</option>`;
+  return `<div class="cm-note">📦 박스·봉투·일회용 피클·장갑처럼 <b>채널마다 다른 부자재</b>를 '세트'로 묶고, 아래 표에서 <b>메뉴 종류 × 채널</b>마다 어떤 세트를 쓸지 고르세요. 세트를 고치면 그 세트를 쓰는 모든 메뉴의 원가가 함께 바뀝니다. (레시피 원본은 그대로 보관돼요)</div>
+  <div class="cm-sub" style="margin-top:6px;">① 부자재 세트 <button class="btn btn-acc btn-sm" style="margin-left:6px;" onclick="cmAddKit()">+ 새 세트</button></div>
+  <div class="cm-kits">${costModel.packKits.length?costModel.packKits.map(k=>cmKitHtml(k)).join(''):'<div class="cm-offmsg">아직 세트가 없습니다. [+ 새 세트]로 만들어 보세요.</div>'}</div>
+  <div class="cm-sub" style="margin-top:18px;">② 메뉴 종류 × 채널별 세트 지정 <small>(메뉴 하나만 다르게 하려면 원가 분석에서 메뉴를 눌러 바꿀 수 있어요)</small></div>
+  <div class="cm-cmp-wrap"><table class="cm-cmp cm-ruletbl"><thead><tr><th>메뉴 종류</th>${chs.map(c=>`<th>${c.icon||''} ${cmEsc(c.name)}</th>`).join('')}</tr></thead><tbody>
+  ${groups.map(g=>`<tr><td><b>${cmEsc(g)}</b></td>${chs.map(c=>`<td><select onchange="cmSetRule('${cmEsc(g)}','${c.id}',this.value)">${kitOpts((costModel.packRules[g]||{})[c.id]||'')}</select></td>`).join('')}</tr>`).join('')}
+  </tbody></table></div>
+  <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-out btn-sm" onclick="cmCopyRuleCol()">한 채널 설정을 다른 채널에 복사</button></div>
+  <div class="cm-note" style="margin-top:14px;">밀키트 포장비는 <b>채널 · 수수료</b> 탭의 밀키트 카드에서 설정합니다.</div>`;
+}
+function cmKitHtml(k){
+  const open=_cmKitOpen===k.id;
+  const used=Object.entries(costModel.packRules).filter(([g,r])=>Object.values(r).includes(k.id)).map(([g])=>g);
+  return `<div class="cm-kit${open?' open':''}">
+    <div class="cm-kithead" onclick="_cmKitOpen=_cmKitOpen==='${k.id}'?null:'${k.id}';renderFees()">
+      <b>${cmEsc(k.name)}</b><span class="num">${comma(Math.round(cmKitCost(k)))}원</span><small>${(k.items||[]).length}개 품목${used.length?' · '+cmEsc(used.join(', ')):''}</small><span class="cm-caret">${open?'▲':'▼'}</span>
+    </div>
+    ${open?`<div class="cm-kitbody">
+      <label class="cm-f"><span>세트 이름</span><input type="text" value="${cmEsc(k.name)}" onchange="cmKitRename('${k.id}',this.value)"></label>
+      ${(k.items||[]).map((it,i)=>{ const ing=cmIng(it.ingredientId); return `<div class="cm-kitrow"><span>${cmEsc(ing?ing.name:'(삭제된 재료)')}</span><input type="text" inputmode="decimal" value="${it.amount}" onchange="cmKitSetAmt('${k.id}',${i},this.value)"><em>${cmEsc(ing?(ing.purchaseUnit==='개'?'개':(ing.unit||'g')):'')}</em><b class="num">${comma(Math.round(cmItemCost(it)))}원</b><button class="btn btn-out btn-sm" onclick="cmKitDelItem('${k.id}',${i})">✕</button></div>`; }).join('')}
+      <div class="cm-kitadd"><input type="search" placeholder="+ 부자재 검색해서 추가 (예: 박스, 피클)" oninput="cmKitSuggest('${k.id}',this)" autocomplete="off"><div class="cm-ac" id="cm-ac-${k.id}"></div></div>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;"><button class="btn btn-out btn-sm" onclick="cmKitDuplicate('${k.id}')">복제</button><button class="btn btn-out btn-sm" onclick="cmKitDelete('${k.id}')">세트 삭제</button></div>
+    </div>`:''}
+  </div>`;
+}
+function cmKitSuggest(kid, inp){
+  const box=document.getElementById('cm-ac-'+kid); const q=inp.value.trim(); if(!q){ box.innerHTML=''; return; }
+  const list=ingredients.filter(i=>cmMatch(i.name+' '+(i.category||''),q)).sort((a,b)=>(cmIsPackIng(b)?1:0)-(cmIsPackIng(a)?1:0)).slice(0,10);
+  box.innerHTML=list.map(i=>`<div onclick="cmKitAddItem('${kid}','${i.id}')">${cmEsc(i.name)} <small>${cmIsPackIng(i)?'부자재':'재료'} · ${ing_perUnit(i)}</small></div>`).join('')||'<div class="cm-acnone">검색 결과 없음 — 원부자재 관리에서 먼저 등록하세요</div>';
+}
+function cmKitAddItem(kid, ingId){ const k=cmKit(kid); if(!k) return; k.items=k.items||[]; const ex=k.items.find(it=>it.ingredientId===ingId); if(ex) ex.amount=(Number(ex.amount)||0)+1; else k.items.push({ingredientId:ingId, amount:1}); cmSave(); renderFees(); }
+function cmKitSetAmt(kid,i,v){ const k=cmKit(kid); if(!k||!k.items[i]) return; k.items[i].amount=Number(String(v).replace(/[^0-9.]/g,''))||0; cmSave(); renderFees(); }
+function cmKitDelItem(kid,i){ const k=cmKit(kid); if(!k) return; k.items.splice(i,1); cmSave(); renderFees(); }
+function cmKitRename(kid,v){ const k=cmKit(kid); if(!k) return; k.name=String(v||'').trim()||k.name; cmSave(); renderFees(); }
+function cmAddKit(){ const name=prompt('세트 이름 (예: 피자 L 배달포장)'); if(!name) return; const k={id:'kit_'+uid(), name:name.trim(), items:[]}; costModel.packKits.push(k); _cmKitOpen=k.id; cmSave(); renderFees(); }
+function cmKitDuplicate(kid){ const k=cmKit(kid); if(!k) return; const n={id:'kit_'+uid(), name:k.name+' (복사)', items:JSON.parse(JSON.stringify(k.items||[]))}; costModel.packKits.push(n); _cmKitOpen=n.id; cmSave(); renderFees(); }
+function cmKitDelete(kid){
+  const k=cmKit(kid); if(!k) return; if(!confirm(`'${k.name}' 세트를 삭제할까요?\n이 세트를 쓰던 메뉴는 '레시피에 든 부자재'로 돌아갑니다.`)) return;
+  const snap=JSON.stringify({packKits:costModel.packKits, packRules:costModel.packRules});
+  costModel.packKits=costModel.packKits.filter(x=>x.id!==kid);
+  Object.values(costModel.packRules).forEach(r=>Object.keys(r).forEach(c=>{ if(r[c]===kid) delete r[c]; }));
+  cmSave(); renderFees();
+  appUndoToast('세트를 삭제했어요', ()=>{ const s=JSON.parse(snap); costModel.packKits=s.packKits; costModel.packRules=s.packRules; cmSave(); renderFees(); });
+}
+function cmSetRule(g, chId, v){ const r=costModel.packRules[g]=costModel.packRules[g]||{}; if(v) r[chId]=v; else delete r[chId]; cmSave(); cmFlashSaved(); }
+function cmCopyRuleCol(){
+  const chs=cmChannels().filter(c=>c.type!=='milkit');
+  const names=chs.map((c,i)=>`${i+1}. ${c.name}`).join('\n');
+  const a=Number(prompt('어느 채널의 설정을 복사할까요? 번호 입력\n'+names)); const from=chs[a-1]; if(!from) return;
+  const b=prompt('어느 채널에 붙여넣을까요? 번호 (여러 개는 쉼표로, 전체는 *)\n'+names); if(!b) return;
+  const targets= b.trim()==='*' ? chs.filter(c=>c.id!==from.id) : b.split(',').map(x=>chs[Number(x)-1]).filter(Boolean);
+  Object.values(costModel.packRules).forEach(r=>targets.forEach(t=>{ if(r[from.id]) r[t.id]=r[from.id]; else delete r[t.id]; }));
+  cmSave(); renderFees(); appToast(`${targets.length}개 채널에 복사했어요`);
+}
+
+/* ---- 고정비 ---- */
+function cmFixedHtml(){
+  const fx=costModel.fixed; const chs=cmChannels();
+  const scopeOpts=(s)=>`<option value="all"${s==='all'?' selected':''}>전체 공통</option>${chs.map(c=>`<option value="${c.id}"${s===c.id?' selected':''}>${cmEsc(c.name)}만</option>`).join('')}`;
+  const total=cmFixedTotal();
+  return `<div class="cm-note">🏠 월세·인건비·전기·수도처럼 <b>매달 나가는 돈</b>을 항목별로 적어두세요. 원가 분석은 기본적으로 <b>고정비를 빼고</b>(메뉴 자체 이익) 보여주고, <b>'고정비 포함'</b>을 켜면 여기 항목들이 메뉴마다 나뉘어 들어간 <b>최종 순이익</b>을 보여줍니다.</div>
+  <div class="cm-fixlist">
+    ${(fx.items||[]).map((it,i)=>`<div class="cm-fixrow">
+      <input type="text" value="${cmEsc(it.name)}" placeholder="항목 이름" onchange="cmFixSet(${i},'name',this.value)">
+      <div class="cm-in"><input type="text" inputmode="numeric" value="${commaFmt(it.amount||0)}" oninput="this.value=commaFmt(this.value);cmFixSet(${i},'amount',this.value)"><em>원/월</em></div>
+      <select onchange="cmFixSet(${i},'scope',this.value)">${scopeOpts(it.scope||'all')}</select>
+      <button class="btn btn-out btn-sm" onclick="cmFixDel(${i})">✕</button></div>`).join('')||'<div class="cm-offmsg">항목이 없습니다</div>'}
+    <div class="cm-fixadd">${['월세(임차료)','인건비','전기','가스','수도','관리비','통신·POS','보험료','세무·회계','광고비','차량·유류','대출이자','감가상각(장비)'].filter(n=>!(fx.items||[]).some(i=>i.name===n)).map(n=>`<button class="cm-chip" onclick="cmFixAdd('${n}')">+ ${n}</button>`).join('')}<button class="cm-chip" onclick="cmFixAdd('')">+ 직접 입력</button></div>
+    <div class="cm-fixtotal">월 고정비 합계 <b class="num">${comma(total)}원</b></div>
+  </div>
+  <div class="cm-sub" style="margin-top:16px;">메뉴에 나누는 방식</div>
+  <div class="cm-radio">
+    <label><input type="radio" name="cm-fxm" ${fx.method!=='count'?'checked':''} onchange="cmSetFixMethod('sales')"><b>매출 비중 (추천)</b><small>비싼 메뉴가 더 많이 부담 · 월 예상 매출 필요</small></label>
+    <label><input type="radio" name="cm-fxm" ${fx.method==='count'?'checked':''} onchange="cmSetFixMethod('count')"><b>판매 개수로 똑같이</b><small>모든 메뉴가 같은 금액 부담 · 월 판매 개수 필요</small></label>
+  </div>
+  <div class="cm-sub" style="margin-top:16px;">채널별 월 예상 매출 · 판매 개수 <button class="btn btn-out btn-sm" style="margin-left:6px;" onclick="cmFillFromSettlement()">📥 지난달 정산에서 불러오기</button></div>
+  <div class="cm-cmp-wrap"><table class="cm-cmp cm-mtbl"><thead><tr><th>채널</th><th>월 예상 매출</th><th>월 판매 개수</th></tr></thead><tbody>
+    ${chs.map(c=>`<tr><td>${c.icon||''} ${cmEsc(c.name)}</td><td><div class="cm-in"><input type="text" inputmode="numeric" value="${commaFmt(c.monthlySales||0)}" oninput="cmSetField('ch:${c.id}:monthlySales',this.value,'n',this)"><em>원</em></div></td><td><div class="cm-in"><input type="text" inputmode="numeric" value="${commaFmt(c.monthlyCount||0)}" oninput="cmSetField('ch:${c.id}:monthlyCount',this.value,'n',this)"><em>${CM_BIZ.unitSold}</em></div></td></tr>`).join('')}
+  </tbody></table></div>
+  <div id="cm-bep"></div>`;
+}
+function cmFixSet(i,k,v){ const it=costModel.fixed.items[i]; if(!it) return; it[k]= k==='amount'?unComma(v):v; cmSaveSoon(); if(k!=='name'){ const t=document.querySelector('.cm-fixtotal b'); if(t) t.textContent=comma(cmFixedTotal())+'원'; cmRenderBep(); } }
+function cmFixAdd(name){ costModel.fixed.items.push({id:uid(), name:name||'새 항목', amount:0, scope:'all'}); cmSave(); renderFees(); const ins=document.querySelectorAll('.cm-fixrow .cm-in input'); if(ins.length) ins[ins.length-1].focus(); }
+function cmFixDel(i){ const it=costModel.fixed.items[i]; if(!it) return; costModel.fixed.items.splice(i,1); cmSave(); renderFees(); appUndoToast(`'${it.name}' 삭제됨`, ()=>{ costModel.fixed.items.splice(i,0,it); cmSave(); renderFees(); }); }
+function cmSetFixMethod(m){ costModel.fixed.method=m; cmSave(); cmFlashSaved(); cmRenderBep(); }
+function cmFillFromSettlement(){
+  const months=Object.keys(settlements||{}).sort();
+  const m=months.reverse().find(k=>{ const r=settlements[k]; return r && (stlPosTotals(stlGetRecord(k)).total>0 || Object.values(r.platforms||{}).some(p=>Number(p.sales)>0)); });
+  const mk=stlMilkitTotals(m||stlMonthNow());
+  if(!m && !mk.total){ alert('불러올 정산 자료가 없습니다. [매출 정산]에 월 매출을 먼저 입력하세요.'); return; }
+  const rec=m?stlGetRecord(m):null; let n=0;
+  if(rec){ const st=cmChannel('store'); const pt=stlPosTotals(rec).total; if(st&&pt){ st.monthlySales=pt; n++; }
+    Object.entries(rec.platforms||{}).forEach(([pid,p])=>{ const c=cmChannel(pid); if(c && Number(p.sales)>0){ c.monthlySales=Number(p.sales); n++; } }); }
+  const mc=cmChannel('milkit'); if(mc && mk.total){ mc.monthlySales=mk.total; mc.monthlyCount=mk.count; n++; }
+  cmSave(); renderFees(); appToast(`${m||'이번 달'} 정산 기준으로 ${n}개 채널 매출을 채웠어요`);
+}
+/* 손익분기: 월 고정비를 메뉴 공헌이익으로 메우려면 얼마나 팔아야 하나 */
+function cmBep(){
+  const total=cmFixedTotal(); if(!total) return null;
+  const chs=cmChannels(); const salesTot=cmTotalMonthly('monthlySales');
+  let ratio=0, avgPrice=0, w=0;
+  chs.forEach(c=>{
+    let rs=[];
+    if(c.type==='milkit') rs=milkitProducts.filter(p=>Number(p.price)>0&&(p.items||[]).length).map(p=>cmProfitMilkit(p,{includeFixed:false}));
+    else rs=recipes.filter(r=>Number(r.price)>=5000&&(r.items||[]).length).map(r=>cmProfit(r,c.id,{includeFixed:false}));
+    if(!rs.length) return;
+    const cr=rs.reduce((s,r)=>s+r.contribution/r.price,0)/rs.length;
+    const ap=rs.reduce((s,r)=>s+r.price,0)/rs.length;
+    const wt= salesTot>0 ? (Number(c.monthlySales)||0)/salesTot : 1/chs.length;
+    ratio+=cr*wt; avgPrice+=ap*wt; w+=wt;
+  });
+  if(!w||ratio<=0) return null; ratio/=w; avgPrice/=w;
+  const bepSales=total/ratio;
+  return {total, ratio, avgPrice, bepSales, perDay:bepSales/30, unitsPerDay:bepSales/30/avgPrice, current:salesTot, profit: salesTot? salesTot*ratio-total : null};
+}
+function cmRenderBep(){
+  const el=document.getElementById('cm-bep'); if(!el) return;
+  const b=cmBep();
+  if(!b){ el.innerHTML=''; return; }
+  el.innerHTML=`<div class="cm-bepcard">
+    <div class="cm-sub" style="margin:0 0 8px;">📈 손익분기점 <small>(메뉴 평균 공헌이익률 ${pct(b.ratio)} 기준)</small></div>
+    <div class="cm-bepgrid">
+      <div><span>월 손익분기 매출</span><b>${comma(Math.round(b.bepSales/10000))}만원</b></div>
+      <div><span>하루 필요 매출</span><b>${comma(Math.round(b.perDay/1000)*1000)}원</b></div>
+      <div><span>하루 필요 판매</span><b>약 ${Math.ceil(b.unitsPerDay)}${CM_BIZ.unitSold}</b><small>평균 ${comma(Math.round(b.avgPrice))}원</small></div>
+      ${b.current?`<div><span>예상 월 순이익</span><b class="${b.profit<0?'neg':'pos'}">${cmSigned(b.profit)}</b><small>월 매출 ${comma(Math.round(b.current/10000))}만원 기준</small></div>`:''}
+    </div></div>`;
+}
+/* ---- 부가세 · 목표 ---- */
+function cmBasisHtml(){
+  const t=costModel.targets;
+  return `<div class="cm-sub">부가세 계산</div>
+  <div class="cm-radio">
+    <label><input type="radio" name="cm-vat" ${costModel.vatMode==='standard'?'checked':''} onchange="cmSetVat('standard')"><b>일반과세자 (정확히)</b><small>판매가에 포함된 부가세 = 판매가 ÷ 11 (2만원 → 1,818원)</small></label>
+    <label><input type="radio" name="cm-vat" ${costModel.vatMode==='simple'?'checked':''} onchange="cmSetVat('simple')"><b>간이과세자</b><small>매출 × <input type="text" inputmode="decimal" value="${costModel.simpleVatPct}" style="width:52px;" onclick="event.stopPropagation()" oninput="costModel.simpleVatPct=Number(this.value.replace(/[^0-9.]/g,''))||0;cmSaveSoon()">% (음식점 약 1%)</small></label>
+    <label><input type="radio" name="cm-vat" ${costModel.vatMode==='none'?'checked':''} onchange="cmSetVat('none')"><b>부가세 빼고 보기</b><small>순이익 계산에 부가세를 넣지 않음</small></label>
+  </div>
+  <div class="cm-sub" style="margin-top:18px;">목표 기준 <small>(원가 분석에서 '주의 메뉴'로 표시 · 권장 판매가 계산)</small></div>
+  <div class="cm-fgrid">
+    <label class="cm-f"><span>목표 순이익률<small>이보다 낮으면 주의</small></span><div class="cm-in"><input type="text" inputmode="decimal" value="${t.netPct}" oninput="costModel.targets.netPct=Number(this.value.replace(/[^0-9.]/g,''))||0;cmSaveSoon()"><em>%</em></div></label>
+    <label class="cm-f"><span>최대 원가율<small>재료+부자재 ÷ 판매가</small></span><div class="cm-in"><input type="text" inputmode="decimal" value="${t.foodPct}" oninput="costModel.targets.foodPct=Number(this.value.replace(/[^0-9.]/g,''))||0;cmSaveSoon()"><em>%</em></div></label>
+  </div>
+  <div class="cm-sub" style="margin-top:18px;">매장 프로필 <small>(매장이 늘어나면 매장별로 나눠 쓰거나 통합관리와 연동할 때 쓰는 이름)</small></div>
+  <div class="cm-fgrid"><label class="cm-f"><span>매장 이름</span><input type="text" value="${cmEsc(costModel.storeProfile.name)}" onchange="costModel.storeProfile.name=this.value.trim()||costModel.storeProfile.name;cmSave();cmFlashSaved()"></label></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"><button class="btn btn-out btn-sm" onclick="cmExportProfile()">📤 원가 설정 내보내기 (다른 매장에 복사용)</button><label class="btn btn-out btn-sm" style="cursor:pointer;">📥 원가 설정 가져오기<input type="file" accept=".json" style="display:none" onchange="cmImportProfile(this)"></label></div>`;
+}
+function cmSetVat(m){ costModel.vatMode=m; cmSave(); cmFlashSaved(); }
+function cmExportProfile(){
+  const data={type:'g9-cost-profile', exportedAt:new Date().toISOString(), costModel, milkitFees};
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download=`원가설정_${(costModel.storeProfile.name||'매장').replace(/\s/g,'_')}_${todayStr()}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function cmImportProfile(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const rd=new FileReader(); rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(d.type!=='g9-cost-profile'||!d.costModel) throw new Error('형식이 다릅니다');
+    if(!confirm('현재 원가 설정(채널·고정비·부자재 세트)을 이 파일 내용으로 바꿀까요?\n재료·레시피·주문은 그대로입니다.')) return;
+    const backup=JSON.stringify({costModel, milkitFees}); DB.save('costModelBackup', backup);
+    costModel=d.costModel; if(d.milkitFees) milkitFees=Object.assign({},milkitFees,d.milkitFees); cmInit(); DB.save('milkitFees',milkitFees); renderFees(); appToast('원가 설정을 가져왔어요 (이전 설정은 백업됨)');
+  }catch(e){ alert('가져오기 실패: '+e.message); } input.value=''; }; rd.readAsText(f);
+}
+
 
 /* ============================
    ORDERS / RECEIVING
@@ -11092,7 +11707,8 @@ function calcMkRecipeCost(product){
   return (product.items||[]).reduce((s,it)=>s+ingCostPer(it.ingredientId)*Number(it.amount||0),0);
 }
 
-function calcMkTotalCostPerItem(product){
+function calcMkTotalCostPerItem(product, opts){
+  opts=opts||{};
   const matCost=calcMkRecipeCost(product);
   const price=Number(product.price)||0;
   const f=milkitFees;
@@ -11100,11 +11716,10 @@ function calcMkTotalCostPerItem(product){
   const boxAmt=Number(f.boxCost)||0;               // 포장 박스·부자재 (낱개 1건 = 박스 1개)
   const shippingAmt=Number(f.shippingCost)||0;
   const cardFeeAmt=price*(Number(f.cardFee)||0)/100;
-  const vatAmt=price*(Number(f.vat)||0)/100;
-  const localTaxAmt=price*(Number(f.localTax)||0)/100;
-  const monthlyFixed=(Number(f.rent)||0)+(Number(f.labor)||0)+(Number(f.utilities)||0)+(Number(f.other)||0);
-  const orders=Math.max(Number(f.monthlyOrders)||1,1);
-  const fixedPerItem=monthlyFixed/orders;
+  const vatAmt=cmVat(price);                       // 판매가에 포함된 부가세 (÷11)
+  const localTaxAmt=0;                             // 지방소비세는 부가세 안에 포함 → 따로 빼지 않음
+  const incFixed= opts.includeFixed!=null ? opts.includeFixed : cmView.fixed;
+  const fixedPerItem= incFixed ? cmMkFixedPerOrder(true) : 0;
   // 배송사고·로스: 사고가 나면 재료·포장·박스·택배비를 다시 부담하므로 그 비율만큼 추가
   const lossAmt=(matCost+packagingAmt+boxAmt+shippingAmt)*(Number(f.lossRate)||0)/100;
   const total=matCost+packagingAmt+boxAmt+shippingAmt+cardFeeAmt+vatAmt+localTaxAmt+fixedPerItem+lossAmt;
@@ -11114,71 +11729,21 @@ function calcMkTotalCostPerItem(product){
   };
 }
 
+/* 밀키트 비용 설정은 [판매 채널 · 원가 설정] 한 곳으로 통합됨 (milkitFees 데이터는 그대로 사용) */
 function renderMilkitFeeGrid(){
-  const f=milkitFees;
-  document.getElementById('mk-fee-grid-per').innerHTML=`
-    ${feeInput('개별 포장비 (개당)', 'mk-fee-packaging', f.packagingCost, '원', 'renderMkFixedPreview()')}
-    ${feeInput('포장 박스·부자재 (주문당)', 'mk-fee-box', f.boxCost, '원', 'renderMkFixedPreview()')}
-    ${feeInput('택배비용 (주문당)', 'mk-fee-shipping', f.shippingCost, '원', 'renderMkFixedPreview()')}
-  `;
-  document.getElementById('mk-fee-grid-rate').innerHTML=`
-    ${feeInput('카드 수수료', 'mk-fee-card', f.cardFee, '%', 'renderMkFixedPreview()')}
-    ${feeInput('부가세 (VAT)', 'mk-fee-vat', f.vat, '%', 'renderMkFixedPreview()')}
-    ${feeInput('지방소비세', 'mk-fee-localtax', f.localTax, '%', 'renderMkFixedPreview()')}
-  `;
-  document.getElementById('mk-fee-grid-loss').innerHTML=`
-    ${feeInput('배송사고 · 로스율', 'mk-fee-loss', f.lossRate, '%', 'renderMkFixedPreview()')}
-  `;
-  document.getElementById('mk-fee-grid-fixed').innerHTML=`
-    ${feeInput('월 임차료 (전체)', 'mk-fee-rent', f.rent, '원', 'renderMkFixedPreview()')}
-    ${feeInput('월 인건비 (전체)', 'mk-fee-labor', f.labor, '원', 'renderMkFixedPreview()')}
-    ${feeInput('월 공과금 (전체)', 'mk-fee-utilities', f.utilities, '원', 'renderMkFixedPreview()')}
-    ${feeInput('기타 월 고정비', 'mk-fee-other', f.other, '원', 'renderMkFixedPreview()')}
-    ${feeInput('월 평균 밀키트 주문 건수', 'mk-fee-orders', f.monthlyOrders, '건', 'renderMkFixedPreview()')}
-  `;
-  renderMkFixedPreview();
+  const el=document.getElementById('mk-fee-summary'); if(!el) return;
+  const f=milkitFees||{};
+  el.innerHTML=`개별 포장 <b>${comma(f.packagingCost||0)}원</b>/개 · 박스 <b>${comma(f.boxCost||0)}원</b> · 택배 <b>${comma(f.shippingCost||0)}원</b> · 카드 <b>${f.cardFee||0}%</b> · 로스 <b>${f.lossRate||0}%</b> · 고정비 <b>${cmView.fixed?'포함':'제외'}</b>`;
 }
-
-/* 월 고정비가 주문 1건당 얼마로 환산되는지 즉시 보여줌 */
-function renderMkFixedPreview(){
-  const el=document.getElementById('mk-fixed-preview');
-  if(!el) return;
-  const rent=numVal('mk-fee-rent'), labor=numVal('mk-fee-labor');
-  const util=numVal('mk-fee-utilities'), other=numVal('mk-fee-other');
-  const monthly=rent+labor+util+other;
-  const orders=Math.max(numVal('mk-fee-orders')||0, 0);
-  if(!monthly){
-    el.innerHTML=`월 고정비를 입력하면 주문 1건당 얼마인지 계산해 드립니다.`;
-    return;
-  }
-  if(!orders){
-    el.innerHTML=`⚠️ <b>월 평균 밀키트 주문 건수</b>를 입력해야 1건당 금액을 계산할 수 있습니다.`;
-    return;
-  }
-  const per=monthly/orders;
-  el.innerHTML=`월 고정비 합계 <b>${comma(monthly)}원</b> ÷ 월 주문 <b>${comma(orders)}건</b>
-    = 주문 1건당 <b style="color:var(--acc-dark);">${comma(Math.round(per))}원</b>
-    <div style="font-size:11px;color:var(--sub2);margin-top:3px;">이 금액이 상품별 원가의 “고정비 분담”으로 반영됩니다.</div>`;
-}
-
-function saveMilkitFees(){
-  milkitFees={
-    packagingCost:numVal('mk-fee-packaging'),
-    boxCost:numVal('mk-fee-box'),
-    shippingCost:numVal('mk-fee-shipping'),
-    cardFee:Number(document.getElementById('mk-fee-card').value)||0,
-    vat:Number(document.getElementById('mk-fee-vat').value)||0,
-    localTax:Number(document.getElementById('mk-fee-localtax').value)||0,
-    lossRate:Number(document.getElementById('mk-fee-loss').value)||0,
-    rent:numVal('mk-fee-rent'),
-    labor:numVal('mk-fee-labor'),
-    utilities:numVal('mk-fee-utilities'),
-    other:numVal('mk-fee-other'),
-    monthlyOrders:numVal('mk-fee-orders')||1
-  };
-  DB.save('milkitFees', milkitFees);
-  renderMilkitCosts();
-  alert('저장되었습니다.');
+/* 금액 칸 (0원은 숨김) */
+function costRow(label, amt, price){
+  if(!amt) return '';
+  const r=price>0?amt/price:0;
+  return `<div style="background:var(--bg2);border-radius:var(--r-sm);padding:8px 10px;">
+    <div style="font-size:10px;color:var(--sub2);letter-spacing:.1em;margin-bottom:4px;">${label}</div>
+    <div class="num" style="font-weight:600;font-size:13px;">${comma(Math.round(amt))}원</div>
+    <div style="font-size:11px;color:var(--sub2);">${pct(r)}</div>
+  </div>`;
 }
 
 /* 특정 피자 구성(pizzaArr)으로 세트 1건을 팔았을 때의 순수익.
@@ -11194,11 +11759,11 @@ function mkSetProfitFor(pizzaArr, rule){
   const packaging=packItems+box;
   const shipping=Number(f.shippingCost)||0;                       // 택배 1회
   const cardFee=revenue*(Number(f.cardFee)||0)/100;
-  const vat=revenue*(Number(f.vat)||0)/100;
-  const localTax=revenue*(Number(f.localTax)||0)/100;
+  const vat=cmVat(revenue);
+  const localTax=0;
   const loss=(material+packaging+shipping)*(Number(f.lossRate)||0)/100;
   const monthlyFixed=(Number(f.rent)||0)+(Number(f.labor)||0)+(Number(f.utilities)||0)+(Number(f.other)||0);
-  const fixedPerOrder=monthlyFixed/Math.max(Number(f.monthlyOrders)||1,1);
+  const fixedPerOrder=cmMkFixedPerOrder();
   const cost=material+packaging+shipping+cardFee+vat+localTax+loss+fixedPerOrder;
   return {listTotal,discount,revenue,material,packItems,box,packaging,shipping,cardFee,vat,localTax,loss,fixedPerOrder,
     cost,profit:revenue-cost,marginRate:revenue>0?(revenue-cost)/revenue:0};
@@ -11221,10 +11786,10 @@ function mkSetAvgProfit(rule, extraDiscount){
   const box=Number(f.boxCost)||0;                        // 포장 박스·부자재 1개
   const packaging=packItems+box;
   const shipping=Number(f.shippingCost)||0;
-  const cardFee=revenue*(Number(f.cardFee)||0)/100, vat=revenue*(Number(f.vat)||0)/100, localTax=revenue*(Number(f.localTax)||0)/100;
+  const cardFee=revenue*(Number(f.cardFee)||0)/100, vat=cmVat(revenue), localTax=0;
   const loss=(material+packaging+shipping)*(Number(f.lossRate)||0)/100;
   const monthlyFixed=(Number(f.rent)||0)+(Number(f.labor)||0)+(Number(f.utilities)||0)+(Number(f.other)||0);
-  const fixedPerOrder=monthlyFixed/Math.max(Number(f.monthlyOrders)||1,1);
+  const fixedPerOrder=cmMkFixedPerOrder();
   const cost=material+packaging+shipping+cardFee+vat+localTax+loss+fixedPerOrder;
   return {size,avgPrice,listTotal,baseDiscount,extraDiscount,discount,revenue,material,packItems,box,packaging,shipping,
     cardFee,vat,localTax,loss,fixedPerOrder,cost,profit:revenue-cost,marginRate:revenue>0?(revenue-cost)/revenue:0};
@@ -12422,7 +12987,7 @@ const SYNC_KEYS = [
   'ingredients','suppliers','recipes','stores','fees','receivings','orderCart',
   'milkitProducts','milkitSetRules','milkitCustomers','milkitFees',
   'milkitProduction','cheeseSplits','labels',
-  'mkShipSmsTpl','mkShipSmsAuto','mkSetSim'
+  'mkShipSmsTpl','mkShipSmsAuto','mkSetSim','costModel'
 ];
 // ⚠️ var로 선언(호이스팅): 테마 마이그레이션 등 top-level DB.save가 이 줄보다 먼저
 //    syncPush를 호출해도 fbConnected가 TDZ로 터지지 않도록(최초 로드 안전).
@@ -12459,6 +13024,7 @@ function getSyncLocalValue(key){
     case 'milkitFees': return milkitFees;
     case 'cheeseSplits': return cheeseSplits;
     case 'labels': return labels;
+    case 'costModel': return costModel;
     default: return undefined;
   }
 }
@@ -12481,6 +13047,7 @@ function applySyncedData(key, value){
     case 'milkitFees': milkitFees=value; break;
     case 'cheeseSplits': cheeseSplits=value; break;
     case 'labels': labels=value; break;
+    case 'costModel': costModel=value; try{ cmInit(); }catch(_){} break;
     default: return;
   }
   refreshActiveSectionView();
@@ -12802,6 +13369,7 @@ function initSyncOnBoot(){
 (function(){ var d=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'}); var t=document.getElementById('topbar-date'); if(t)t.textContent=d; var f=document.getElementById('float-date'); if(f)f.textContent=d; })();
 applyAppTheme(appTheme);
 try{ mkFixSetTotals(); }catch(_){}
+try{ cmInit(); }catch(e){ console.error('cmInit',e); }
 renderDashboard();
 registerServiceWorker();
 initUpdateCheck();
