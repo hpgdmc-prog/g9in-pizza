@@ -1180,6 +1180,25 @@ img{max-width:100%;height:auto;}
 .cm-tags i{font-style:normal;font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px;white-space:nowrap;}
 .cm-tags .t-loss{background:#F5E6E6;color:var(--red);} .cm-tags .t-warn{background:#FFF4E0;color:#8A5300;} .cm-tags .t-sug{background:var(--acc-pale);color:var(--acc-dark);}
 .cm-name{min-width:0;} .cm-name b{white-space:normal;}
+
+.tab-n{font-size:11px;opacity:.6;font-weight:500;}
+.sm-parts{display:flex;flex-direction:column;gap:6px;}
+.sm-part{display:grid;grid-template-columns:1fr 110px 80px auto;gap:8px;align-items:center;background:var(--bg);border-radius:8px;padding:6px 8px;font-size:13px;}
+.sm-part b{text-align:right;}
+.sm-addpart{position:relative;}
+.sm-addpart input{width:100%;padding:8px 10px;border:1px dashed var(--border-strong);border-radius:8px;font:inherit;background:var(--card);}
+.sm-adj{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:6px 10px;background:var(--card);}
+.sm-adjrow{display:grid;grid-template-columns:1fr auto 120px 110px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--border);}
+.sm-adjrow small{color:var(--sub2);} .sm-adjrow b{text-align:right;font-size:12px;}
+.sm-adjrow.on{background:var(--acc-pale);border-radius:6px;padding:3px 6px;}
+.sm-opt{border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:var(--card);}
+.sm-opthead{display:grid;grid-template-columns:1fr 120px auto auto;gap:8px;align-items:center;margin-bottom:6px;font-size:12.5px;font-weight:700;}
+.sm-opthead>input{padding:7px 9px;border:1px solid var(--border);border-radius:8px;font:inherit;}
+@media(max-width:560px){
+  .sm-part{grid-template-columns:1fr 90px auto;} .sm-part b{display:none;}
+  .sm-adjrow{grid-template-columns:1fr 100px;} .sm-adjrow small{grid-column:1;} .sm-adjrow b{grid-column:2;}
+  .sm-opthead{grid-template-columns:1fr 100px auto;} .sm-opthead span{grid-column:1/4;}
+}
 </style>
 </head>
 <body>
@@ -1365,12 +1384,14 @@ img{max-width:100%;height:auto;}
   <div class="section" id="sec-recipes">
     <div class="page-hdr">
       <h3>레시피 (메뉴)</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="rec-hdr-btns">
         <button class="btn btn-out btn-sm" onclick="openBulkModal()">🔁 재료 양 일괄 변경</button>
         <button class="btn btn-out btn-sm" onclick="exportRecipes()">📥 엑셀 내보내기</button>
         <button class="btn btn-acc" onclick="openRecipeModal()">+ 레시피 등록</button>
       </div>
     </div>
+    <div class="tabs" id="rec-tabs" style="flex-wrap:wrap;"></div>
+    <div id="rec-pane-recipes">
     <div class="toolbar">
       <div class="cm-search"><input type="search" id="rec-search" placeholder="🔍 메뉴명·재료 검색 (초성 가능)" oninput="renderRecipes()"></div>
       <input type="hidden" id="rec-cat-filter"><datalist id="rec-cat-list"></datalist>
@@ -1379,6 +1400,8 @@ img{max-width:100%;height:auto;}
     </div>
     <div class="list-hint"><span class="hover-only">💡 행을 클릭하면 수정 · 마우스를 올리면 삭제가 나타납니다</span><span class="swipe-only">💡 행을 누르면 수정 · 왼쪽으로 밀면 삭제가 나타납니다</span></div>
     <div class="mlist" id="rec-list"></div>
+    </div>
+    <div id="rec-menu-pane" style="display:none;"></div>
   </div>
 
   <!-- ===RECIPE BOOK=== -->
@@ -2377,7 +2400,7 @@ img{max-width:100%;height:auto;}
           <datalist id="rec-cat-datalist"></datalist>
         </div>
         <div class="form-row">
-          <label>판매가 (원) *</label>
+          <label>기준 판매가 (원) <span style="font-weight:400;color:var(--sub2);">— 참고용. 실제 가격은 매장/배달 메뉴에서</span></label>
           <input type="text" inputmode="numeric" id="rec-price" placeholder="0" oninput="this.value=commaFmt(this.value);updateRecipeModalCost()">
         </div>
         <div class="form-row">
@@ -2403,9 +2426,8 @@ img{max-width:100%;height:auto;}
         <span>재료원가: <strong id="rec-calc-cost" class="num">0원</strong></span>
         <span>부자재(매장): <strong id="rec-calc-pack" class="num">0원</strong></span>
         <span>원가율: <strong id="rec-calc-ratio">—</strong></span>
-        <span>매장 순이익: <strong id="rec-calc-margin" class="num">—</strong></span>
+        <span style="display:none;">매장 순이익: <strong id="rec-calc-margin" class="num">—</strong></span>
       </div>
-      <div class="cm-sub" style="margin-top:14px;">채널별 판매가 · 순이익 <small>(비워두면 기본가 + 채널 가격차 · 고정비 제외)</small></div>
       <div id="rec-ch-preview" class="rec-chp"></div>
       <div class="form-row" style="margin-top:14px;">
         <label>조리 메모 / 레시피 노트</label>
@@ -4033,8 +4055,8 @@ function renderDashboard(){
   const totalIng = ingredients.length;
   const totalRec = recipes.length;
   const totalStore= stores.filter(s=>s.status==='운영중').length;
-  const _pr=recipes.filter(r=>Number(r.price)>=5000);
-  const avgCostRate = _pr.length ? _pr.reduce((s,r)=>s+cmProfit(r,'store',{includeFixed:false}).foodRate,0)/_pr.length : 0;
+  const _pr=smMenusFor('store').filter(m=>Number(m.price)>=5000);
+  const avgCostRate = _pr.length ? _pr.reduce((s,m)=>s+smProfit(m,'store',{includeFixed:false}).foodRate,0)/_pr.length : 0;
   document.getElementById('dash-stats').innerHTML=`
     <div class="stat-card acc-border">
       <div class="s-label">등록 재료</div>
@@ -4083,10 +4105,10 @@ function renderDashboard(){
 
 function renderDashboardCost(){
   const el=document.getElementById('dash-costs'); if(!el) return;
-  const menus=recipes.filter(r=>Number(r.price)>=5000 && (r.items||[]).length);
+  const menus=(salesMenus||[]).filter(m=>m.active!==false && Number(m.price)>=5000);
   if(!menus.length){ el.innerHTML='<div style="color:var(--sub2);font-size:13px;padding:20px 0;">레시피를 등록하면 채널별 순이익이 표시됩니다.</div>'; document.getElementById('dash-warn').innerHTML=''; document.getElementById('dash-bep').innerHTML=''; return; }
   const rows=cmChannels().map(c=>{
-    const rs= c.type==='milkit' ? milkitProducts.filter(p=>Number(p.price)>0&&(p.items||[]).length).map(p=>cmProfitMilkit(p,{includeFixed:false})) : menus.map(r=>cmProfit(r,c.id,{includeFixed:false}));
+    const rs= c.type==='milkit' ? milkitProducts.filter(p=>Number(p.price)>0&&(p.items||[]).length).map(p=>cmProfitMilkit(p,{includeFixed:false})) : smMenusFor(c.id).filter(m=>Number(m.price)>=5000).map(m=>smProfit(m,c.id,{includeFixed:false}));
     if(!rs.length) return null;
     return {c, rate:rs.reduce((s,r)=>s+r.rate,0)/rs.length, net:rs.reduce((s,r)=>s+r.net,0)/rs.length};
   }).filter(Boolean);
@@ -4094,8 +4116,8 @@ function renderDashboardCost(){
     +`<div style="font-size:10.5px;color:var(--sub2);">5,000원 이상 메뉴 평균 · 고정비 제외 · <a href="#" onclick="navigate('fees');return false;">수수료 설정</a></div>`;
   // 손 봐야 할 메뉴: 첫 번째 배달 채널(없으면 매장) 기준 순이익률 낮은 순
   const dch=cmChannels().find(c=>c.type==='delivery')||cmChannel('store');
-  const worst=menus.map(r=>cmProfit(r,dch.id,{includeFixed:false})).sort((a,b)=>a.rate-b.rate).slice(0,5);
-  document.getElementById('dash-warn').innerHTML=worst.map(r=>`<div class="dash-wrow" onclick="cmView.ch='${dch.id}';_cmOpen='${r.recipe.id}';cmView.q='';cmView.group='';cmSaveView();navigate('costs')"><span><b>${cmEsc(r.recipe.name)}</b> <small>${cmEsc(r.recipe.size||'')}</small></span><span class="${r.net<0?'neg':cmIsWarn(r)?'warn':''}">${cmSigned(r.net)} <small>${pct(r.rate)}</small></span></div>`).join('')
+  const worst=smMenusFor(dch.id).filter(m=>Number(m.price)>0).map(m=>smProfit(m,dch.id,{includeFixed:false})).sort((a,b)=>a.rate-b.rate).slice(0,5);
+  document.getElementById('dash-warn').innerHTML=worst.map(r=>`<div class="dash-wrow" onclick="cmView.ch='${dch.id}';_cmOpen='${r.menu.id}';cmView.q='';cmView.group='';cmSaveView();navigate('costs')"><span><b>${cmEsc(r.menu.name)}</b> <small>${cmEsc(r.menu.size||'')}</small></span><span class="${r.net<0?'neg':cmIsWarn(r)?'warn':''}">${cmSigned(r.net)} <small>${pct(r.rate)}</small></span></div>`).join('')
     +`<div style="font-size:10.5px;color:var(--sub2);margin-top:6px;">${cmEsc(dch.name)} 기준 · 누르면 계산 내역과 권장 판매가를 볼 수 있어요 · <a href="#" onclick="cmView.ch='${dch.id}';cmView.q='';cmView.group='';cmView.flt='';cmSetFlt('warn');navigate('costs');return false;">목표 미달 전체 보기 ›</a></div>`;
   // 손익분기 + 최근 가격 오른 재료
   const b=cmBep();
@@ -4313,12 +4335,12 @@ function ingPriceImpact(){
   const newUnit=pp/q, oldUnit=Number(i.price)||0;
   const diffUnit=newUnit-oldUnit;
   const rows=[];
-  recipes.forEach(r=>{ const amt=(r.items||[]).filter(it=>it.ingredientId===i.id).reduce((s,it)=>s+(Number(it.amount)||0),0);
-    // 부자재 세트 경유분 (매장 채널 기준)
-    const pk=cmResolvePack(r,'store'); const kamt= pk.kind==='kit' ? (pk.items||[]).filter(it=>it.ingredientId===i.id).reduce((s,it)=>s+(Number(it.amount)||0),0) : 0;
-    const eff= cmIsPackIng(i) ? (pk.kind==='kit'?kamt:amt) : amt;
-    if(eff>0){ const d=eff*diffUnit; const before=cmProfit(r,'store',{includeFixed:false}); rows.push({name:r.name+(r.size?' '+r.size:''), d, net:before.net-d, price:before.price}); } });
-  milkitProducts.forEach(p=>{ const amt=(p.items||[]).filter(it=>it.ingredientId===i.id).reduce((s,it)=>s+(Number(it.amount)||0),0); if(amt>0){ const b=cmProfitMilkit(p,{includeFixed:false}); rows.push({name:'밀키트 '+p.name, d:amt*diffUnit, net:b.net-amt*diffUnit, price:b.price}); } });
+  // 가격을 잠깐 바꿔 계산 → 원래대로 (매장·배달 메뉴, 밀키트 모두 정확히 반영)
+  const oldP=i.price;
+  const calc=()=>{ const o={}; (salesMenus||[]).filter(m=>m.active!==false).forEach(m=>{ const ch=m.grp==='store'?'store':((cmChannels().find(c=>c.type==='delivery')||{}).id||'store'); o['m'+m.id]={name:(m.grp==='store'?'🏪 ':'🛵 ')+smLabel(m), r:smProfit(m,ch,{includeFixed:false})}; }); milkitProducts.forEach(p=>{ if((p.items||[]).length) o['k'+p.id]={name:'📦 '+p.name, r:cmProfitMilkit(p,{includeFixed:false})}; }); return o; };
+  const before=calc(); i.price=newUnit; let after; try{ after=calc(); } finally { i.price=oldP; }
+  Object.keys(before).forEach(k=>{ const d=after[k].r.cost-before[k].r.cost; if(Math.abs(d)>0.0001) rows.push({name:before[k].name, d, net:after[k].r.net, price:after[k].r.price}); });
+  if(!rows.length && diffUnit===0){ out.innerHTML='<div class="cm-note">가격 변동이 없습니다</div>'; return; }
   if(!rows.length){ out.innerHTML=`<div class="cm-note">이 ${CM_BIZ.ing}를 쓰는 메뉴가 없어요. 단가 ${ing_perUnit({price:newUnit,unit:i.unit,purchaseUnit:i.purchaseUnit})}</div>`; return; }
   rows.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
   const avg=rows.reduce((s,r)=>s+r.d,0)/rows.length;
@@ -4626,6 +4648,10 @@ function addOvenSteps(){
   if(changed) DB.save('recipes',recipes);
 }
 function renderRecipes(){
+  const tabsEl=document.getElementById('rec-tabs'); if(tabsEl) tabsEl.innerHTML=recTabsHtml();
+  const rp=document.getElementById('rec-pane-recipes'), mp=document.getElementById('rec-menu-pane'), hb=document.getElementById('rec-hdr-btns');
+  if(rp) rp.style.display= recTab==='recipes'?'':'none'; if(mp) mp.style.display= recTab==='recipes'?'none':''; if(hb) hb.style.display= recTab==='recipes'?'':'none';
+  if(recTab!=='recipes'){ smRenderPane(); return; }
   refreshRecipeCategoryLists();
   const q=(document.getElementById('rec-search')?.value||'');
   let list=recipes.filter(r=>cmMatch(r.name+' '+(r.category||'')+' '+(r.size||''), q) || (q && (r.items||[]).some(it=>cmMatch(ingName(it.ingredientId),q))));
@@ -4643,12 +4669,14 @@ function renderRecipes(){
   cOrder.sort((a,b)=>catRank(a)-catRank(b));
   // 검색 중에는 화면 순서와 실제 순서가 달라 혼란스러우므로 순서 변경 버튼을 숨긴다
   const reorderable = !q;
+  const useCnt={}; (salesMenus||[]).forEach(m=>(m.parts||[]).concat(...(m.options||[]).map(o=>o.parts||[])).forEach(pp=>{ if(pp.kind==='recipe'){ const u=useCnt[pp.id]=useCnt[pp.id]||{store:0,delivery:0}; u[m.grp]++; } }));
   const rowHtml=r=>{
     const _p=cmProfit(r,'store',{includeFixed:false});
     const cost=_p.food+_p.packCost;
     const price=Number(r.price)||0;
     const ratio=price>0?cost/price:0;
     const margin=_p.net;
+    const u=useCnt[r.id]||{store:0,delivery:0};
     const ratioCls=ratio>0.45?'badge-red':ratio>0.33?'badge-orange':'badge-green';
     const marginCls=margin>0?'badge-green':'badge-red';
     return `<div class="mrow">
@@ -4656,11 +4684,11 @@ function renderRecipes(){
       <div class="mrow-inner" onclick="mrowClick(this,'openRecipeModal','${r.id}')">
         <div class="mrow-main">
           <div class="mrow-title">${r.name}${r.size?` <span class="badge badge-gray">${(r.size||'').toString().trim()}</span>`:''}</div>
-          <div class="mrow-meta">원가 ${comma(Math.round(cost))}원 · <span class="badge ${ratioCls}">원가율 ${pct(ratio)}</span> <span class="badge ${marginCls}">매장 순이익률 ${price>0?pct(margin/price):'—'}</span></div>
+          <div class="mrow-meta">재료원가 ${comma(Math.round(_p.food))}원 · ${u.store||u.delivery?`<span class="badge badge-gray">쓰는 메뉴: 매장 ${u.store} · 배달 ${u.delivery}</span>`:'<span class="badge badge-orange">판매 메뉴에 없음</span>'}</div>
         </div>
         <div class="mrow-side">
-          <div class="mrow-side-val">${comma(Math.round(price))}원</div>
-          <div class="mrow-side-sub ${margin>0?'color-green':'color-red'}">순이익 ${margin>0?'+':''}${comma(Math.round(margin))}원</div>
+          <div class="mrow-side-val">${comma(Math.round(_p.food))}원</div>
+          <div class="mrow-side-sub">재료원가</div>
         </div>
         ${reorderable?`<div class="ri-move" style="margin-left:8px;" onclick="event.stopPropagation();">
           <button class="ri-move-btn" title="위로" onclick="event.stopPropagation();moveRecipe('${r.id}',-1)">▲</button>
@@ -4861,6 +4889,10 @@ function updateRecipeModalCost(){
 }
 function recRenderChPreview(tr){
   const el=document.getElementById('rec-ch-preview'); if(!el) return;
+  // 가격·채널은 판매 메뉴로 옮김 → 이 레시피를 쓰는 메뉴 목록만 보여줌
+  const ms=editId?(salesMenus||[]).filter(m=>(m.parts||[]).some(p=>p.kind==='recipe'&&p.id===editId)):[];
+  el.innerHTML= ms.length ? `<div class="cm-sub" style="margin-top:12px;">이 레시피를 쓰는 판매 메뉴 <small>(가격·구성은 메뉴에서 수정)</small></div>`+ms.map(m=>{ const ch=m.grp==='store'?'store':((cmChannels().find(c=>c.type==='delivery')||{}).id||'store'); const r=smProfit(Object.assign({},m),ch,{includeFixed:false}); return `<div class="rec-chp-row"><span>${MENU_GRPS[m.grp].icon} ${cmEsc(smLabel(m))}</span><span>${comma(m.price||0)}원</span><b class="${r.net<0?'neg':'pos'}">${cmSigned(r.net)} <small>${pct(r.rate)}</small></b></div>`; }).join('') : (editId?'<div class="cm-offmsg" style="margin-top:10px;">아직 이 레시피를 쓰는 판매 메뉴가 없어요. [매장 메뉴]/[배달 메뉴] 탭에서 추가하세요.</div>':'');
+  return;
   tr=tr||recTempRecipe();
   const chs=cmChannels().filter(c=>c.type!=='milkit');
   el.innerHTML=chs.map(c=>{ const r=cmProfit(tr,c.id,{includeFixed:false}); const def=(Number(tr.price)||0)?Math.max((Number(tr.price)||0)+(Number(c.priceAdd)||0),0):0; const v=_recChPrices[c.id];
@@ -4875,7 +4907,7 @@ function recSetChPrice(chId, v){
 function saveRecipe(){
   const name=document.getElementById('rec-name').value.trim();
   const priceRaw=document.getElementById('rec-price').value.trim();
-  if(!name||priceRaw===''){alert('메뉴명과 판매가는 필수입니다.');return;}
+  if(!name){alert('레시피 이름은 필수입니다.');return;}
   const items=recipeItems.filter(it=>it.ingredientId===OVEN_ID || (it.ingredientId&&it.amount));
   const obj={
     id:editId||uid(), name,
@@ -4887,20 +4919,30 @@ function saveRecipe(){
     channelPrices:Object.assign({}, _recChPrices)
   };
   // 이 화면에 없는 기존 필드(메뉴별 부자재 세트 지정 등)는 보존
+  const _isNewRec=!editId;
   if(editId){ const idx=recipes.findIndex(x=>x.id===editId); recipes[idx]=Object.assign({}, recipes[idx]||{}, obj); }
   else { recipes.push(obj); }
   DB.save('recipes',recipes);
   closeModal('rec-modal');
+  // 새 레시피 → 파는 메뉴로도 만들지 물어봄 (추가 품목·엣지처럼 옵션으로만 쓰는 건 '취소')
+  if(_isNewRec && Array.isArray(salesMenus) && confirm(`'${obj.name}'을(를) 매장 메뉴와 배달 메뉴에도 추가할까요?\n(엣지처럼 옵션으로만 쓰는 레시피면 '취소')`)){
+    ['store','delivery'].forEach(g=>salesMenus.push({id:'sm_'+uid(), grp:g, name:obj.name, size:obj.size||'', category:obj.category, price:obj.price||0, active:true, parts:[{kind:'recipe',id:obj.id,qty:1}], adjust:{}, options:[], packKit:'', appPrices:{}, note:''}));
+    smSave();
+  }
   renderRecipes();
   renderRecipeBook();
 }
 
 function deleteRecipe(id){
-  if(!confirm('이 레시피를 삭제하시겠습니까?')) return;
+  const r=recipes.find(x=>x.id===id); if(!r) return;
+  const used=(salesMenus||[]).filter(m=>(m.parts||[]).concat(...(m.options||[]).map(o=>o.parts||[])).some(p=>p.kind==='recipe'&&p.id===id));
+  if(!confirm(`'${r.name}${r.size?' '+r.size:''}' 레시피를 삭제할까요?`+(used.length?`\n⚠️ 판매 메뉴 ${used.length}개가 이 레시피를 쓰고 있어 그 메뉴 원가가 비게 됩니다:\n`+used.slice(0,6).map(m=>MENU_GRPS[m.grp].label.replace(' 메뉴','')+' '+smLabel(m)).join(', '):''))) return;
+  const idx=recipes.indexOf(r);
   recipes=recipes.filter(x=>x.id!==id);
   DB.save('recipes',recipes);
   renderRecipes();
   renderRecipeBook();
+  appUndoToast(`'${r.name}' 레시피 삭제됨`, ()=>{ recipes.splice(idx,0,r); DB.save('recipes',recipes); renderRecipes(); renderRecipeBook(); });
 }
 
 function exportRecipes(){
@@ -5426,6 +5468,7 @@ function cmKitCost(kit){ return kit ? (kit.items||[]).reduce((s,it)=>s+cmItemCos
 
 /* 메뉴 + 채널 → 쓰는 부자재 세트. 우선순위: 메뉴별 지정 → 메뉴종류×채널 표 → 레시피에 든 부자재 */
 function cmResolvePack(recipe, chId){
+  if(recipe._menu) return smResolvePack(recipe._menu, chId);
   const ov=recipe.packKits && recipe.packKits[chId];
   if(ov==='none') return {kind:'none', name:'부자재 없음', cost:0, items:[]};
   if(ov==='legacy'){ const li=cmLegacyPackItems(recipe); return {kind:'legacy', name:'레시피에 든 부자재', cost:li.reduce((s,it)=>s+cmItemCost(it),0), items:li, override:true}; }
@@ -5439,6 +5482,8 @@ function cmResolvePack(recipe, chId){
 
 /* 판매가 (채널별) — 메뉴에 채널가격을 직접 넣었으면 그 값, 아니면 기본가 + 채널 가격차 */
 function cmPrice(recipe, ch){
+  if(recipe._menu) return smPrice(recipe._menu, ch);
+  if(recipe._opt) return Number(recipe.price)||0;
   if(!ch) return Number(recipe.price)||0;
   const cp=recipe.channelPrices && recipe.channelPrices[ch.id];
   if(cp!=null && cp!=='' && Number(cp)>0) return Number(cp);
@@ -5616,7 +5661,7 @@ function cmCostRows(){
       .filter(x=>cmMatch(x.name+' '+x.group,q));
   }
   const chId=cmView.ch==='compare'?'store':cmView.ch;
-  return recipes.map(r=>({id:r.id, name:r.name, group:cmRecipeGroup(r), src:r, r:cmProfit(r, chId)})).filter(x=>cmMatch(x.name+' '+x.group,q));
+  return smMenusFor(chId).map(m=>{ const v=smVirtual(m); return {id:m.id, name:smLabel(m), group:cmRecipeGroup(v), src:m, v, r:cmProfit(v, chId)}; }).filter(x=>cmMatch(x.name+' '+x.group,q));
 }
 function cmIsWarn(res){ const t=costModel.targets||{}; return res.price>0 && (res.net<0 || res.rate*100<(Number(t.netPct)||0) || res.foodRate*100>(Number(t.foodPct)||100)); }
 function cmRenderCostList(){
@@ -5668,7 +5713,7 @@ function cmWarnTags(x){
   if(r.net<0) tags.push(`<i class="t-loss">적자 ${cmSigned(r.net)}</i>`);
   else if(r.rate*100<(Number(t.netPct)||0)) tags.push(`<i class="t-warn">순이익률 ${pct(r.rate)} &lt; ${t.netPct}%</i>`);
   if(r.foodRate*100>(Number(t.foodPct)||100)) tags.push(`<i class="t-warn">원가율 ${pct(r.foodRate)} &gt; ${t.foodPct}%</i>`);
-  if(!x.isMk){ const sug=cmSuggestPrice(x.src, r.ch.id, t.netPct, cmView.fixed); if(sug && sug>r.price) tags.push(`<i class="t-sug">권장가 ${comma(sug)}원 (+${comma(sug-r.price)})</i>`); }
+  if(!x.isMk){ const sug=cmSuggestPrice(x.v, r.ch.id, t.netPct, cmView.fixed); if(sug && sug>r.price) tags.push(`<i class="t-sug">권장가 ${comma(sug)}원 (+${comma(sug-r.price)})</i>`); }
   return `<span class="cm-tags">${tags.join('')}</span>`;
 }
 function cmSetGroup(g){ cmView.group=g; cmSaveView(); cmRenderCostList(); }
@@ -5698,9 +5743,9 @@ function cmDetailHtml(x){
   if(x.isMk){
     return `${cmLinesHtml(r)}<div class="cm-actions"><button class="btn btn-out btn-sm" onclick="navigate('milkit');showMilkitTab('products')">밀키트 메뉴·가격</button><button class="btn btn-out btn-sm" onclick="openMkProductRecipeModal('${x.id}')">밀키트 레시피</button><button class="btn btn-out btn-sm" onclick="navigate('fees');cmSetTab('channels')">밀키트 비용 설정</button></div>`;
   }
-  const rec=x.src;
+  const m=x.src, rec=x.v;
   const sug=cmSuggestPrice(rec, r.ch.id, t.netPct, cmView.fixed);
-  const others=cmChannels().filter(c=>c.type!=='milkit').map(c=>{ const o=cmProfit(rec,c.id); return `<div class="cm-mini${c.id===r.ch.id?' cur':''}"><span>${c.icon||''} ${cmEsc(c.name)}</span><b class="${o.net<0?'neg':''}">${cmSigned(o.net)}</b><small>${pct(o.rate)} · ${comma(o.price)}원</small></div>`; }).join('');
+  const others=cmChannels().filter(c=>c.type!=='milkit').map(c=>{ const tw= smGrpOf(c.id)===m.grp ? m : (salesMenus||[]).find(z=>z.grp===smGrpOf(c.id) && z.active!==false && smLabel(z)===smLabel(m)); if(!tw) return `<div class="cm-mini"><span>${c.icon||''} ${cmEsc(c.name)}</span><b style="color:var(--sub2)">판매 안 함</b></div>`; const o=smProfit(tw,c.id); return `<div class="cm-mini${c.id===r.ch.id?' cur':''}"><span>${c.icon||''} ${cmEsc(c.name)}</span><b class="${o.net<0?'neg':''}">${cmSigned(o.net)}</b><small>${pct(o.rate)} · ${comma(o.price)}원</small></div>`; }).join('');
   return `<div class="cm-detail-grid">
     <div>${cmLinesHtml(r)}</div>
     <div>
@@ -5708,15 +5753,15 @@ function cmDetailHtml(x){
       <div class="cm-sub">가격 바꿔보기 <small>(저장 안 됨)</small></div>
       <div class="cm-whatif"><input type="text" inputmode="numeric" placeholder="${comma(r.price)}" oninput="this.value=commaFmt(this.value);cmWhatIf('${x.id}',this.value)"><span id="cm-wi-${x.id}" class="cm-wi-out"></span></div>
       ${sug?`<div class="cm-sug">🎯 순이익 ${t.netPct}%를 남기려면 <b>${comma(sug)}원</b> 이상 <small>(${cmEsc(r.ch.name)} 기준${cmView.fixed?', 고정비 포함':''})</small></div>`:''}
-      <div class="cm-sub">부자재 세트 <small>(${cmEsc(r.ch.name)})</small></div>
-      <div class="cm-packsel">${cmPackOverrideSelect(rec, r.ch.id)}</div>
-      <div class="cm-actions"><button class="btn btn-acc btn-sm" onclick="openRecipeModal('${rec.id}')">레시피·판매가 수정</button><button class="btn btn-out btn-sm" onclick="navigate('fees');cmSetTab('channels')">채널 수수료 설정</button></div>
+      ${(m.options||[]).length?`<div class="cm-sub">선택 옵션 1개당 추가 순이익</div><div class="cm-minis">${m.options.map(o=>{ const op=smOptionProfit(m,o,r.ch.id); return `<div class="cm-mini"><span>${cmEsc(o.name)} +${comma(o.price)}원</span><b class="${op.net<0?'neg':''}">${cmSigned(op.net)}</b><small>${pct(op.rate)}</small></div>`; }).join('')}</div>`:''}
+      <div class="cm-sub">부자재 <small>(${cmEsc(r.ch.name)} · ${cmEsc(r.pack.name)})</small></div>
+      <div class="cm-actions"><button class="btn btn-acc btn-sm" onclick="openMenuModal('${m.id}')">${MENU_GRPS[m.grp].label} 수정 (가격·구성·포장)</button>${smPrimary(m)?`<button class="btn btn-out btn-sm" onclick="openRecipeModal('${smPrimary(m).id}')">레시피 (만드는 법)</button>`:''}<button class="btn btn-out btn-sm" onclick="navigate('fees');cmSetTab('channels')">채널 수수료 설정</button></div>
     </div></div>`;
 }
 function cmWhatIf(id, v){
-  const rec=recipes.find(r=>r.id===id); const out=document.getElementById('cm-wi-'+id); if(!rec||!out) return;
+  const m=smGet(id); const out=document.getElementById('cm-wi-'+id); if(!m||!out) return;
   const p=unComma(v); if(!p){ out.innerHTML=''; return; }
-  const r=cmProfit(rec, cmView.ch==='compare'?'store':cmView.ch, {price:p});
+  const r=cmProfit(smVirtual(m), cmView.ch==='compare'?'store':cmView.ch, {price:p});
   out.innerHTML=`→ 순이익 <b class="${r.net<0?'neg':'pos'}">${cmSigned(r.net)}</b> (${pct(r.rate)})`;
 }
 function cmPackOverrideSelect(rec, chId){
@@ -5739,9 +5784,262 @@ function cmCompareHtml(rows){
   if(!rows.length) return '<div class="empty-state"><div class="empty-icon">🔍</div><p>조건에 맞는 메뉴가 없습니다</p></div>';
   return `<div class="cm-note">메뉴 하나를 채널마다 팔면 얼마가 남는지 비교합니다. 칸을 누르면 그 채널의 계산 내역을 볼 수 있어요. <b>가장 많이 남는 채널</b>은 진하게 표시됩니다.</div>
   <div class="cm-cmp-wrap"><table class="cm-cmp"><thead><tr><th>메뉴</th>${chs.map(c=>`<th>${c.icon||''} ${cmEsc(c.name)}</th>`).join('')}</tr></thead><tbody>
-  ${rows.map(x=>{ const res=chs.map(c=>cmProfit(x.src,c.id)); const best=Math.max(...res.map(r=>r.net));
-    return `<tr><td><b>${cmEsc(x.name)}</b><small>${cmEsc(x.group)}</small></td>${res.map((r,i)=>`<td class="${r.net<0?'neg':''}${r.net===best&&r.price?' best':''}" onclick="cmView.ch='${chs[i].id}';_cmOpen='${x.id}';cmSaveView();renderCosts()"><b>${r.price?cmSigned(r.net):'—'}</b><small>${r.price?pct(r.rate):''}</small></td>`).join('')}</tr>`; }).join('')}
+  ${rows.map(x=>{ const tws=chs.map(c=> smGrpOf(c.id)===x.src.grp ? x.src : (salesMenus||[]).find(z=>z.grp===smGrpOf(c.id)&&z.active!==false&&smLabel(z)===x.name)); const res=chs.map((c,i)=>tws[i]?smProfit(tws[i],c.id):{price:0,net:-Infinity,rate:0}); const best=Math.max(...res.map(r=>r.net));
+    return `<tr><td><b>${cmEsc(x.name)}</b><small>${cmEsc(x.group)}</small></td>${res.map((r,i)=>`<td class="${r.price&&r.net<0?'neg':''}${r.net===best&&r.price?' best':''}" onclick="${tws[i]?`cmView.ch='${chs[i].id}';_cmOpen='${tws[i].id}';cmSaveView();renderCosts()`:''}"><b>${r.price?cmSigned(r.net):'—'}</b><small>${r.price?pct(r.rate):''}</small></td>`).join('')}</tr>`; }).join('')}
   </tbody></table></div>`;
+}
+
+/* =====================================================================
+   🍕 판매 메뉴 (채널별)  — 레시피(만드는 법)는 한 곳, 파는 상품은 매장/배달 따로
+   salesMenus: [{id, grp:'store'|'delivery', name, size, category, price, active,
+     parts:[{kind:'recipe', id, qty} | {kind:'ing', id, amount}],
+     adjust:{ingredientId: delta},          // 레시피와 다른 양 (+/−)
+     options:[{id, name, price, parts:[...]}],  // 선택 옵션 (엣지 등)
+     packKit:'' | kitId | 'legacy' | 'none', appPrices:{chId:price}, note }]
+   ===================================================================== */
+const MENU_GRPS = { store:{label:'매장 메뉴', icon:'🏪'}, delivery:{label:'배달 메뉴', icon:'🛵'} };
+let salesMenus = DB.load('salesMenus', null);
+function smSave(){ DB.save('salesMenus', salesMenus); }
+function smGrpOf(chId){ const c=cmChannel(chId); return c && c.type==='delivery' ? 'delivery' : 'store'; }
+function smMenusFor(chId, all){ const g=smGrpOf(chId); return (salesMenus||[]).filter(m=>m.grp===g && (all||m.active!==false)); }
+function smGet(id){ return (salesMenus||[]).find(m=>m.id===id); }
+function smRecipe(id){ return recipes.find(r=>r.id===id); }
+function smPrimary(m){ const p=(m.parts||[]).find(p=>p.kind==='recipe' && smRecipe(p.id)); return p?smRecipe(p.id):null; }
+function smLabel(m){ return m.name+(m.size?' '+m.size:''); }
+
+/* 첫 실행: 지금 레시피로 매장·배달 메뉴를 똑같이 만들어 둠 (다른 부분만 고치면 됨) */
+function smInit(){
+  if(Array.isArray(salesMenus)) return;
+  salesMenus=[];
+  const dChs=cmChannels(true).filter(c=>c.type==='delivery');
+  const d0=dChs[0];
+  recipes.forEach(r=>{
+    const base={name:r.name, size:r.size||'', category:r.category||'기타', active:true, parts:[{kind:'recipe', id:r.id, qty:1}], adjust:{}, options:[], note:''};
+    const pk=r.packKits||{};
+    salesMenus.push(Object.assign({id:'sm_'+uid(), grp:'store', price:Number(r.price)||0, packKit:pk.store||'', appPrices:{}}, JSON.parse(JSON.stringify(base))));
+    const cp=r.channelPrices||{};
+    let dp=d0 && cp[d0.id] ? Number(cp[d0.id]) : (Number(r.price)||0)+(d0?Number(d0.priceAdd)||0:0);
+    const app={}; dChs.forEach(c=>{ const v=Number(cp[c.id])||0; if(v && v!==dp) app[c.id]=v; });
+    salesMenus.push(Object.assign({id:'sm_'+uid(), grp:'delivery', price:Math.max(dp,0), packKit:(d0&&pk[d0.id])||'', appPrices:app}, JSON.parse(JSON.stringify(base))));
+  });
+  // 채널 가격차는 이제 배달 메뉴 가격에 들어갔으므로 0으로 (중복 가산 방지)
+  dChs.forEach(c=>{ c.priceAdd=0; }); cmSave();
+  smSave();
+}
+
+/* 메뉴 → 계산용 가상 레시피 (구성 펼치기 + 양 조정) */
+function smItems(parts, adjust){
+  const out=[];
+  (parts||[]).forEach(p=>{
+    const q=Number(p.qty==null?1:p.qty)||0;
+    if(p.kind==='recipe'){ const r=smRecipe(p.id); if(r) (r.items||[]).forEach(it=>{ if(it.ingredientId!==OVEN_ID) out.push({ingredientId:it.ingredientId, amount:(Number(it.amount)||0)*q}); }); }
+    else if(p.kind==='ing') out.push({ingredientId:p.id, amount:Number(p.amount)||0});
+  });
+  Object.entries(adjust||{}).forEach(([id,d])=>{ d=Number(d)||0; if(d) out.push({ingredientId:id, amount:d}); });
+  return out;
+}
+function smVirtual(m, extra){
+  const pr=smPrimary(m);
+  const isSet=(m.parts||[]).filter(p=>p.kind==='recipe').reduce((s,p)=>s+(Number(p.qty)||0),0)>1 || /세트/.test(m.category||'');
+  return Object.assign({_menu:m, id:m.id, name:m.name, size:m.size|| (pr&&pr.size) || '', category: isSet?'세트':(m.category||(pr&&pr.category)||'기타'),
+    price:Number(m.price)||0, items:smItems(m.parts, m.adjust)}, extra||{});
+}
+/* 메뉴 부자재: 지정값 → 없으면 구성 레시피마다 채널 규칙(피자 2판 세트면 박스 2개) */
+function smResolvePack(m, chId){
+  const pk=m.packKit||'';
+  if(pk==='none') return {kind:'none', name:'부자재 없음', cost:0, items:[]};
+  if(pk && pk!=='legacy' && cmKit(pk)){ const k=cmKit(pk); return {kind:'kit', kit:k, name:k.name, cost:cmKitCost(k), items:k.items, override:true}; }
+  let cost=0; const names=[]; const items=[];
+  (m.parts||[]).forEach(p=>{ if(p.kind!=='recipe') return; const r=smRecipe(p.id); if(!r) return; const q=Number(p.qty)||0;
+    const rp= pk==='legacy' ? (()=>{ const li=cmLegacyPackItems(r); return {name:'레시피에 든 부자재', cost:li.reduce((s,it)=>s+cmItemCost(it),0), items:li}; })() : cmResolvePack(r, chId);
+    cost+=rp.cost*q; if(rp.cost) names.push(rp.name+(q>1?' ×'+q:'')); (rp.items||[]).forEach(it=>items.push(it)); });
+  // 직접 넣은 부자재 품목(구성의 재료 중 부자재)도 포함
+  return {kind:'menu', name:[...new Set(names)].join(' + ')||'부자재 없음', cost, items};
+}
+function smPrice(m, ch){
+  if(!ch) return Number(m.price)||0;
+  const ap=m.appPrices&&m.appPrices[ch.id]; if(ap) return Number(ap);
+  const b=Number(m.price)||0; return b>0?Math.max(b+(Number(ch.priceAdd)||0),0):0;
+}
+function smProfit(m, chId, opts){ const r=cmProfit(smVirtual(m), chId, opts); r.menu=m; return r; }
+/* 옵션 1개를 팔 때 추가로 남는 돈 (옵션 재료 + 수수료·부가세 비례분) */
+function smOptionProfit(m, opt, chId){
+  const v={_opt:true, id:m.id+'_'+opt.id, name:opt.name, category:'추가', size:'', price:Number(opt.price)||0, items:smItems(opt.parts,{}), packKits:{[chId]:'none'}};
+  return cmProfit(v, chId, {includeFixed:false});
+}
+
+/* ---------------- 레시피 페이지 탭 ---------------- */
+let recTab=(function(){ try{ return localStorage.getItem('jgp_recTab')||'recipes'; }catch(_){ return 'recipes'; } })();
+function recSetTab(t){ recTab=t; try{ localStorage.setItem('jgp_recTab',t); }catch(_){} renderRecipes(); }
+function recTabsHtml(){
+  const n={recipes:recipes.length, store:(salesMenus||[]).filter(m=>m.grp==='store').length, delivery:(salesMenus||[]).filter(m=>m.grp==='delivery').length, milkit:milkitProducts.length};
+  return [['recipes','📋 레시피 (만드는 법)'],['store','🏪 매장 메뉴'],['delivery','🛵 배달 메뉴'],['milkit','📦 밀키트 메뉴']].map(([k,l])=>`<button class="tab${recTab===k?' active':''}" onclick="recSetTab('${k}')">${l} <span class="tab-n">${n[k]}</span></button>`).join('');
+}
+function smRenderPane(){
+  const el=document.getElementById('rec-menu-pane'); if(!el) return;
+  if(recTab==='milkit'){ el.innerHTML=mkMenuPaneHtml(); return; }
+  const grp=recTab; const chs=cmChannels().filter(c=>smGrpOf(c.id)===grp);
+  const ch=chs[0]||cmChannel('store');
+  const q=document.getElementById('sm-search')?document.getElementById('sm-search').value:(window._smQ||'');
+  window._smQ=q;
+  let list=(salesMenus||[]).filter(m=>m.grp===grp).filter(m=>cmMatch(smLabel(m)+' '+(m.category||'')+' '+(m.parts||[]).map(p=>p.kind==='recipe'?(smRecipe(p.id)||{}).name:ingName(p.id)).join(' '), q));
+  const cats=[...new Set(list.map(m=>m.category||'기타'))].sort((a,b)=>catRank(a)-catRank(b));
+  const cf=window['_smCat_'+grp]||''; if(cf && !cats.includes(cf)) window['_smCat_'+grp]='';
+  const chips=cmChips([['','전체',list.length]].concat(cats.map(c=>[c,c,list.filter(m=>(m.category||'기타')===c).length])).concat([['__off','판매 중지',list.filter(m=>m.active===false).length]]), window['_smCat_'+grp]||'', 'smSetCat');
+  const f=window['_smCat_'+grp]||'';
+  if(f==='__off') list=list.filter(m=>m.active===false); else if(f) list=list.filter(m=>(m.category||'기타')===f);
+  const other=grp==='store'?'delivery':'store';
+  const byCat={}; list.forEach(m=>{ const c=m.category||'기타'; (byCat[c]=byCat[c]||[]).push(m); });
+  const rows=Object.keys(byCat).sort((a,b)=>catRank(a)-catRank(b)).map(c=>`<div class="rb-cat-divider" style="margin:16px 0 8px;">${cmEsc(c)} <span style="color:var(--sub2);font-weight:400;">${byCat[c].length}</span></div>`+byCat[c].map(m=>{
+    const r=smProfit(m, ch.id, {includeFixed:false});
+    const tags=[]; if(m.active===false) tags.push('<span class="badge badge-gray">판매 중지</span>');
+    const rc=(m.parts||[]).filter(p=>p.kind==='recipe').length; if(rc>1||(m.parts||[]).some(p=>(Number(p.qty)||1)>1)) tags.push('<span class="badge badge-orange">세트·구성</span>');
+    if(Object.values(m.adjust||{}).some(v=>Number(v))) tags.push('<span class="badge badge-acc">양 조정</span>');
+    if((m.options||[]).length) tags.push(`<span class="badge badge-green">옵션 ${(m.options||[]).length}</span>`);
+    if(Object.keys(m.appPrices||{}).length) tags.push('<span class="badge badge-gray">앱별 가격</span>');
+    const twin=(salesMenus||[]).find(x=>x.grp===other && smLabel(x)===smLabel(m));
+    return `<div class="mrow"><div class="mrow-inner" onclick="openMenuModal('${m.id}')" style="cursor:pointer;${m.active===false?'opacity:.55;':''}">
+      <div class="mrow-main"><div class="mrow-title">${cmEsc(m.name)}${m.size?` <span class="badge badge-gray">${cmEsc(m.size)}</span>`:''} ${tags.join(' ')}</div>
+      <div class="mrow-meta">${cmEsc((m.parts||[]).map(p=>p.kind==='recipe'?((smRecipe(p.id)||{}).name||'(삭제된 레시피)')+((smRecipe(p.id)||{}).size?' '+smRecipe(p.id).size:'')+((Number(p.qty)||1)!==1?' ×'+p.qty:''):ingName(p.id)).join(' + '))}
+        · 원가율 ${r.price?pct(r.foodRate):'—'}${twin&&Number(twin.price)!==Number(m.price)?` · ${MENU_GRPS[other].label.replace(' 메뉴','')} ${comma(twin.price)}원`:''}</div></div>
+      <div class="mrow-side"><div class="mrow-side-val">${comma(m.price||0)}원</div><div class="mrow-side-sub ${r.net<0?'color-red':'color-green'}">${cmEsc(ch.name.replace(/ \(.*\)/,''))} 순이익 ${cmSigned(r.net)}</div></div>
+    </div></div>`; }).join('')).join('');
+  el.innerHTML=`<div class="cm-note">${grp==='store'?'🏪 <b>매장에서 파는 메뉴</b>입니다. 레시피와 양이 다르거나(치즈 추가 등), 엣지를 기본으로 넣는 메뉴는 여기서 구성을 바꾸세요.':'🛵 <b>배달앱에서 파는 메뉴</b>입니다. 모든 배달앱이 같이 쓰고, 앱마다 가격이 다르면 메뉴 안에서 앱별 가격을 넣을 수 있어요. 엣지처럼 고르는 것은 <b>선택 옵션</b>으로 넣으세요.'} 레시피(만드는 법)를 고치면 여기 메뉴 원가도 같이 바뀝니다.</div>
+    <div class="cm-toolbar"><div class="cm-search"><input type="search" id="sm-search" placeholder="🔍 메뉴·구성 검색 (초성 가능)" value="${cmEsc(q)}" oninput="smRenderPane()"></div>
+      <button class="btn btn-acc" onclick="openMenuModal('', '${grp}')">+ ${MENU_GRPS[grp].label} 추가</button>
+      <button class="btn btn-out btn-sm" onclick="openMenuModal('', '${grp}', true)">+ 세트 만들기</button></div>
+    ${chips}
+    ${list.length?rows:'<div class="empty-state"><div class="empty-icon">🔍</div><p>조건에 맞는 메뉴가 없습니다</p></div>'}`;
+  const s=document.getElementById('sm-search'); if(s && document.activeElement!==s && q){ /* keep */ }
+}
+function smSetCat(c){ window['_smCat_'+recTab]=c; smRenderPane(); }
+
+/* ---------------- 메뉴 편집 ---------------- */
+let _smEdit=null, _smIsNew=false;
+function openMenuModal(id, grp, asSet){
+  const src=id?smGet(id):null;
+  _smIsNew=!src;
+  _smEdit= src ? JSON.parse(JSON.stringify(src)) : {id:'sm_'+uid(), grp:grp||'store', name:'', size:'', category:asSet?'세트':'', price:0, active:true, parts:[], adjust:{}, options:[], packKit:'', appPrices:{}, note:''};
+  let bg=document.getElementById('sm-modal');
+  if(!bg){ bg=document.createElement('div'); bg.className='modal-bg'; bg.id='sm-modal'; bg.innerHTML='<div class="modal" style="max-width:760px;"><div class="modal-hdr"><h4 id="sm-title"></h4><button class="btn btn-icon btn-out" onclick="closeModal(\'sm-modal\')">✕</button></div><div class="modal-body" id="sm-body"></div><div class="modal-ftr" id="sm-ftr" style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--border);"></div></div>'; document.body.appendChild(bg);
+    bg.addEventListener('mousedown',e=>{ bg._d=(e.target===bg); }); bg.addEventListener('click',e=>{ if(bg._d&&e.target===bg) closeModal('sm-modal'); }); }
+  smRenderModal();
+  openModal('sm-modal');
+}
+function smPartName(p){ if(p.kind==='recipe'){ const r=smRecipe(p.id); return r?r.name+(r.size?' '+r.size:''):'(삭제된 레시피)'; } return ingName(p.id); }
+function smPartsHtml(parts, path){
+  return (parts||[]).map((p,i)=>`<div class="sm-part"><span>${p.kind==='recipe'?'📋':'🧂'} ${cmEsc(smPartName(p))}</span>
+    ${p.kind==='recipe'?`<div class="cm-in"><input type="text" inputmode="decimal" value="${p.qty==null?1:p.qty}" onchange="smSetPart('${path}',${i},'qty',this.value)"><em>개</em></div>`:`<div class="cm-in"><input type="text" inputmode="decimal" value="${p.amount||0}" onchange="smSetPart('${path}',${i},'amount',this.value)"><em>${cmEsc(ingUnit(p.id)||'')}</em></div>`}
+    <b class="num">${comma(Math.round(smItems([p],{}).filter(it=>!cmIsPackItem(it)).reduce((s,it)=>s+cmItemCost(it),0)))}원</b>
+    <button class="btn btn-out btn-sm" onclick="smDelPart('${path}',${i})">✕</button></div>`).join('')
+    +`<div class="sm-addpart"><input type="search" placeholder="+ 레시피(피자·사이드·엣지) 또는 재료·음료 검색해서 추가" oninput="smPartSuggest('${path}',this)" autocomplete="off"><div class="cm-ac" id="sm-ac-${path.replace(/\W/g,'_')}"></div></div>`;
+}
+function smPathParts(path){ if(path==='main') return _smEdit.parts; const m=path.match(/^opt(\d+)$/); return m?_smEdit.options[Number(m[1])].parts:null; }
+function smPartSuggest(path, inp){
+  const box=document.getElementById('sm-ac-'+path.replace(/\W/g,'_')); const q=inp.value.trim(); if(!q){ box.innerHTML=''; return; }
+  const rs=recipes.filter(r=>cmMatch(r.name+' '+(r.size||'')+' '+(r.category||''),q)).slice(0,8);
+  const is=ingredients.filter(i=>cmMatch(i.name+' '+(i.category||''),q)).slice(0,6);
+  box.innerHTML=rs.map(r=>`<div onclick="smAddPart('${path}','recipe','${r.id}')">📋 ${cmEsc(r.name)} ${cmEsc(r.size||'')} <small>레시피 · ${cmEsc(r.category||'')} · 재료 ${comma(Math.round(cmFoodCost(r)))}원</small></div>`).join('')
+    + is.map(i=>`<div onclick="smAddPart('${path}','ing','${i.id}')">🧂 ${cmEsc(i.name)} <small>${cmIsPackIng(i)?'부자재':'재료'} · ${ing_perUnit(i)}</small></div>`).join('') || '<div class="cm-acnone">검색 결과 없음</div>';
+}
+function smAddPart(path, kind, id){ const ps=smPathParts(path); if(!ps) return; const ex=ps.find(p=>p.kind===kind&&p.id===id); if(ex){ if(kind==='recipe') ex.qty=(Number(ex.qty)||1)+1; else ex.amount=(Number(ex.amount)||0)+1; } else ps.push(kind==='recipe'?{kind,id,qty:1}:{kind,id,amount:1}); smAutoFillFromFirst(); smRenderModal(); }
+function smSetPart(path,i,k,v){ const ps=smPathParts(path); if(!ps||!ps[i]) return; ps[i][k]=Number(String(v).replace(/[^0-9.\-]/g,''))||0; smRenderModal(); }
+function smDelPart(path,i){ const ps=smPathParts(path); if(!ps) return; ps.splice(i,1); smRenderModal(); }
+function smAutoFillFromFirst(){ const r=smPrimary(_smEdit); if(!r) return; if(!_smEdit.name) _smEdit.name=r.name; if(!_smEdit.size && !/세트/.test(_smEdit.category)) _smEdit.size=r.size||''; if(!_smEdit.category) _smEdit.category=r.category||''; if(!_smEdit.price) _smEdit.price=Number(r.price)||0; }
+/* 양 조정: 구성 레시피에 든 음식 재료들의 레시피 양 vs 이 메뉴 양 */
+function smAdjustHtml(){
+  const base={}; (_smEdit.parts||[]).forEach(p=>{ if(p.kind!=='recipe') return; const r=smRecipe(p.id); if(!r) return; (r.items||[]).forEach(it=>{ if(it.ingredientId===OVEN_ID || cmIsPackItem(it)) return; base[it.ingredientId]=(base[it.ingredientId]||0)+(Number(it.amount)||0)*(Number(p.qty)||0); }); });
+  const ids=Object.keys(base); if(!ids.length) return '<div class="cm-offmsg">레시피를 구성에 넣으면 재료별 양을 조정할 수 있어요.</div>';
+  return `<div class="sm-adj">${ids.map(id=>{ const d=Number((_smEdit.adjust||{})[id])||0; const cur=base[id]+d;
+    return `<div class="sm-adjrow${d?' on':''}"><span>${cmEsc(ingName(id))}</span><small>레시피 ${comma(Math.round(base[id]*100)/100)}${cmEsc(ingUnit(id))}</small>
+      <div class="cm-in"><input type="text" inputmode="decimal" value="${Math.round(cur*100)/100}" onchange="smSetAdj('${id}',${base[id]},this.value)"><em>${cmEsc(ingUnit(id))}</em></div>
+      <b class="${d>0?'neg':d<0?'pos':''}">${d?(d>0?'+':'')+Math.round(d*100)/100+' ('+cmSigned(d*ingCostPer(id))+')':''}</b></div>`; }).join('')}</div>`;
+}
+function smSetAdj(id, base, v){ const n=Number(String(v).replace(/[^0-9.\-]/g,'')); _smEdit.adjust=_smEdit.adjust||{}; const d=(isFinite(n)?n:base)-base; if(Math.abs(d)<1e-9) delete _smEdit.adjust[id]; else _smEdit.adjust[id]=Math.round(d*1000)/1000; smRenderModal(); }
+function smRenderModal(){
+  const m=_smEdit, grp=m.grp;
+  document.getElementById('sm-title').textContent=(_smIsNew?'새 ':'')+MENU_GRPS[grp].label+(_smIsNew?' 추가':' 수정');
+  const chs=cmChannels().filter(c=>smGrpOf(c.id)===grp);
+  const packOpts=`<option value="">기본값 (메뉴 종류·채널별 세트)</option>${costModel.packKits.map(k=>`<option value="${k.id}"${m.packKit===k.id?' selected':''}>${cmEsc(k.name)} · ${comma(Math.round(cmKitCost(k)))}원</option>`).join('')}<option value="legacy"${m.packKit==='legacy'?' selected':''}>레시피에 든 부자재 그대로</option><option value="none"${m.packKit==='none'?' selected':''}>부자재 없음</option>`;
+  const prev=chs.map(c=>{ const r=smProfit(m,c.id,{includeFixed:false}); return `<div class="cm-mini"><span>${c.icon||''} ${cmEsc(c.name)}</span><b class="${r.net<0?'neg':''}">${r.price?cmSigned(r.net):'—'}</b><small>${r.price?pct(r.rate)+' · '+comma(r.price)+'원':''} · 원가 ${comma(Math.round(r.food+r.packCost))}원</small></div>`; }).join('');
+  const ch0=chs[0]||cmChannel('store');
+  const optHtml=(m.options||[]).map((o,i)=>{ const op=smOptionProfit(m,o,ch0.id); return `<div class="sm-opt">
+      <div class="sm-opthead"><input type="text" value="${cmEsc(o.name)}" placeholder="옵션 이름 (예: 치즈 엣지)" onchange="_smEdit.options[${i}].name=this.value;smRenderModal()">
+      <div class="cm-in"><input type="text" inputmode="numeric" value="${commaFmt(o.price||0)}" onchange="_smEdit.options[${i}].price=unComma(this.value);smRenderModal()"><em>원</em></div>
+      <span class="${op.net<0?'neg':'pos'}">옵션 순이익 ${cmSigned(op.net)}</span><button class="btn btn-out btn-sm" onclick="_smEdit.options.splice(${i},1);smRenderModal()">✕</button></div>
+      ${smPartsHtml(o.parts,'opt'+i)}</div>`; }).join('');
+  document.getElementById('sm-body').innerHTML=`
+    <div class="cm-fgrid" style="margin-top:0;">
+      <label class="cm-f"><span>메뉴 이름</span><input type="text" value="${cmEsc(m.name)}" onchange="_smEdit.name=this.value.trim()"></label>
+      <label class="cm-f"><span>사이즈 <small>비워도 됨</small></span><input type="text" value="${cmEsc(m.size||'')}" placeholder="L / M" onchange="_smEdit.size=this.value.trim()"></label>
+      <label class="cm-f"><span>분류</span><input type="text" list="sm-cat-dl" value="${cmEsc(m.category||'')}" onchange="_smEdit.category=this.value.trim();smRenderModal()"><datalist id="sm-cat-dl">${[...new Set((salesMenus||[]).map(x=>x.category).concat(['세트']))].filter(Boolean).map(c=>`<option value="${cmEsc(c)}">`).join('')}</datalist></label>
+      <label class="cm-f"><span>판매가${grp==='delivery'?' <small>모든 배달앱 기본</small>':''}</span><div class="cm-in"><input type="text" inputmode="numeric" value="${commaFmt(m.price||0)}" oninput="this.value=commaFmt(this.value)" onchange="_smEdit.price=unComma(this.value);smRenderModal()"><em>원</em></div></label>
+    </div>
+    <label class="cm-toggle" style="margin-top:10px;"><input type="checkbox" ${m.active!==false?'checked':''} onchange="_smEdit.active=this.checked"><span>판매 중 (끄면 원가 분석에서 빠짐)</span></label>
+    <div class="cm-sub">① 구성 <small>— 레시피 × 개수 (세트는 여러 개), 음료 등 재료도 바로 추가 가능</small></div>
+    <div class="sm-parts">${smPartsHtml(m.parts,'main')}</div>
+    <div class="cm-sub">② 레시피와 다른 양 <small>— 예: 매장은 치즈를 더 줌. 숫자를 바꾸면 이 메뉴에만 적용</small></div>
+    ${smAdjustHtml()}
+    <div class="cm-sub">③ 선택 옵션 <small>— 손님이 고르면 추가되는 것 (엣지 등). 기본 원가에는 안 들어가고 옵션 순이익을 따로 보여줘요</small> <button class="btn btn-out btn-sm" style="margin-left:6px;" onclick="_smEdit.options=_smEdit.options||[];_smEdit.options.push({id:uid(),name:'',price:0,parts:[]});smRenderModal()">+ 옵션</button>
+      ${recipes.some(r=>r.category==='추가')?`<button class="btn btn-out btn-sm" onclick="smAddEdgeOptions()">+ 엣지 옵션 한 번에</button>`:''}</div>
+    ${optHtml||'<div class="cm-offmsg">옵션 없음</div>'}
+    <div class="cm-sub">④ 부자재 (포장)</div>
+    <div class="cm-packsel"><select onchange="_smEdit.packKit=this.value;smRenderModal()">${packOpts}</select></div>
+    ${grp==='delivery'&&chs.length>1?`<div class="cm-sub">⑤ 배달앱별 가격 <small>— 비워두면 위 판매가</small></div><div class="cm-fgrid" style="margin-top:0;">${chs.map(c=>`<label class="cm-f"><span>${cmEsc(c.name)}</span><div class="cm-in"><input type="text" inputmode="numeric" placeholder="${comma(m.price||0)}" value="${m.appPrices&&m.appPrices[c.id]?commaFmt(m.appPrices[c.id]):''}" oninput="this.value=commaFmt(this.value)" onchange="smSetAppPrice('${c.id}',this.value)"><em>원</em></div></label>`).join('')}</div>`:''}
+    <div class="cm-sub">순이익 미리보기 <small>(고정비 제외)</small></div><div class="cm-minis">${prev}</div>`;
+  const other=grp==='store'?'delivery':'store';
+  document.getElementById('sm-ftr').innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;">${_smIsNew?'':`<button class="btn btn-out btn-sm" onclick="smDelete()">삭제</button>`}<button class="btn btn-out btn-sm" onclick="smCopyTo('${other}')">${MENU_GRPS[other].label}로 복사</button></div>
+    <div style="display:flex;gap:8px;"><button class="btn btn-out" onclick="closeModal('sm-modal')">취소</button><button class="btn btn-acc" onclick="smSaveEdit()">저장</button></div>`;
+}
+function smSetAppPrice(chId,v){ const n=unComma(v); _smEdit.appPrices=_smEdit.appPrices||{}; if(n>0) _smEdit.appPrices[chId]=n; else delete _smEdit.appPrices[chId]; smRenderModal(); }
+function smAddEdgeOptions(){
+  const pr=smPrimary(_smEdit); const sz=pr&&pr.size?String(pr.size).trim():'';
+  recipes.filter(r=>r.category==='추가' && /엣지|크러스트/.test(r.name)).forEach(r=>{ if((_smEdit.options||[]).some(o=>o.name===r.name)) return; _smEdit.options.push({id:uid(), name:r.name, price:Number(r.price)||0, parts:[{kind:'recipe', id:r.id, qty:1}]}); });
+  smRenderModal();
+}
+function smSaveEdit(){
+  const m=_smEdit; if(!m.name){ alert('메뉴 이름을 입력하세요.'); return; } if(!(m.parts||[]).length){ alert('구성(레시피)을 하나 이상 넣으세요.'); return; }
+  const idx=salesMenus.findIndex(x=>x.id===m.id); if(idx>=0) salesMenus[idx]=m; else salesMenus.push(m);
+  smSave(); closeModal('sm-modal'); renderRecipes(); appToast('저장했어요 — 원가 분석에 바로 반영됩니다');
+}
+function smDelete(){ const m=smGet(_smEdit.id); if(!m) return; if(!confirm(`'${smLabel(m)}' ${MENU_GRPS[m.grp].label}를 삭제할까요?\n(레시피는 그대로 남아요)`)) return; const i=salesMenus.indexOf(m); salesMenus.splice(i,1); smSave(); closeModal('sm-modal'); renderRecipes(); appUndoToast('메뉴를 삭제했어요', ()=>{ salesMenus.splice(i,0,m); smSave(); renderRecipes(); }); }
+function smCopyTo(grp){
+  const c=JSON.parse(JSON.stringify(_smEdit)); c.id='sm_'+uid(); c.grp=grp; c.appPrices={};
+  const ex=(salesMenus||[]).find(x=>x.grp===grp && smLabel(x)===smLabel(c));
+  if(ex && !confirm(`${MENU_GRPS[grp].label}에 같은 이름(${smLabel(c)})이 있어요. 하나 더 만들까요?`)) return;
+  salesMenus.push(c); smSave(); appToast(`${MENU_GRPS[grp].label}로 복사했어요`); recTab=grp; try{ localStorage.setItem('jgp_recTab',grp); }catch(_){} closeModal('sm-modal'); renderRecipes(); openMenuModal(c.id);
+}
+
+/* ---------------- 밀키트 메뉴 (10인치 전용 레시피) ---------------- */
+const MK_DIAM=10, STORE_M_DIAM=11;
+function mkMenuPaneHtml(){
+  const rows=milkitProducts.map(p=>{ const r=cmProfitMilkit(p,{includeFixed:false}); const n=(p.items||[]).length;
+    return `<div class="mrow"><div class="mrow-inner" style="cursor:pointer;" onclick="openMkProductRecipeModal('${p.id}')">
+      <div class="mrow-main"><div class="mrow-title">${cmEsc(p.name)} <span class="badge badge-gray">${cmEsc(p.category||'')}</span>${n?'':' <span class="badge badge-red">레시피 없음</span>'}</div>
+      <div class="mrow-meta">${n?`재료 ${n}개 · 재료원가 ${comma(Math.round(r.food))}원 · 원가율 ${pct(r.foodRate)}`:'레시피가 비어 있어 원가가 0원으로 계산돼요'}</div></div>
+      <div class="mrow-side"><div class="mrow-side-val">${comma(p.price||0)}원</div><div class="mrow-side-sub ${r.net<0?'color-red':'color-green'}">순이익 ${cmSigned(r.net)}</div></div>
+      ${p.noStock?'':`<button class="btn btn-out btn-sm" style="flex-shrink:0;margin-left:8px;" onclick="event.stopPropagation();mkCopyFromStore('${p.id}')">매장 레시피에서 가져오기</button>`}
+    </div></div>`; }).join('');
+  return `<div class="cm-note">📦 밀키트는 <b>${MK_DIAM}인치</b>라 매장·배달(M ${STORE_M_DIAM}인치)과 레시피가 따로입니다. 처음 만들 땐 <b>[매장 레시피에서 가져오기]</b>를 누르면 매장 M 레시피를 복사해 <b>면적 비율(${pct((MK_DIAM/STORE_M_DIAM)**2)})로 양을 자동으로 줄여</b> 넣어요. 그다음 토핑 순서·양만 다듬으세요. 이름·가격·세트 할인은 <a href="#" onclick="navigate('milkit');showMilkitTab('products');return false;">밀키트 판매관리 › 메뉴·가격 설정</a>에서, 주문·재고도 그곳에서 관리해요.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"><button class="btn btn-out btn-sm" onclick="previewMilkitRecipeCardsCompact()">📋 레시피 요약 인쇄</button><button class="btn btn-out btn-sm" onclick="previewMilkitRecipeCards()">👨‍🍳 조리 카드 (크게)</button><button class="btn btn-out btn-sm" onclick="navigate('fees');cmSetTab('channels')">밀키트 포장비·택배비 설정</button></div>
+    ${rows||'<div class="empty-state"><p>밀키트 상품이 없습니다</p></div>'}`;
+}
+function mkCopyFromStore(pid){
+  const p=milkitProducts.find(x=>x.id===pid); if(!p) return;
+  const cands=recipes.filter(r=>/^M$/i.test(String(r.size||'').trim()) && (r.items||[]).length);
+  const nm=String(p.name).replace(/\s/g,'');
+  let pick=cands.find(r=>String(r.name).replace(/\s/g,'')===nm) || cands.filter(r=>{ const a=String(r.name).replace(/\s/g,''); return a.includes(nm)||nm.includes(a); })[0];
+  const list=cands.map((r,i)=>`${i+1}. ${r.name} ${r.size}`).join('\n');
+  const ans=prompt(`'${p.name}' 밀키트에 복사할 매장 M 레시피 번호를 입력하세요.${pick?`\n(추천: ${cands.indexOf(pick)+1}. ${pick.name} M — 그대로 확인 누르면 됨)`:''}\n\n${list}`, pick?String(cands.indexOf(pick)+1):'');
+  if(ans==null) return; const r=cands[Number(ans)-1]; if(!r){ alert('번호를 다시 확인하세요.'); return; }
+  const scale=(MK_DIAM/STORE_M_DIAM)**2;
+  const doScale=confirm(`면적 비율(${(scale*100).toFixed(1)}%)로 g·ml 재료 양을 자동으로 줄일까요?\n[확인] 줄여서 넣기 · [취소] 매장 양 그대로 넣기\n(개수로 세는 재료·부자재는 그대로)`);
+  if((p.items||[]).length && !confirm(`'${p.name}'에 이미 레시피가 있어요. 덮어쓸까요?`)) return;
+  const before=JSON.stringify(p.items||[]);
+  p.items=(r.items||[]).filter(it=>it.ingredientId!==OVEN_ID && !cmIsPackItem(it)).map(it=>{ const ing=cmIng(it.ingredientId); const cnt=ing && (ing.purchaseUnit==='개'||ing.unit==='개'); const a=Number(it.amount)||0; return {ingredientId:it.ingredientId, amount: doScale&&!cnt ? Math.round(a*scale*10)/10 : a}; });
+  DB.save('milkitProducts', milkitProducts); renderRecipes();
+  appUndoToast(`${p.name}: ${r.name} M 레시피를 ${doScale?'10인치 비율로 ':''}가져왔어요 — 순서·양을 다듬어 주세요`, ()=>{ p.items=JSON.parse(before); DB.save('milkitProducts',milkitProducts); renderRecipes(); });
+  openMkProductRecipeModal(pid);
 }
 
 /* =====================================================================
@@ -5795,7 +6093,7 @@ function cmChannelsHtml(){
       ${ch.enabled?`<div class="cm-fgrid">${fields.map(f=>cmFieldHtml(ch,f)).join('')}</div>${ch.type==='delivery'?cmActualHint(ch):''}`:'<div class="cm-offmsg">사용 안 함 — 켜면 원가 분석에 나타납니다</div>'}
     </div>`; }).join('')}
   <div class="cm-addch"><b>+ 채널 추가</b> <button class="btn btn-out btn-sm" onclick="cmAddChannel('delivery')">배달앱</button><button class="btn btn-out btn-sm" onclick="cmAddChannel('store')">매장형 (예: 2호점·행사)</button></div>
-  ${sample?`<div class="cm-note" style="margin-top:14px;">각 채널 오른쪽 위 숫자 = <b>${cmEsc(sample.name)}</b> 1개를 팔았을 때 순이익 (고정비 제외)</div>`:''}`;
+  ${sample?`<div class="cm-note" style="margin-top:14px;">각 채널 오른쪽 위 숫자 = <b>${cmEsc(smLabel(sample))}</b> 1개를 팔았을 때 순이익 (매장/배달 메뉴 가격 기준 · 고정비 제외)</div>`:''}`;
 }
 function cmActualHint(ch){
   const a=(typeof stlLatestActual==='function')?stlLatestActual(ch.id):null;
@@ -5805,15 +6103,15 @@ function cmActualHint(ch){
     <span style="color:${Math.abs(gap)<1?'var(--green)':gap>0?'var(--red)':'var(--orange)'};">(${Math.abs(gap)<1?'설정과 비슷 ✓':'설정 대비 '+(gap>0?'+':'')+gap.toFixed(1)+'%p'})</span>
     <button class="btn btn-out btn-sm" style="margin-left:6px;" onclick="stlMonth='${a.month}';navigate('settlement')">정산 보기</button></div>`;
 }
-function cmSampleRecipe(){ return recipes.find(r=>/페퍼로니/.test(r.name)&&/L/.test(r.size||'')) || recipes.find(r=>r.category==='피자'&&Number(r.price)>0) || recipes.find(r=>Number(r.price)>0); }
+function cmSampleRecipe(grp){ const ms=(salesMenus||[]).filter(m=>m.grp===(grp||'store')&&m.active!==false&&Number(m.price)>0); return ms.find(m=>/페퍼로니/.test(m.name)&&/L/.test(m.size||'')) || ms.find(m=>/L/.test(m.size||'')) || ms[0]; }
 function cmRefreshPreview(){
   const s=cmSampleRecipe();
   cmChannels().forEach(ch=>{
     const el=document.getElementById('cm-prev-'+ch.id); if(!el) return;
     let r=null;
     if(ch.type==='milkit'){ const p=milkitProducts.find(p=>Number(p.price)>0 && (p.items||[]).length) || milkitProducts.find(p=>Number(p.price)>0); if(p){ r=cmProfitMilkit(p,{includeFixed:false}); el.innerHTML=`${cmEsc(p.name)} <b class="${r.net<0?'neg':''}">${cmSigned(r.net)}</b>`; } return; }
-    if(!s) return;
-    r=cmProfit(s, ch.id, {includeFixed:false});
+    const sm=cmSampleRecipe(smGrpOf(ch.id)); if(!sm) return;
+    r=smProfit(sm, ch.id, {includeFixed:false});
     el.innerHTML=`<b class="${r.net<0?'neg':''}">${cmSigned(r.net)}</b> <small>${pct(r.rate)}</small>`;
   });
   if(cmTab==='fixed') cmRenderBep();
@@ -5941,7 +6239,7 @@ function cmBep(){
   chs.forEach(c=>{
     let rs=[];
     if(c.type==='milkit') rs=milkitProducts.filter(p=>Number(p.price)>0&&(p.items||[]).length).map(p=>cmProfitMilkit(p,{includeFixed:false}));
-    else rs=recipes.filter(r=>Number(r.price)>=5000&&(r.items||[]).length).map(r=>cmProfit(r,c.id,{includeFixed:false}));
+    else rs=smMenusFor(c.id).filter(m=>Number(m.price)>=5000).map(m=>smProfit(m,c.id,{includeFixed:false}));
     if(!rs.length) return;
     const cr=rs.reduce((s,r)=>s+r.contribution/r.price,0)/rs.length;
     const ap=rs.reduce((s,r)=>s+r.price,0)/rs.length;
@@ -13171,7 +13469,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD='2026-11-28-03';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD='2026-11-28-04';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
@@ -13225,7 +13523,7 @@ const SYNC_KEYS = [
   'ingredients','suppliers','recipes','stores','fees','receivings','orderCart',
   'milkitProducts','milkitSetRules','milkitCustomers','milkitFees',
   'milkitProduction','cheeseSplits','labels',
-  'mkShipSmsTpl','mkShipSmsAuto','mkSetSim','costModel'
+  'mkShipSmsTpl','mkShipSmsAuto','mkSetSim','costModel','salesMenus'
 ];
 // ⚠️ var로 선언(호이스팅): 테마 마이그레이션 등 top-level DB.save가 이 줄보다 먼저
 //    syncPush를 호출해도 fbConnected가 TDZ로 터지지 않도록(최초 로드 안전).
@@ -13263,6 +13561,7 @@ function getSyncLocalValue(key){
     case 'cheeseSplits': return cheeseSplits;
     case 'labels': return labels;
     case 'costModel': return costModel;
+    case 'salesMenus': return salesMenus;
     default: return undefined;
   }
 }
@@ -13286,6 +13585,7 @@ function applySyncedData(key, value){
     case 'cheeseSplits': cheeseSplits=value; break;
     case 'labels': labels=value; break;
     case 'costModel': costModel=value; try{ cmInit(true); }catch(_){} break;
+    case 'salesMenus': salesMenus=value; break;
     default: return;
   }
   refreshActiveSectionView();
@@ -13610,7 +13910,7 @@ function initSyncOnBoot(){
 (function(){ var d=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'}); var t=document.getElementById('topbar-date'); if(t)t.textContent=d; var f=document.getElementById('float-date'); if(f)f.textContent=d; })();
 applyAppTheme(appTheme);
 try{ mkFixSetTotals(); }catch(_){}
-try{ cmInit(); }catch(e){ console.error('cmInit',e); }
+try{ cmInit(); smInit(); }catch(e){ console.error('cmInit',e); }
 renderDashboard();
 registerServiceWorker();
 initUpdateCheck();
