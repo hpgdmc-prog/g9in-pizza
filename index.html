@@ -1144,6 +1144,19 @@ img{max-width:100%;height:auto;}
   .cm-kitrow{grid-template-columns:1fr 56px 22px 62px auto;font-size:12px;}
   .cm-chprev{display:none;}
 }
+
+.cm-count{font-size:12px;color:var(--sub2);margin-left:auto;}
+.ing-pricebtn{border:1px dashed transparent;background:none;font:inherit;font-weight:800;font-size:14px;color:var(--text);padding:1px 4px;margin-left:-4px;border-radius:6px;cursor:pointer;}
+.ing-pricebtn:hover{border-color:var(--acc);color:var(--acc);background:var(--acc-pale);}
+.ing-chg{font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 5px;margin:0 4px;}
+.ing-chg.up{background:#F5E6E6;color:var(--red);} .ing-chg.down{background:#EAF2EA;color:var(--green);}
+.ingp-rows>div,.ingp-hist>div{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12.5px;align-items:baseline;}
+.ingp-rows small{color:var(--sub2);}
+
+.rec-chp{display:flex;flex-direction:column;gap:6px;}
+.rec-chp-row{display:grid;grid-template-columns:1fr 130px 120px;gap:8px;align-items:center;font-size:13px;}
+.rec-chp-row b{text-align:right;} .rec-chp-row small{font-weight:500;color:var(--sub2);}
+@media(max-width:480px){.rec-chp-row{grid-template-columns:1fr 110px;}.rec-chp-row b{grid-column:1/3;text-align:right;margin-top:-4px;}}
 </style>
 </head>
 <body>
@@ -1294,23 +1307,18 @@ img{max-width:100%;height:auto;}
         <button class="btn btn-acc" onclick="openIngModal()">+ 재료 등록</button>
       </div>
     </div>
-    <div class="toolbar">
-      <input type="text" id="ing-search" placeholder="재료명 검색…" oninput="renderIngredients()" style="width:200px;">
-      <input type="text" id="ing-cat-filter" list="ing-cat-list" placeholder="카테고리 검색…" oninput="renderIngredients()" style="width:150px;">
-      <datalist id="ing-cat-list">
-        <option value="밀가루·곡물"></option>
-        <option value="육류"></option>
-        <option value="채소"></option>
-        <option value="유제품"></option>
-        <option value="소스·조미료"></option>
-        <option value="음료·기타"></option>
-      </datalist>
-      <select id="ing-expiry-filter" onchange="renderIngredients()">
-        <option value="">전체</option>
-        <option value="danger">⛔ 3일 이내</option>
-        <option value="warn">⚠️ 7일 이내</option>
+    <div class="cm-toolbar">
+      <div class="cm-search"><input type="search" id="ing-search" placeholder="🔍 재료·부자재 검색 (초성·구입처 가능)" oninput="renderIngredients()"></div>
+      <select onchange="ingView.sort=this.value;ingSaveView();renderIngredients()" id="ing-sort">
+        <option value="name">이름순</option><option value="recent">최근 수정순</option><option value="used">많이 쓰는 순</option><option value="price">구입가 높은 순</option><option value="stock">재고 부족 순</option>
       </select>
+      <select id="ing-expiry-filter" onchange="ingView.exp=this.value;ingSaveView();renderIngredients()">
+        <option value="">유통기한 전체</option><option value="danger">⛔ 3일 이내</option><option value="warn">⚠️ 7일 이내</option>
+      </select>
+      <span id="ing-count" class="cm-count"></span>
     </div>
+    <div id="ing-chips"></div>
+    <input type="hidden" id="ing-cat-filter"><datalist id="ing-cat-list"></datalist>
     <div class="list-hint"><span class="hover-only">💡 행을 클릭하면 수정 · 마우스를 올리면 삭제가 나타납니다</span><span class="swipe-only">💡 행을 누르면 수정 · 왼쪽으로 밀면 삭제가 나타납니다</span></div>
     <div class="mlist" id="ing-list"></div>
   </div>
@@ -1339,20 +1347,10 @@ img{max-width:100%;height:auto;}
       </div>
     </div>
     <div class="toolbar">
-      <input type="text" id="rec-search" placeholder="메뉴명 검색…" oninput="renderRecipes()" style="width:200px;">
-      <input type="text" id="rec-cat-filter" list="rec-cat-list" placeholder="카테고리 검색…" oninput="renderRecipes()" style="width:150px;">
-      <datalist id="rec-cat-list">
-        <option value="베이직"></option>
-        <option value="클래식"></option>
-        <option value="스페셜"></option>
-        <option value="프리미엄"></option>
-        <option value="파스타"></option>
-        <option value="필라프"></option>
-        <option value="사이드"></option>
-        <option value="서비스"></option>
-        <option value="추가"></option>
-        <option value="기타"></option>
-      </datalist>
+      <div class="cm-search"><input type="search" id="rec-search" placeholder="🔍 메뉴명·재료 검색 (초성 가능)" oninput="renderRecipes()"></div>
+      <input type="hidden" id="rec-cat-filter"><datalist id="rec-cat-list"></datalist>
+    </div>
+    <div id="rec-chips">
     </div>
     <div class="list-hint"><span class="hover-only">💡 행을 클릭하면 수정 · 마우스를 올리면 삭제가 나타납니다</span><span class="swipe-only">💡 행을 누르면 수정 · 왼쪽으로 밀면 삭제가 나타납니다</span></div>
     <div class="mlist" id="rec-list"></div>
@@ -2198,6 +2196,10 @@ img{max-width:100%;height:auto;}
           <datalist id="ing-cat-datalist"></datalist>
         </div>
         <div class="form-row">
+          <label>구분 <span style="font-weight:400;color:var(--sub2);">— 부자재는 채널별 포장 세트로 원가 계산</span></label>
+          <select id="ing-kind"><option value="">자동 (카테고리로 판단)</option><option value="food">🧀 재료 (음식에 들어감)</option><option value="pack">📦 부자재 (박스·봉투·일회용품)</option></select>
+        </div>
+        <div class="form-row">
           <label>구입 가격 (원) *</label>
           <input type="text" inputmode="numeric" id="ing-purchase-price" placeholder="예: 28,000" oninput="this.value=commaFmt(this.value);calcIngUnitPrice()">
         </div>
@@ -2371,9 +2373,12 @@ img{max-width:100%;height:auto;}
       </div>
       <div style="background:var(--bg2);border-radius:var(--r-sm);padding:12px 14px;margin-top:8px;display:flex;gap:20px;flex-wrap:wrap;font-size:13px;">
         <span>재료원가: <strong id="rec-calc-cost" class="num">0원</strong></span>
+        <span>부자재(매장): <strong id="rec-calc-pack" class="num">0원</strong></span>
         <span>원가율: <strong id="rec-calc-ratio">—</strong></span>
-        <span>마진: <strong id="rec-calc-margin" class="num">—</strong></span>
+        <span>매장 순이익: <strong id="rec-calc-margin" class="num">—</strong></span>
       </div>
+      <div class="cm-sub" style="margin-top:14px;">채널별 판매가 · 순이익 <small>(비워두면 기본가 + 채널 가격차 · 고정비 제외)</small></div>
+      <div id="rec-ch-preview" class="rec-chp"></div>
       <div class="form-row" style="margin-top:14px;">
         <label>조리 메모 / 레시피 노트</label>
         <textarea id="rec-notes" placeholder="조리 순서, 포인트, 주의사항…" style="min-height:90px;"></textarea>
@@ -3776,7 +3781,7 @@ function navigate(name, fromHistory){
   if(_fd && _hdr) _hdr.appendChild(_fd);
   closeSidebar();
   if(name==='dashboard') renderDashboard();
-  if(name==='ingredients') renderIngredients();
+  if(name==='ingredients'){ ingSyncControls(); renderIngredients(); }
   if(name==='suppliers') renderSuppliers();
   if(name==='recipes') renderRecipes();
   if(name==='recipebook') renderRecipeBook();
@@ -4180,51 +4185,138 @@ function refreshIngCategoryLists(){
   const f=document.getElementById('ing-cat-list'); if(f) f.innerHTML=opts;
   const m=document.getElementById('ing-cat-datalist'); if(m) m.innerHTML=opts;
 }
+/* =====================================================================
+   🧂 원부자재 — 빠른 검색 · 가격 바로 수정(영향 미리보기) · 가격 이력
+   ===================================================================== */
+let ingView=(function(){ try{ return Object.assign({kind:'', cat:'', sort:'name', exp:''}, JSON.parse(localStorage.getItem('jgp_ingView')||'{}')); }catch(_){ return {kind:'',cat:'',sort:'name',exp:''}; } })();
+function ingSaveView(){ try{ localStorage.setItem('jgp_ingView', JSON.stringify(ingView)); }catch(_){} }
+/* 재료 id → 쓰이는 곳 (레시피·밀키트·부자재 세트) */
+function ingUsageMap(){
+  const m={};
+  const add=(id,label)=>{ (m[id]=m[id]||[]).push(label); };
+  recipes.forEach(r=>(r.items||[]).forEach(it=>add(it.ingredientId, r.name+(r.size?' '+r.size:''))));
+  milkitProducts.forEach(p=>(p.items||[]).forEach(it=>add(it.ingredientId, '밀키트 '+p.name)));
+  ((costModel&&costModel.packKits)||[]).forEach(k=>(k.items||[]).forEach(it=>add(it.ingredientId, '세트 '+k.name)));
+  Object.keys(m).forEach(k=>m[k]=[...new Set(m[k])]);
+  return m;
+}
+function ingLastChange(i){ const h=i.priceHistory||[]; if(h.length<1) return null; const last=h[h.length-1]; const prev=Number(last.from)||0, cur=Number(last.to)||0; if(!prev) return null; return {date:last.date, pct:(cur-prev)/prev, from:prev, to:cur}; }
 function renderIngredients(){
   refreshIngCategoryLists();
-  const q=(document.getElementById('ing-search')?.value||'').toLowerCase();
-  const cat=document.getElementById('ing-cat-filter')?.value||'';
-  const exp=document.getElementById('ing-expiry-filter')?.value||'';
-  let list=[...ingredients];
-  if(q) list=list.filter(i=>i.name.toLowerCase().includes(q));
-  if(cat){const c=cat.toLowerCase();list=list.filter(i=>(i.category||'').toLowerCase().includes(c));}
-  if(exp){
-    list=list.filter(i=>{
-      if(!i.expiry) return false;
-      const d=(new Date(i.expiry)-new Date())/86400000;
-      if(exp==='danger') return d<=3;
-      if(exp==='warn') return d<=7;
-      return true;
-    });
-  }
-  const el=document.getElementById('ing-list');
+  const el=document.getElementById('ing-list'); if(!el) return;
+  const q=document.getElementById('ing-search')?.value||'';
+  const usage=ingUsageMap();
+  let list=ingredients.filter(i=>cmMatch((i.name||'')+' '+(i.category||'')+' '+(supName(i.supplierId)||''), q));
+  const kindCnt={food:0, pack:0}; list.forEach(i=>kindCnt[cmIsPackIng(i)?'pack':'food']++);
+  const kindChips=[['','전체',list.length],['food','🧀 재료',kindCnt.food],['pack','📦 부자재',kindCnt.pack],['unused','안 쓰는 것',list.filter(i=>!usage[i.id]).length],['up','최근 가격 오름',list.filter(i=>{const c=ingLastChange(i); return c&&c.pct>0&&(Date.now()-new Date(c.date))<90*864e5;}).length]];
+  if(ingView.kind==='food') list=list.filter(i=>!cmIsPackIng(i));
+  else if(ingView.kind==='pack') list=list.filter(i=>cmIsPackIng(i));
+  else if(ingView.kind==='unused') list=list.filter(i=>!usage[i.id]);
+  else if(ingView.kind==='up') list=list.filter(i=>{const c=ingLastChange(i); return c&&c.pct>0&&(Date.now()-new Date(c.date))<90*864e5;});
+  const cats=[...new Set(list.map(i=>i.category||'기타'))].sort();
+  if(ingView.cat && !cats.includes(ingView.cat)) ingView.cat='';
+  const catChips=[['','모든 분류',list.length]].concat(cats.map(c=>[c,c,list.filter(i=>(i.category||'기타')===c).length]));
+  if(ingView.cat) list=list.filter(i=>(i.category||'기타')===ingView.cat);
+  const exp=ingView.exp;
+  if(exp) list=list.filter(i=>{ if(!i.expiry) return false; const d=(new Date(i.expiry)-new Date())/864e5; return exp==='danger'?d<=3:d<=7; });
+  const s=ingView.sort;
+  list.sort((a,b)=> s==='recent'?String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')) : s==='used'?(usage[b.id]||[]).length-(usage[a.id]||[]).length : s==='price'?(Number(b.purchasePrice)||0)-(Number(a.purchasePrice)||0) : s==='stock'?((Number(a.stock)||0)-(Number(a.minStock)||0))-((Number(b.stock)||0)-(Number(b.minStock)||0)) : String(a.name).localeCompare(String(b.name),'ko'));
+  document.getElementById('ing-chips').innerHTML=cmChips(kindChips, ingView.kind, 'ingSetKind')+cmChips(catChips, ingView.cat, 'ingSetCat');
+  const cnt=document.getElementById('ing-count'); if(cnt) cnt.textContent=`${list.length}개`;
   if(!list.length){
-    el.innerHTML=`<div class="empty-state"><div class="empty-icon">🧂</div><p>등록된 재료가 없습니다</p></div>`;
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">🧂</div><p>${q?`'${cmEsc(q)}' 검색 결과가 없습니다`:'조건에 맞는 재료가 없습니다'}</p>${q?`<button class="btn btn-acc btn-sm" style="margin-top:10px;" onclick="openIngModal();document.getElementById('ing-name').value=${JSON.stringify(cmNormWidth(q).trim()).replace(/"/g,'&quot;')}">+ '${cmEsc(q)}' 새로 등록</button>`:''}</div>`;
     return;
   }
   el.innerHTML=list.map(i=>{
-    const pp = i.purchasePrice ? comma(Math.round(i.purchasePrice))+'원' : '—';
+    const pp = i.purchasePrice ? comma(Math.round(i.purchasePrice))+'원' : '가격 없음';
     const pq = i.purchaseQty ? comma(i.purchaseQty)+(i.purchaseUnit||'g') : (i.unit||'');
-    const unitPriceLabel = i.purchaseUnit==='개' ? '원/개' : '원/g';
-    const up = i.price ? `${i.price%1===0?comma(i.price):i.price.toFixed(2)}${unitPriceLabel}` : '';
+    const unitPriceLabel = i.purchaseUnit==='개' ? '원/개' : '원/'+(i.purchaseUnit||'g');
+    const up = i.price ? `${i.price%1===0?comma(i.price):Number(i.price).toFixed(2)}${unitPriceLabel}` : '';
     const lowStock = (Number(i.stock)||0)<=(Number(i.minStock)||0)&&i.minStock;
+    const u=usage[i.id]||[]; const ch=ingLastChange(i);
+    const chBadge= ch && (Date.now()-new Date(ch.date))<90*864e5 ? `<span class="ing-chg ${ch.pct>0?'up':'down'}" title="${ch.date} ${comma(ch.from)}→${comma(ch.to)}원">${ch.pct>0?'▲':'▼'}${Math.abs(ch.pct*100).toFixed(0)}%</span>` : '';
     return `<div class="mrow">
       <button class="mrow-del" onclick="event.stopPropagation();deleteIngredient('${i.id}')">삭제</button>
       <div class="mrow-inner" onclick="mrowClick(this,'openIngModal','${i.id}')">
         <div class="mrow-main">
-          <div class="mrow-title">${i.name}${lowStock?'<span class="badge badge-red">재고부족</span>':''}</div>
+          <div class="mrow-title">${cmEsc(i.name)}${cmIsPackIng(i)?'<span class="badge badge-gray" style="margin-left:4px;">부자재</span>':''}${lowStock?'<span class="badge badge-red">재고부족</span>':''}</div>
           <div class="ing-price-line">
-            <span class="mrow-side-val">${pp}</span>${(pq||up)?`<span class="mrow-side-sub">${pq}${up?' · '+up:''}</span>`:''}
+            <button class="ing-pricebtn" onclick="event.stopPropagation();openIngPrice('${i.id}')" title="가격 바로 수정">${pp} ✎</button>${chBadge}${(pq||up)?`<span class="mrow-side-sub">${pq}${up?' · '+up:''}</span>`:''}
           </div>
         </div>
         <div class="ing-side-right">
-          <div class="ing-tags"><span class="badge badge-gray">${i.category||'기타'}</span>${expiryBadge(i.expiry)}</div>
-          <div class="mrow-meta">재고 <b class="${lowStock?'color-red':''}">${comma(i.stock)||0}</b>${i.minStock?` / 최소 ${comma(i.minStock)}`:''}${i.supplierId?' · '+supName(i.supplierId):''}</div>
+          <div class="ing-tags"><span class="badge badge-gray">${cmEsc(i.category||'기타')}</span>${i.expiry?expiryBadge(i.expiry):''}</div>
+          <div class="mrow-meta">${u.length?`<span title="${cmEsc(u.slice(0,12).join(', '))}">메뉴 ${u.length}곳 사용</span>`:'<span style="color:var(--sub2)">사용 안 함</span>'} · 재고 <b class="${lowStock?'color-red':''}">${comma(i.stock)||0}</b>${i.supplierId?' · '+cmEsc(supName(i.supplierId)):''}</div>
         </div>
       </div>
     </div>`;
   }).join('');
   attachSwipe('ing-list');
+}
+function ingSyncControls(){ const a=document.getElementById('ing-sort'); if(a) a.value=ingView.sort||'name'; const b=document.getElementById('ing-expiry-filter'); if(b) b.value=ingView.exp||''; }
+function ingSetKind(k){ ingView.kind=k; ingSaveView(); renderIngredients(); }
+function ingSetCat(c){ ingView.cat=c; ingSaveView(); renderIngredients(); }
+
+/* 가격 기록 (바뀐 경우에만) */
+function ingRecordPrice(ing, newPP, newQty, newUnit){
+  const oldUnitPrice=Number(ing.price)||0, newUnitPrice=newQty>0?newPP/newQty:0;
+  if(Math.abs(oldUnitPrice-newUnitPrice)<1e-9 && Number(ing.purchasePrice)===newPP) return;
+  ing.priceHistory=(ing.priceHistory||[]).slice(-29);
+  ing.priceHistory.push({date:todayStr(), from:Number(ing.purchasePrice)||0, to:newPP, qty:newQty, unit:newUnit, fromUnitPrice:oldUnitPrice, toUnitPrice:newUnitPrice});
+}
+/* ---- 가격 바로 수정 (영향 미리보기) ---- */
+let _ingPriceId=null;
+function openIngPrice(id){
+  const i=ingredients.find(x=>x.id===id); if(!i) return;
+  _ingPriceId=id;
+  let bg=document.getElementById('ingp-modal');
+  if(!bg){ bg=document.createElement('div'); bg.className='modal-bg'; bg.id='ingp-modal'; bg.innerHTML='<div class="modal" style="max-width:520px;"><div class="modal-hdr"><h4>가격 바로 수정</h4><button class="btn btn-icon btn-out" onclick="closeModal(\'ingp-modal\')">✕</button></div><div class="modal-body" id="ingp-body"></div></div>'; document.body.appendChild(bg);
+    bg.addEventListener('click',e=>{ if(e.target===bg) closeModal('ingp-modal'); }); }
+  const h=(i.priceHistory||[]).slice(-5).reverse();
+  document.getElementById('ingp-body').innerHTML=`
+    <div style="font-size:15px;font-weight:800;margin-bottom:4px;">${cmEsc(i.name)}</div>
+    <div style="font-size:12px;color:var(--sub2);margin-bottom:12px;">지금: ${comma(i.purchasePrice||0)}원 / ${comma(i.purchaseQty||1)}${i.purchaseUnit||'g'} (${ing_perUnit(i)})</div>
+    <div class="cm-fgrid" style="margin-top:0;">
+      <label class="cm-f"><span>새 구입가</span><div class="cm-in"><input id="ingp-price" type="text" inputmode="numeric" value="${commaFmt(i.purchasePrice||'')}" oninput="this.value=commaFmt(this.value);ingPriceImpact()"><em>원</em></div></label>
+      <label class="cm-f"><span>구입 용량</span><div class="cm-in"><input id="ingp-qty" type="text" inputmode="numeric" value="${commaFmt(i.purchaseQty||1)}" oninput="this.value=commaFmt(this.value);ingPriceImpact()"><em>${i.purchaseUnit||'g'}</em></div></label>
+    </div>
+    <div id="ingp-impact" style="margin-top:12px;"></div>
+    ${h.length?`<div class="cm-sub">최근 가격 기록</div><div class="ingp-hist">${h.map(x=>`<div><span>${x.date}</span><span>${comma(x.from)}원 → <b>${comma(x.to)}원</b></span><span class="${x.to>x.from?'neg':'pos'}">${x.from?((x.to-x.from)/x.from*100>0?'▲':'▼')+Math.abs((x.to-x.from)/x.from*100).toFixed(1)+'%':''}</span></div>`).join('')}</div>`:''}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;"><button class="btn btn-out" onclick="closeModal('ingp-modal')">취소</button><button class="btn btn-acc" onclick="saveIngPrice()">저장하고 원가에 반영</button></div>`;
+  openModal('ingp-modal');
+  ingPriceImpact();
+  setTimeout(()=>{ const e=document.getElementById('ingp-price'); if(e){ e.focus(); e.select(); } },60);
+}
+function ingPriceImpact(){
+  const i=ingredients.find(x=>x.id===_ingPriceId); const out=document.getElementById('ingp-impact'); if(!i||!out) return;
+  const pp=numVal('ingp-price'), q=numVal('ingp-qty');
+  if(!(pp>0&&q>0)){ out.innerHTML=''; return; }
+  const newUnit=pp/q, oldUnit=Number(i.price)||0;
+  const diffUnit=newUnit-oldUnit;
+  const rows=[];
+  recipes.forEach(r=>{ const amt=(r.items||[]).filter(it=>it.ingredientId===i.id).reduce((s,it)=>s+(Number(it.amount)||0),0);
+    // 부자재 세트 경유분 (매장 채널 기준)
+    const pk=cmResolvePack(r,'store'); const kamt= pk.kind==='kit' ? (pk.items||[]).filter(it=>it.ingredientId===i.id).reduce((s,it)=>s+(Number(it.amount)||0),0) : 0;
+    const eff= cmIsPackIng(i) ? (pk.kind==='kit'?kamt:amt) : amt;
+    if(eff>0){ const d=eff*diffUnit; const before=cmProfit(r,'store',{includeFixed:false}); rows.push({name:r.name+(r.size?' '+r.size:''), d, net:before.net-d, price:before.price}); } });
+  milkitProducts.forEach(p=>{ const amt=(p.items||[]).filter(it=>it.ingredientId===i.id).reduce((s,it)=>s+(Number(it.amount)||0),0); if(amt>0){ const b=cmProfitMilkit(p,{includeFixed:false}); rows.push({name:'밀키트 '+p.name, d:amt*diffUnit, net:b.net-amt*diffUnit, price:b.price}); } });
+  if(!rows.length){ out.innerHTML=`<div class="cm-note">이 ${CM_BIZ.ing}를 쓰는 메뉴가 없어요. 단가 ${ing_perUnit({price:newUnit,unit:i.unit,purchaseUnit:i.purchaseUnit})}</div>`; return; }
+  rows.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  const avg=rows.reduce((s,r)=>s+r.d,0)/rows.length;
+  out.innerHTML=`<div class="cm-note ${diffUnit>0?'warn':''}">메뉴 <b>${rows.length}개</b>의 원가가 평균 <b>${cmSigned(avg)}</b> 바뀝니다 ${diffUnit===0?'(변동 없음)':''}</div>
+    <div class="ingp-rows">${rows.slice(0,8).map(r=>`<div><span>${cmEsc(r.name)}</span><span class="${r.d>0?'neg':'pos'}">${cmSigned(r.d)}</span><span>→ 순이익 <b class="${r.net<0?'neg':''}">${cmSigned(r.net)}</b>${r.price?` <small>${pct(r.net/r.price)}</small>`:''}</span></div>`).join('')}${rows.length>8?`<div style="color:var(--sub2);">… 외 ${rows.length-8}개</div>`:''}</div>
+    <div style="font-size:11px;color:var(--sub2);margin-top:4px;">순이익은 매장 판매 · 고정비 제외 기준</div>`;
+}
+function saveIngPrice(){
+  const i=ingredients.find(x=>x.id===_ingPriceId); if(!i) return;
+  const pp=numVal('ingp-price'), q=numVal('ingp-qty');
+  if(!(pp>0&&q>0)){ alert('구입가와 용량을 입력하세요.'); return; }
+  const snap=JSON.stringify(i);
+  ingRecordPrice(i, pp, q, i.purchaseUnit||'g');
+  i.purchasePrice=pp; i.purchaseQty=q; i.price=pp/q; i.updatedAt=new Date().toISOString();
+  DB.save('ingredients', ingredients);
+  closeModal('ingp-modal'); renderIngredients();
+  appUndoToast(`${i.name} 가격을 바꿨어요 — 모든 메뉴 원가에 반영`, ()=>{ const idx=ingredients.findIndex(x=>x.id===i.id); if(idx>=0){ ingredients[idx]=JSON.parse(snap); DB.save('ingredients',ingredients); renderIngredients(); } });
 }
 
 function calcIngUnitPrice(){
@@ -4263,12 +4355,14 @@ function openIngModal(id){
     document.getElementById('ing-expiry').value=i.expiry||'';
     document.getElementById('ing-notes').value=i.notes||'';
     selSup.value=i.supplierId||'';
+    document.getElementById('ing-kind').value=i.kind||'';
     setIngNutriInputs(i.nutri100 || matchNutriRef(i.name) || {});
   } else {
     ['ing-name','ing-cat','ing-unit','ing-stock','ing-min-stock','ing-expiry','ing-notes'].forEach(f=>document.getElementById(f).value='');
     document.getElementById('ing-purchase-price').value='';
     document.getElementById('ing-purchase-qty').value='';
     document.getElementById('ing-purchase-unit').value='g';
+    document.getElementById('ing-kind').value='';
     setIngNutriInputs({});
   }
   calcIngUnitPrice();
@@ -4298,18 +4392,28 @@ function saveIngredient(){
     notes:document.getElementById('ing-notes').value
   };
   const _nu=getIngNutriInputs(); if(_nu) obj.nutri100=_nu;
-  if(editId){ const idx=ingredients.findIndex(x=>x.id===editId); ingredients[idx]=obj; }
+  const _kind=document.getElementById('ing-kind').value; obj.kind=_kind||undefined;
+  obj.updatedAt=new Date().toISOString();
+  if(editId){ const idx=ingredients.findIndex(x=>x.id===editId); const old=ingredients[idx]||{};
+    ingRecordPrice(old, pp, pq, pu);
+    // 이 화면에 없는 기존 필드(가격 이력 등)는 보존
+    ingredients[idx]=Object.assign({}, old, obj); if(!_kind) delete ingredients[idx].kind; }
   else { ingredients.push(obj); }
   DB.save('ingredients',ingredients);
   closeModal('ing-modal');
   renderIngredients();
+  appToast('저장했어요 — 이 재료를 쓰는 모든 메뉴 원가에 반영됩니다');
 }
 
 function deleteIngredient(id){
-  if(!confirm('이 재료를 삭제하시겠습니까? 레시피에서도 사라집니다.')) return;
+  const i=ingredients.find(x=>x.id===id); if(!i) return;
+  const used=(ingUsageMap()[id]||[]);
+  if(!confirm(`'${i.name}'을(를) 삭제할까요?`+(used.length?`\n⚠️ ${used.length}곳에서 쓰는 중이라 그 메뉴 원가에서 빠집니다:\n`+used.slice(0,6).join(', ')+(used.length>6?' …':''):''))) return;
+  const idx=ingredients.indexOf(i);
   ingredients=ingredients.filter(x=>x.id!==id);
   DB.save('ingredients',ingredients);
   renderIngredients();
+  appUndoToast(`'${i.name}' 삭제됨`, ()=>{ ingredients.splice(idx,0,i); DB.save('ingredients',ingredients); renderIngredients(); });
 }
 
 function exportIngredients(){
@@ -4504,11 +4608,12 @@ function addOvenSteps(){
 }
 function renderRecipes(){
   refreshRecipeCategoryLists();
-  const q=(document.getElementById('rec-search')?.value||'').toLowerCase();
-  const cat=document.getElementById('rec-cat-filter')?.value||'';
-  let list=[...recipes];
-  if(q) list=list.filter(r=>r.name.toLowerCase().includes(q));
-  if(cat){const c=cat.toLowerCase();list=list.filter(r=>(r.category||'').toLowerCase().includes(c));}
+  const q=(document.getElementById('rec-search')?.value||'');
+  let list=recipes.filter(r=>cmMatch(r.name+' '+(r.category||'')+' '+(r.size||''), q) || (q && (r.items||[]).some(it=>cmMatch(ingName(it.ingredientId),q))));
+  const cats=[...new Set(list.map(r=>r.category||'기타'))].sort((a,b)=>catRank(a)-catRank(b));
+  if(window._recCat && !cats.includes(window._recCat)) window._recCat='';
+  const chipEl=document.getElementById('rec-chips'); if(chipEl) chipEl.innerHTML=cmChips([['','전체',list.length]].concat(cats.map(c=>[c,c,list.filter(r=>(r.category||'기타')===c).length])), window._recCat||'', 'recSetCat');
+  if(window._recCat) list=list.filter(r=>(r.category||'기타')===window._recCat);
   const el=document.getElementById('rec-list');
   if(!list.length){
     el.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><p>등록된 레시피가 없습니다</p></div>`;
@@ -4520,10 +4625,11 @@ function renderRecipes(){
   // 검색 중에는 화면 순서와 실제 순서가 달라 혼란스러우므로 순서 변경 버튼을 숨긴다
   const reorderable = !q;
   const rowHtml=r=>{
-    const cost=calcRecipeCost(r);
+    const _p=cmProfit(r,'store',{includeFixed:false});
+    const cost=_p.food+_p.packCost;
     const price=Number(r.price)||0;
     const ratio=price>0?cost/price:0;
-    const margin=price-cost;
+    const margin=_p.net;
     const ratioCls=ratio>0.45?'badge-red':ratio>0.33?'badge-orange':'badge-green';
     const marginCls=margin>0?'badge-green':'badge-red';
     return `<div class="mrow">
@@ -4531,11 +4637,11 @@ function renderRecipes(){
       <div class="mrow-inner" onclick="mrowClick(this,'openRecipeModal','${r.id}')">
         <div class="mrow-main">
           <div class="mrow-title">${r.name}${r.size?` <span class="badge badge-gray">${(r.size||'').toString().trim()}</span>`:''}</div>
-          <div class="mrow-meta">원가 ${comma(Math.round(cost))}원 · <span class="badge ${ratioCls}">원가율 ${pct(ratio)}</span> <span class="badge ${marginCls}">마진율 ${price>0?pct(margin/price):'—'}</span></div>
+          <div class="mrow-meta">원가 ${comma(Math.round(cost))}원 · <span class="badge ${ratioCls}">원가율 ${pct(ratio)}</span> <span class="badge ${marginCls}">매장 순이익률 ${price>0?pct(margin/price):'—'}</span></div>
         </div>
         <div class="mrow-side">
           <div class="mrow-side-val">${comma(Math.round(price))}원</div>
-          <div class="mrow-side-sub ${margin>0?'color-green':'color-red'}">마진 ${margin>0?'+':''}${comma(Math.round(margin))}원</div>
+          <div class="mrow-side-sub ${margin>0?'color-green':'color-red'}">순이익 ${margin>0?'+':''}${comma(Math.round(margin))}원</div>
         </div>
         ${reorderable?`<div class="ri-move" style="margin-left:8px;" onclick="event.stopPropagation();">
           <button class="ri-move-btn" title="위로" onclick="event.stopPropagation();moveRecipe('${r.id}',-1)">▲</button>
@@ -4548,6 +4654,7 @@ function renderRecipes(){
   attachSwipe('rec-list');
 }
 
+function recSetCat(c){ window._recCat=c; renderRecipes(); }
 function allRecipeCategories(){
   const base=CAT_ORDER.slice();
   const used=recipes.map(r=>(r.category||'').trim()).filter(Boolean);
@@ -4571,7 +4678,9 @@ function openRecipeModal(id){
     document.getElementById('rec-size').value=r.size||'';
     document.getElementById('rec-notes').value=r.notes||'';
     recipeItems=[...(r.items||[]).map(it=>({...it}))];
+    _recChPrices=Object.assign({}, r.channelPrices||{});
   } else {
+    _recChPrices={};
     ['rec-name','rec-cat','rec-price','rec-size','rec-notes'].forEach(f=>document.getElementById(f).value='');
     recipeItems=[];
   }
@@ -4716,14 +4825,32 @@ function riDragEnd(e){
   updateRecipeModalCost();
 }
 
+let _recChPrices={};
+function recTempRecipe(){
+  const old=editId?recipes.find(x=>x.id===editId)||{}:{};
+  return {id:editId||'_new', items:recipeItems, price:numVal('rec-price'), category:document.getElementById('rec-cat').value.trim()||'기타', size:document.getElementById('rec-size').value, packKits:old.packKits, channelPrices:_recChPrices};
+}
 function updateRecipeModalCost(){
-  const cost=recipeItems.reduce((s,it)=>s+ingCostPer(it.ingredientId)*Number(it.amount||0),0);
-  const price=numVal('rec-price');
-  const ratio=price>0?cost/price:0;
-  const margin=price-cost;
-  document.getElementById('rec-calc-cost').textContent=comma(Math.round(cost))+'원';
-  document.getElementById('rec-calc-ratio').textContent=price>0?pct(ratio):'—';
-  document.getElementById('rec-calc-margin').textContent=price>0?(margin>0?'+':'')+comma(Math.round(margin))+'원':'—';
+  const tr=recTempRecipe();
+  const st=cmProfit(tr,'store',{includeFixed:false});
+  const price=tr.price;
+  document.getElementById('rec-calc-cost').textContent=comma(Math.round(st.food))+'원';
+  document.getElementById('rec-calc-pack').textContent=comma(Math.round(st.packCost))+'원';
+  document.getElementById('rec-calc-ratio').textContent=price>0?pct(st.foodRate):'—';
+  document.getElementById('rec-calc-margin').textContent=price>0?cmSigned(st.net)+' ('+pct(st.rate)+')':'—';
+  recRenderChPreview(tr);
+}
+function recRenderChPreview(tr){
+  const el=document.getElementById('rec-ch-preview'); if(!el) return;
+  tr=tr||recTempRecipe();
+  const chs=cmChannels().filter(c=>c.type!=='milkit');
+  el.innerHTML=chs.map(c=>{ const r=cmProfit(tr,c.id,{includeFixed:false}); const def=(Number(tr.price)||0)?Math.max((Number(tr.price)||0)+(Number(c.priceAdd)||0),0):0; const v=_recChPrices[c.id];
+    return `<div class="rec-chp-row"><span>${c.icon||''} ${cmEsc(c.name)}</span><div class="cm-in"><input type="text" inputmode="numeric" placeholder="${def?comma(def):'기본가'}" value="${v?commaFmt(v):''}" oninput="this.value=commaFmt(this.value);recSetChPrice('${c.id}',this.value)"><em>원</em></div><b id="rec-chp-${c.id}" class="${r.net<0?'neg':'pos'}">${r.price?cmSigned(r.net)+' <small>'+pct(r.rate)+'</small>':'—'}</b></div>`; }).join('');
+}
+function recSetChPrice(chId, v){
+  const n=unComma(v); if(n>0) _recChPrices[chId]=n; else delete _recChPrices[chId];
+  const tr=recTempRecipe(); const r=cmProfit(tr,chId,{includeFixed:false}); const b=document.getElementById('rec-chp-'+chId);
+  if(b){ b.className=r.net<0?'neg':'pos'; b.innerHTML=r.price?cmSigned(r.net)+' <small>'+pct(r.rate)+'</small>':'—'; }
 }
 
 function saveRecipe(){
@@ -4737,9 +4864,11 @@ function saveRecipe(){
     price:unComma(priceRaw),
     size:document.getElementById('rec-size').value,
     notes:document.getElementById('rec-notes').value,
-    items
+    items,
+    channelPrices:Object.assign({}, _recChPrices)
   };
-  if(editId){ const idx=recipes.findIndex(x=>x.id===editId); recipes[idx]=obj; }
+  // 이 화면에 없는 기존 필드(메뉴별 부자재 세트 지정 등)는 보존
+  if(editId){ const idx=recipes.findIndex(x=>x.id===editId); recipes[idx]=Object.assign({}, recipes[idx]||{}, obj); }
   else { recipes.push(obj); }
   DB.save('recipes',recipes);
   closeModal('rec-modal');
