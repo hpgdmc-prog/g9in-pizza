@@ -1166,6 +1166,20 @@ img{max-width:100%;height:auto;}
 @media(max-width:768px){#dash-panels,#dash-panels2{grid-template-columns:1fr!important;}}
 
 .cm-acthint{margin-top:10px;font-size:12px;color:var(--sub);background:var(--bg);border-radius:8px;padding:8px 10px;line-height:1.6;}
+
+.cm-sumbtn{all:unset;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .15s,box-shadow .15s;}
+.cm-sumbtn span{display:block;font-size:11px;color:var(--sub);margin-bottom:3px;}
+.cm-sumbtn em{font-style:normal;color:var(--acc);font-weight:700;font-size:10.5px;}
+.cm-sumbtn b{font-size:17px;font-weight:800;}
+.cm-sumbtn:hover:not([disabled]){border-color:var(--acc);}
+.cm-sumbtn.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset;background:var(--acc-pale);}
+.cm-sumbtn.on em{display:none;}
+.cm-sumbtn[disabled]{cursor:default;}
+.cm-fltbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px dashed var(--acc);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12.5px;}
+.cm-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+.cm-tags i{font-style:normal;font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px;white-space:nowrap;}
+.cm-tags .t-loss{background:#F5E6E6;color:var(--red);} .cm-tags .t-warn{background:#FFF4E0;color:#8A5300;} .cm-tags .t-sug{background:var(--acc-pale);color:var(--acc-dark);}
+.cm-name{min-width:0;} .cm-name b{white-space:normal;}
 </style>
 </head>
 <body>
@@ -4082,7 +4096,7 @@ function renderDashboardCost(){
   const dch=cmChannels().find(c=>c.type==='delivery')||cmChannel('store');
   const worst=menus.map(r=>cmProfit(r,dch.id,{includeFixed:false})).sort((a,b)=>a.rate-b.rate).slice(0,5);
   document.getElementById('dash-warn').innerHTML=worst.map(r=>`<div class="dash-wrow" onclick="cmView.ch='${dch.id}';_cmOpen='${r.recipe.id}';cmView.q='';cmView.group='';cmSaveView();navigate('costs')"><span><b>${cmEsc(r.recipe.name)}</b> <small>${cmEsc(r.recipe.size||'')}</small></span><span class="${r.net<0?'neg':cmIsWarn(r)?'warn':''}">${cmSigned(r.net)} <small>${pct(r.rate)}</small></span></div>`).join('')
-    +`<div style="font-size:10.5px;color:var(--sub2);margin-top:6px;">${cmEsc(dch.name)} 기준 · 누르면 계산 내역과 권장 판매가를 볼 수 있어요</div>`;
+    +`<div style="font-size:10.5px;color:var(--sub2);margin-top:6px;">${cmEsc(dch.name)} 기준 · 누르면 계산 내역과 권장 판매가를 볼 수 있어요 · <a href="#" onclick="cmView.ch='${dch.id}';cmView.q='';cmView.group='';cmView.flt='';cmSetFlt('warn');navigate('costs');return false;">목표 미달 전체 보기 ›</a></div>`;
   // 손익분기 + 최근 가격 오른 재료
   const b=cmBep();
   const ups=ingredients.map(i=>({i,c:ingLastChange(i)})).filter(x=>x.c&&x.c.pct>0&&(Date.now()-new Date(x.c.date))<60*864e5).sort((a,b)=>b.c.pct-a.c.pct).slice(0,4);
@@ -5589,7 +5603,6 @@ function renderCosts(){
       <div class="cm-search"><input type="search" id="cm-q" placeholder="🔍 메뉴 검색 (초성 가능: ㄱㄹㄱㅈ)" value="${cmEsc(cmView.q)}" oninput="cmView.q=this.value;cmSaveView();cmRenderCostList()"></div>
       ${chSel}${sortSel}
       <label class="cm-toggle"><input type="checkbox" ${cmView.fixed?'checked':''} onchange="cmView.fixed=this.checked;cmSaveView();cmRenderCostList()"><span>고정비 포함</span></label>
-      <label class="cm-toggle"><input type="checkbox" ${cmView.warnOnly?'checked':''} onchange="cmView.warnOnly=this.checked;cmSaveView();cmRenderCostList()"><span>주의 메뉴만</span></label>
     </div>
     <div id="cm-groupchips"></div>
     <div id="cm-summary"></div>
@@ -5615,7 +5628,9 @@ function cmRenderCostList(){
   document.getElementById('cm-groupchips').innerHTML=cmChips(chipList, cmView.group, 'cmSetGroup');
   if(cmView.group) rows=rows.filter(x=>x.group===cmView.group);
   const priced=rows.filter(x=>x.r.price>0);
-  if(cmView.warnOnly) rows=rows.filter(x=>cmIsWarn(x.r));
+  if(cmView.warnOnly && !cmView.flt){ cmView.flt='warn'; cmView.warnOnly=false; }   // 옛 '주의 메뉴만' 보기 이전
+  if(cmView.flt==='loss') rows=rows.filter(x=>x.r.price>0 && x.r.net<0);
+  else if(cmView.flt==='warn') rows=rows.filter(x=>cmIsWarn(x.r));
   const s=cmView.sort;
   rows.sort((a,b)=> s==='name'?a.name.localeCompare(b.name) : s==='net'?a.r.net-b.r.net : s==='rate'?a.r.rate-b.r.rate : s==='cost'?b.r.foodRate-a.r.foodRate : s==='price'?b.r.price-a.r.price : 0);
   // 요약
@@ -5626,10 +5641,11 @@ function cmRenderCostList(){
   document.getElementById('cm-summary').innerHTML = cmView.ch==='compare' ? '' : `
     <div class="cm-sum">
       <div><span>평균 순이익률</span><b class="${avgRate<0?'neg':''}">${pct(avgRate)}</b></div>
-      <div><span>적자 메뉴</span><b class="${loss?'neg':''}">${loss}개</b></div>
-      <div><span>목표 미달 <small>(순이익 ${t.netPct}%·원가율 ${t.foodPct}%)</small></span><b class="${warn?'warn':''}">${warn}개</b></div>
+      <button class="cm-sumbtn${cmView.flt==='loss'?' on':''}" onclick="cmSetFlt('loss')" ${loss?'':'disabled'}><span>적자 메뉴 ${loss?'<em>눌러서 보기 ›</em>':''}</span><b class="${loss?'neg':''}">${loss}개</b></button>
+      <button class="cm-sumbtn${cmView.flt==='warn'?' on':''}" onclick="cmSetFlt('warn')" ${warn?'':'disabled'}><span>목표 미달 <small>(순이익 ${t.netPct}%·원가율 ${t.foodPct}%)</small> ${warn?'<em>눌러서 보기 ›</em>':''}</span><b class="${warn?'warn':''}">${warn}개</b></button>
       <div><span>계산 기준</span><b style="font-size:12px;">${cmView.fixed?'고정비 포함 (최종 순이익)':'고정비 제외 (메뉴 자체 이익)'}</b></div>
     </div>
+    ${cmView.flt?`<div class="cm-fltbar"><span>${cmView.flt==='loss'?'🔴 <b>적자 메뉴</b>만 보는 중':'🟠 <b>목표 미달 메뉴</b>만 보는 중 (적자 포함)'} · 순이익률 낮은 순 · 메뉴를 누르면 원인과 권장 판매가가 나와요</span><button class="btn btn-out btn-sm" onclick="cmSetFlt('')">✕ 전체 보기</button></div>`:''}
     ${fw?`<div class="cm-note warn">⚠️ ${fw.r.fixedWarn} — <a href="#" onclick="navigate('fees');cmSetTab('fixed');return false;">고정비 설정</a></div>`:''}`;
   if(cmView.ch==='compare'){ box.innerHTML=cmCompareHtml(rows); return; }
   if(!rows.length){ box.innerHTML='<div class="empty-state"><div class="empty-icon">🔍</div><p>조건에 맞는 메뉴가 없습니다</p></div>'; return; }
@@ -5637,13 +5653,31 @@ function cmRenderCostList(){
     <div class="cm-row cm-head"><div>메뉴</div><div>판매가</div><div>원가율<small>재료+부자재</small></div><div>총비용</div><div>순이익</div></div>
     ${rows.map(x=>cmRowHtml(x)).join('')}</div>`;
 }
+function cmSetFlt(f){
+  if(cmView.flt===f) f='';
+  if(f && !cmView.flt) cmView._sortBefore=cmView.sort;
+  cmView.flt=f;
+  cmView.sort= f ? 'rate' : (cmView._sortBefore||cmView.sort);
+  cmSaveView(); renderCosts();
+  const l=document.getElementById('cm-summary'); if(l&&f) l.scrollIntoView({block:'start',behavior:'smooth'});
+}
+/* 왜 주의 메뉴인지 + 권장 판매가 (목록에 바로 표시) */
+function cmWarnTags(x){
+  const r=x.r, t=costModel.targets||{}; if(!(r.price>0) || !cmIsWarn(r)) return '';
+  const tags=[];
+  if(r.net<0) tags.push(`<i class="t-loss">적자 ${cmSigned(r.net)}</i>`);
+  else if(r.rate*100<(Number(t.netPct)||0)) tags.push(`<i class="t-warn">순이익률 ${pct(r.rate)} &lt; ${t.netPct}%</i>`);
+  if(r.foodRate*100>(Number(t.foodPct)||100)) tags.push(`<i class="t-warn">원가율 ${pct(r.foodRate)} &gt; ${t.foodPct}%</i>`);
+  if(!x.isMk){ const sug=cmSuggestPrice(x.src, r.ch.id, t.netPct, cmView.fixed); if(sug && sug>r.price) tags.push(`<i class="t-sug">권장가 ${comma(sug)}원 (+${comma(sug-r.price)})</i>`); }
+  return `<span class="cm-tags">${tags.join('')}</span>`;
+}
 function cmSetGroup(g){ cmView.group=g; cmSaveView(); cmRenderCostList(); }
 function cmRowHtml(x){
   const r=x.r, open=_cmOpen===x.id;
   const cls=r.price<=0?'':r.net<0?'neg':cmIsWarn(r)?'warn':'pos';
   return `<div class="cm-item${open?' open':''}" id="cmi-${x.id}">
     <div class="cm-row" onclick="cmToggle('${x.id}')">
-      <div class="cm-name"><b>${cmEsc(x.name)}</b><small>${cmEsc(x.group)}</small></div>
+      <div class="cm-name"><b>${cmEsc(x.name)}</b><small>${cmEsc(x.group)}</small>${cmView.flt?cmWarnTags(x):''}</div>
       <div class="num" data-l="판매가">${r.price?comma(r.price)+'원':'—'}</div>
       <div class="num" data-l="원가율">${r.price?pct(r.foodRate):'—'}</div>
       <div class="num" data-l="총비용">${comma(Math.round(r.cost))}원</div>
@@ -13137,7 +13171,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD='2026-11-28-02';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD='2026-11-28-03';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
