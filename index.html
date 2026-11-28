@@ -6065,12 +6065,16 @@ function smBuildFromBoard(){
   return out;
 }
 /* 1회 전환: 오늘 레시피로 자동 생성했던 메뉴 → 메뉴판 기준 (이전 것은 백업) */
+/* 메뉴판 기준 메뉴가 이미 들어있는지 '데이터 자체'로 판단 (기기 플래그만 쓰면 동기화로 옛 메뉴가 내려와 덮어써도 다시 안 바뀜) */
+const SM_BOARD_SRC='board-2026-11-20';
+function smNeedsBoard(list){ return !Array.isArray(list) || !list.some(m=>m && m.src===SM_BOARD_SRC); }
 function smApplyBoardOnce(){
-  if(DB.load('smBoardV1',false)) return;
+  if(!smNeedsBoard(salesMenus)) return false;
   if(!Array.isArray(salesMenus)) salesMenus=[];
   try{ DB.save('salesMenusBackupBeforeBoard', salesMenus); }catch(_){}
   salesMenus=smBuildFromBoard();
-  smSave(); DB.save('smBoardV1', true);
+  smSave(); DB.save('smBoardV1', true);   // smSave는 클라우드 연결 중이면 새 메뉴를 바로 올림
+  return true;
 }
 function smIsUnlinked(m){ return !(m.parts||[]).length; }
 
@@ -13678,7 +13682,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD='2026-11-28-06';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD='2026-11-28-07';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
@@ -13804,7 +13808,7 @@ function applySyncedData(key, value){
     case 'cheeseSplits': cheeseSplits=value; break;
     case 'labels': labels=value; break;
     case 'costModel': costModel=value; try{ cmInit(true); }catch(_){} break;
-    case 'salesMenus': salesMenus=value; break;
+    case 'salesMenus': salesMenus=value; try{ if(smApplyBoardOnce()) appToast('메뉴판 기준 매장·배달 메뉴로 맞췄어요'); }catch(e){ console.warn(e); } break;
     default: return;
   }
   refreshActiveSectionView();
