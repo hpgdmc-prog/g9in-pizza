@@ -1229,7 +1229,7 @@ img{max-width:100%;height:auto;}
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/></svg></span>설정
     </div>
   </nav>
-  <div id="sidebar-footer">v1.0 · 지구인피자 © 2025</div>
+  <div id="sidebar-footer">v2.0 · 지구인피자 © 2026</div>
 </aside>
 <div id="sidebar-overlay" onclick="closeSidebar()"></div>
 <button id="menu-fab" onclick="toggleSidebar()" aria-label="메뉴 열기" title="메뉴"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -5351,7 +5351,7 @@ let cmView = (function(){ try{ return Object.assign({ch:'store', q:'', group:'',
 function cmSaveView(){ try{ localStorage.setItem('jgp_cmView', JSON.stringify(cmView)); }catch(_){} }
 
 /* ---------- 초기화 · 기존 데이터 이전 (원본은 지우지 않음) ---------- */
-function cmInit(){
+function cmInit(fromSync){
   const fresh=!costModel;
   if(fresh) costModel=cmDefaultModel();
   const d=cmDefaultModel();
@@ -5379,7 +5379,9 @@ function cmInit(){
     }catch(e){ console.warn('costModel 이전 중 오류', e); }
     costModel.migratedV1=true;
   }
-  DB.save('costModel', costModel);
+  // 동기화로 받은 값은 다시 올리지 않음(무한 왕복 방지) — 로컬 저장만
+  if(fromSync){ try{ localStorage.setItem('jgp_costModel', JSON.stringify(costModel)); }catch(_){} }
+  else DB.save('costModel', costModel);
 }
 function cmSave(){ DB.save('costModel', costModel); }
 let _cmSaveT=null;
@@ -5519,14 +5521,15 @@ function cmProfitMilkit(p, opts){
   return {product:p, ch:cmChannel('milkit'), price, lines, food:c.matCost, packCost:c.packagingAmt+c.boxAmt, variable:c.total-c.fixedPerItem, fixed:c.fixedPerItem,
     cost:c.total, net:c.margin, rate:c.marginRate, foodRate: price>0?(c.matCost+c.packagingAmt+c.boxAmt)/price:0, contribution:price-(c.total-c.fixedPerItem)};
 }
-/* 목표 순이익률을 맞추는 권장 판매가 (비용이 가격에 선형이라는 점을 이용: 두 점으로 계산) */
+/* 목표 순이익률을 맞추는 권장 판매가 (500원 단위 올림) */
 function cmSuggestPrice(recipe, chId, targetPct, includeFixed){
+  // 순이익률은 가격이 오를수록 커지므로 이분 탐색으로 목표를 처음 넘는 가격을 찾는다
   const t=(Number(targetPct)||0)/100;
-  const p1=10000, p2=30000;
-  const c1=cmProfit(recipe, chId, {price:p1, includeFixed}).cost, c2=cmProfit(recipe, chId, {price:p2, includeFixed}).cost;
-  const B=(c2-c1)/(p2-p1), A=c1-B*p1;
-  const denom=1-B-t; if(denom<=0.02) return 0;
-  return Math.ceil((A/denom)/500)*500;
+  const rate=p=>cmProfit(recipe, chId, {price:p, includeFixed}).rate;
+  let lo=500, hi=300000;
+  if(rate(hi)<t) return 0;
+  for(let k=0;k<40;k++){ const mid=(lo+hi)/2; if(rate(mid)>=t) hi=mid; else lo=mid; }
+  return Math.ceil(hi/500)*500;
 }
 
 /* 이전 calcTotalCostPerItem 호환 (다른 곳에서 부를 수 있어 유지) */
@@ -13070,7 +13073,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD='2026-11-19-02';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD='2026-11-28-01';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
@@ -13184,7 +13187,7 @@ function applySyncedData(key, value){
     case 'milkitFees': milkitFees=value; break;
     case 'cheeseSplits': cheeseSplits=value; break;
     case 'labels': labels=value; break;
-    case 'costModel': costModel=value; try{ cmInit(); }catch(_){} break;
+    case 'costModel': costModel=value; try{ cmInit(true); }catch(_){} break;
     default: return;
   }
   refreshActiveSectionView();
@@ -13202,6 +13205,7 @@ function refreshActiveSectionView(){
   else if(name==='labels') renderLabels();
   else if(name==='costs') renderCosts();
   else if(name==='fees') renderFees();
+  else if(name==='settlement') renderSettlement();
   else if(name==='stores') renderStores();
   else if(name==='orders'){
     renderOrders();
@@ -13302,6 +13306,8 @@ function attachSyncListener(key){
       if(hasData) syncPush(key, local);
       return;
     }
+    // 이 기기에서 방금 올린 값이 되돌아온 것이면 무시 (입력 중 화면이 다시 그려져 커서가 튀는 문제 방지)
+    if(doc.metadata && doc.metadata.hasPendingWrites) return;
     const data=doc.data();
     if(!data || data.value===undefined) return;
     applySyncedData(key, data.value);
