@@ -5883,12 +5883,12 @@ const SM_PIZZA_STORE=[ // [분류, 메뉴판 이름, M가, L가, 앱 레시피 �
   ['시그니처','더블 페퍼로니',26000,30000,'더블 페퍼로니'],
   ['시그니처','베이컨 감자폭탄',26000,30000,'베이컨 감자폭탄'],
   ['시그니처','불고기',26000,30000,'리얼 소 불고기','', '매콤 변경 +2,000'],
+  ['스페셜','메가토핑 핫쉬림프',28000,32000,'메가토핑 핫 쉬림프'],
+  ['스페셜','블랙 비프스테이크',28000,32000,'블랙 비프스테이크'],
   ['클래식','트리플 허니치즈',25000,29000,'허니 리얼치즈','R:엣지(치즈)','치즈크러스트 기본 포함'],
   ['클래식','고르곤졸라',25000,29000,'고르곤졸라','R:엣지(치즈)','치즈크러스트 기본 포함'],
   ['클래식','달달 고구마',25000,29000,'달달 고구마','', '베이컨 추가 +2,000'],
   ['클래식','울트라 하와이언',25000,29000,'울트라 하와이언'],
-  ['스페셜티','메가토핑 핫쉬림프',28000,32000,'메가토핑 핫 쉬림프'],
-  ['스페셜티','블랙 비프스테이크',28000,32000,'블랙 비프스테이크'],
 ];
 const SM_STORE_PIZZA_NAMES=['무한콤비네이션','더블 페퍼로니','베이컨 감자폭탄','리얼 소 불고기','허니 리얼치즈','고르곤졸라','달달 고구마','울트라 하와이언','메가토핑 핫 쉬림프','블랙 비프스테이크'];
 const smAvgPizza=(sz)=>SM_STORE_PIZZA_NAMES.map(n=>`R:${n}@${sz}*${1/SM_STORE_PIZZA_NAMES.length}`);
@@ -6062,14 +6062,37 @@ function smBuildFromBoard(){
     if(pl){ ['M','L'].forEach(sz=>out.push(smMk('delivery', cat, name, sz, sz==='M'?pm:pl, isRecName?['R:'+spec]:spec, note, active, cat==='피자'?JSON.parse(JSON.stringify(edgeOpts)).map(o=>Object.assign(o,{id:uid()})):[]))); }
     else out.push(smMk('delivery', cat, name, '', pm, isRecName?['R:'+spec]:spec, note, active));
   });
+  out.forEach((m,i)=>{ m.order=i; });
   return out;
+}
+/* 메뉴판 순서 키 (grp|이름|사이즈 → 순번) — 이미 전환된 기기의 순서·분류명 보정용 */
+function smBoardOrderMap(){
+  const keys=[]; const k=(g,n,sz)=>keys.push(g+'|'+n+'|'+(sz||''));
+  SM_PIZZA_STORE.forEach(r=>{ k('store',r[1],'M'); k('store',r[1],'L'); });
+  SM_STORE_OTHER.forEach(r=>k('store',r[1],r[5]||''));
+  SM_DELIVERY.forEach(r=>{ if(r[3]){ k('delivery',r[1],'M'); k('delivery',r[1],'L'); } else k('delivery',r[1],''); });
+  const m={}; keys.forEach((x,i)=>{ if(m[x]==null) m[x]=i; }); return m;
+}
+/* 이름 변경(스페셜티→스페셜)·메뉴판 순서를 이미 전환된 메뉴에 반영 (사용자가 바꾼 가격·구성은 그대로) */
+function smBoardFix(){
+  if(!Array.isArray(salesMenus)) return false;
+  const om=smBoardOrderMap(); let ch=false;
+  salesMenus.forEach(m=>{
+    if(m.category==='스페셜티'){ m.category='스페셜'; ch=true; }
+    if(m.src===SM_BOARD_SRC){ const o=om[m.grp+'|'+m.name+'|'+(m.size||'')]; if(o!=null && m.order!==o){ m.order=o; ch=true; } }
+  });
+  const before=salesMenus.map(m=>m.id).join();
+  salesMenus.sort((a,b)=>(a.order==null?1e9:a.order)-(b.order==null?1e9:b.order));
+  if(before!==salesMenus.map(m=>m.id).join()) ch=true;
+  if(ch) smSave();
+  return ch;
 }
 /* 1회 전환: 오늘 레시피로 자동 생성했던 메뉴 → 메뉴판 기준 (이전 것은 백업) */
 /* 메뉴판 기준 메뉴가 이미 들어있는지 '데이터 자체'로 판단 (기기 플래그만 쓰면 동기화로 옛 메뉴가 내려와 덮어써도 다시 안 바뀜) */
 const SM_BOARD_SRC='board-2026-11-20';
 function smNeedsBoard(list){ return !Array.isArray(list) || !list.some(m=>m && m.src===SM_BOARD_SRC); }
 function smApplyBoardOnce(){
-  if(!smNeedsBoard(salesMenus)) return false;
+  if(!smNeedsBoard(salesMenus)){ smBoardFix(); return false; }
   if(!Array.isArray(salesMenus)) salesMenus=[];
   try{ DB.save('salesMenusBackupBeforeBoard', salesMenus); }catch(_){}
   salesMenus=smBuildFromBoard();
@@ -6093,14 +6116,18 @@ function smRenderPane(){
   const q=document.getElementById('sm-search')?document.getElementById('sm-search').value:(window._smQ||'');
   window._smQ=q;
   let list=(salesMenus||[]).filter(m=>m.grp===grp).filter(m=>cmMatch(smLabel(m)+' '+(m.category||'')+' '+(m.parts||[]).map(p=>p.kind==='recipe'?(smRecipe(p.id)||{}).name:ingName(p.id)).join(' '), q));
-  const cats=[...new Set(list.map(m=>m.category||'기타'))].sort((a,b)=>catRank(a)-catRank(b));
+  // 메뉴판 순서(order)대로: 분류는 그 분류의 첫 메뉴 순번 기준
+  const ordOf=m=>m.order==null?1e9:m.order;
+  list.sort((a,b)=>ordOf(a)-ordOf(b));
+  const catMin={}; list.forEach(m=>{ const c=m.category||'기타'; catMin[c]=Math.min(catMin[c]==null?1e9:catMin[c], ordOf(m)); });
+  const cats=[...new Set(list.map(m=>m.category||'기타'))].sort((a,b)=>(catMin[a]-catMin[b])||(catRank(a)-catRank(b)));
   const cf=window['_smCat_'+grp]||''; if(cf && !cats.includes(cf)) window['_smCat_'+grp]='';
   const chips=cmChips([['','전체',list.length]].concat(cats.map(c=>[c,c,list.filter(m=>(m.category||'기타')===c).length])).concat([['__unl','🧩 연결 필요',list.filter(m=>smIsUnlinked(m)||(m.missing||[]).length).length],['__off','판매 중지',list.filter(m=>m.active===false).length]]), window['_smCat_'+grp]||'', 'smSetCat');
   const f=window['_smCat_'+grp]||'';
   if(f==='__off') list=list.filter(m=>m.active===false); else if(f==='__unl') list=list.filter(m=>smIsUnlinked(m)||(m.missing||[]).length); else if(f) list=list.filter(m=>(m.category||'기타')===f);
   const other=grp==='store'?'delivery':'store';
   const byCat={}; list.forEach(m=>{ const c=m.category||'기타'; (byCat[c]=byCat[c]||[]).push(m); });
-  const rows=Object.keys(byCat).sort((a,b)=>catRank(a)-catRank(b)).map(c=>`<div class="rb-cat-divider" style="margin:16px 0 8px;">${cmEsc(c)} <span style="color:var(--sub2);font-weight:400;">${byCat[c].length}</span></div>`+byCat[c].map(m=>{
+  const rows=cats.filter(c=>byCat[c]).map(c=>`<div class="rb-cat-divider" style="margin:16px 0 8px;">${cmEsc(c)} <span style="color:var(--sub2);font-weight:400;">${byCat[c].length}</span></div>`+byCat[c].map(m=>{
     const r=smProfit(m, ch.id, {includeFixed:false});
     const tags=[]; if(m.active===false) tags.push('<span class="badge badge-gray">판매 중지</span>');
     if(smIsUnlinked(m)) tags.push('<span class="badge badge-red">레시피 연결 필요</span>'); else if((m.missing||[]).length) tags.push(`<span class="badge badge-orange" title="${cmEsc(m.missing.join(', '))}">일부 미연결</span>`);
@@ -13682,7 +13709,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD='2026-11-28-07';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD='2026-11-28-08';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
