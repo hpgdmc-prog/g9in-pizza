@@ -7551,14 +7551,14 @@ function mkSetAutoDiscountOK(qtyMap, rule){
 }
 /* =====================================================================
    💲 밀키트 가격표 (정가 / 업체·단체 할인가 / 직접 만든 가격표)
-   - 정가(메뉴판) = 상품의 p.price (원가분석·통계 기준)
+   - 정가 = 상품의 p.price (원가분석·통계 기준)
    - 다른 가격표는 mkPriceStore.lists[].prices[pid] (없으면 정가)
    - 주문 구성(line)은 판매 당시 단가를 prices로 '스냅샷' → 나중에 가격을 바꿔도 지난 주문 금액 불변
    - legacy = 가격표 도입 전 가격(옛 주문을 다시 열 때 기준)
    ===================================================================== */
 const MK_BOARD_PRICES=[{name:'허니리얼치즈',price:17000},{name:'고르곤졸라',price:17000},{name:'리얼소불고기',price:19000},{name:'더블페퍼로니',price:22000},{name:'소스팩',price:1000},{name:'피클 파마빌 요거트소스',price:1000}];
 let mkPriceStore=DB.load('mkPriceStore', null);
-function mkPriceLists(){ return (mkPriceStore&&mkPriceStore.lists)||[{id:'list',name:'정가 (메뉴판)',setDiscount:true,default:true}]; }
+function mkPriceLists(){ return (mkPriceStore&&mkPriceStore.lists)||[{id:'list',name:'정가',setDiscount:true,default:true}]; }
 function mkPriceList(id){ return mkPriceLists().find(l=>l.id===id)||mkPriceLists()[0]; }
 function mkDefaultPriceListId(){ const d=mkPriceLists().find(l=>l.default); return (d||mkPriceLists()[0]).id; }
 function mkListPrice(listId, p){ if(!p) return 0; const l=mkPriceList(listId); if(!l||l.id==='list'||!l.prices||l.prices[p.id]==null||l.prices[p.id]==='') return Number(p.price)||0; return Number(l.prices[p.id])||0; }
@@ -7567,7 +7567,7 @@ function mkPriceSnapshot(listId){ const o={}; milkitProducts.forEach(p=>{ o[p.id
 function mkPriceMigrate(){
   let changed=false;
   if(!mkPriceStore || !Array.isArray(mkPriceStore.lists)){
-    mkPriceStore={v:1, legacy:null, lists:[{id:'list',name:'정가 (메뉴판)',setDiscount:true,default:true},{id:'partner',name:'업체·단체 할인가',setDiscount:false,prices:{}}]};
+    mkPriceStore={v:1, legacy:null, lists:[{id:'list',name:'정가',setDiscount:true,default:true},{id:'partner',name:'업체·단체 할인가',setDiscount:false,prices:{}}]};
     changed=true;
   }
   if(milkitProducts.some(p=>!p.priceV2)){
@@ -7581,6 +7581,19 @@ function mkPriceMigrate(){
       p.priceV2=true; });
     DB.save('milkitProducts', milkitProducts); changed=true;
   }
+  // 이름 정리: '정가 (메뉴판)' → '정가'
+  { const l0=mkPriceStore.lists.find(l=>l.id==='list'); if(l0 && l0.name==='정가 (메뉴판)'){ l0.name='정가'; changed=true; } }
+  // 🔧 정가 복구: 옛 버전 기기의 [저장]으로 정가가 예전 가격(=할인가)으로 되돌아간 경우 메뉴판 가격으로 다시 맞춤
+  //    (사장님이 가격표에서 정가를 직접 고친 상품 priceSet 은 건드리지 않음)
+  const lg=mkPriceStore.legacy; let fixed=false;
+  if(lg && typeof smMatch==='function'){
+    milkitProducts.forEach(p=>{
+      if(!p.priceV2 || p.priceSet || lg[p.id]==null) return;
+      const b=smMatch(p.name, MK_BOARD_PRICES, x=>x.name);
+      if(b && Number(p.price)===Number(lg[p.id]) && Number(b.price)!==Number(lg[p.id])){ p.price=b.price; fixed=true; }
+    });
+  }
+  if(fixed){ DB.save('milkitProducts', milkitProducts); changed=true; }
   if(changed) DB.save('mkPriceStore', mkPriceStore);
   return changed;
 }
@@ -9095,7 +9108,7 @@ function mkUpdateOrderTotals(){
   document.getElementById('mk-order-listtotal').textContent=comma(listTotal)+'원';
   document.getElementById('mk-order-discount').textContent=(discount<0?'+'+comma(-discount):comma(discount))+'원';
   milkitProducts.forEach(p=>{ const e=document.getElementById('mk-rowprice-'+p.id); if(e){ const lp=mkListPrice(mkPriceSel,p); e.innerHTML= lp!==(Number(p.price)||0) ? `<s style="color:var(--sub2)">${comma(p.price)}</s> <b style="color:var(--acc-dark)">${comma(lp)}원</b>` : comma(lp)+'원'; } });
-  { const nn=document.getElementById('mk-pl-note'); if(nn){ const l=mkPriceList(mkPriceSel); nn.textContent= mkCustomMode?'':(l.id==='list'?'메뉴판 가격 · 세트 할인 자동 적용':(l.setDiscount?`${l.name} 단가 · 세트 할인 적용`:`${l.name} 단가 · 세트 할인 없음`)); } }
+  { const nn=document.getElementById('mk-pl-note'); if(nn){ const l=mkPriceList(mkPriceSel); nn.textContent= mkCustomMode?'':(l.id==='list'?'정가 · 세트 할인 자동 적용':(l.setDiscount?`${l.name} 단가 · 세트 할인 적용`:`${l.name} 단가 · 세트 할인 없음`)); } }
   if(mkCustomMode){ const ct=document.getElementById('mk-order-custom-total'); if(ct){ const auto=staging&&staging.custom?mkCustomSum(staging):0; ct.placeholder=comma(auto); } }
   document.getElementById('mk-order-paytotal').textContent=comma(payTotal)+'원';
   const shipEl=document.getElementById('mk-order-shipfee');
@@ -11498,7 +11511,7 @@ function deleteMilkitCustomer(id){
 function renderMkPriceLists(){
   const el=document.getElementById('mk-pricelist-box'); if(!el) return;
   const lists=mkPriceLists(); const prods=milkitProducts.filter(p=>!p.hidden);
-  el.innerHTML=`<div class="cm-note">📌 <b>정가 (메뉴판)</b>은 손님에게 기본으로 파는 가격이에요. <b>업체·단체 할인가</b> 같은 가격표를 만들어 두면 주문 입력 때 <b>버튼 하나로 골라</b> 그 단가로 계산돼요. 원부자재 값이 올라 가격을 바꿀 땐 <b>[일괄 조정]</b>으로 한 번에 올리거나, 새 가격표(예: 2027 인상가)를 만들어 <b>[기본으로]</b> 지정하세요.</div>
+  el.innerHTML=`<div class="cm-note">📌 <b>정가</b>는 손님에게 기본으로 파는 가격이에요. <b>업체·단체 할인가</b> 같은 가격표를 만들어 두면 주문 입력 때 <b>버튼 하나로 골라</b> 그 단가로 계산돼요. 원부자재 값이 올라 가격을 바꿀 땐 <b>[일괄 조정]</b>으로 한 번에 올리거나, 새 가격표(예: 2027 인상가)를 만들어 <b>[기본으로]</b> 지정하세요.</div>
   <div class="cm-cmp-wrap"><table class="cm-cmp mk-pl-tbl"><thead><tr><th>상품</th>${lists.map(l=>`<th>
       <div class="mk-plh"><b>${cmEsc(l.name)}</b>${l.default?'<span class="mk-pl-def">기본</span>':''}</div>
       <div class="mk-plh-acts">
@@ -11514,7 +11527,7 @@ function renderMkPriceLists(){
 }
 function mkPlPrice(listId, pid, v){
   const p=milkitProducts.find(x=>x.id===pid); if(!p) return;
-  if(listId==='list'){ const n=unComma(v); if(!(n>=0)) return; p.price=n; DB.save('milkitProducts',milkitProducts); }
+  if(listId==='list'){ const n=unComma(v); if(!(n>=0)) return; p.price=n; p.priceSet=true; DB.save('milkitProducts',milkitProducts); }
   else { const l=mkPriceList(listId); l.prices=l.prices||{}; if(String(v).trim()==='') delete l.prices[pid]; else l.prices[pid]=unComma(v); mkSavePriceStore(); }
   renderMkPriceLists(); appToast('가격을 저장했어요 — 새 주문부터 적용돼요');
 }
@@ -11547,7 +11560,7 @@ function mkPlBulk(id){
   const lines=[];
   milkitProducts.forEach(p=>{ const cur=mkListPrice(id,p); const nv=calc(cur); lines.push(`${p.name}: ${comma(cur)} → ${comma(nv)}`); });
   if(!confirm(`이렇게 바뀌어요:\n${lines.join('\n')}\n\n적용할까요?`)) return;
-  milkitProducts.forEach(p=>{ const nv=calc(mkListPrice(id,p)); if(id==='list') p.price=nv; else { l.prices=l.prices||{}; l.prices[p.id]=nv; } });
+  milkitProducts.forEach(p=>{ const nv=calc(mkListPrice(id,p)); if(id==='list'){ p.price=nv; p.priceSet=true; } else { l.prices=l.prices||{}; l.prices[p.id]=nv; } });
   if(id==='list') DB.save('milkitProducts',milkitProducts); else mkSavePriceStore();
   renderMkPriceLists();
   appUndoToast(`'${l.name}' 가격을 일괄 조정했어요`, ()=>{ const b=JSON.parse(before); b.p.forEach(([pid,pr])=>{ const p=milkitProducts.find(x=>x.id===pid); if(p) p.price=pr; }); if(id==='list') DB.save('milkitProducts',milkitProducts); else { l.prices=b.l; mkSavePriceStore(); } renderMkPriceLists(); });
@@ -13915,7 +13928,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD='2026-11-29-02';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD='2026-11-29-03';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
