@@ -1635,6 +1635,48 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
   .dash-today-badge{white-space:nowrap;}
 }
 .dash-box a{color:var(--acc-dark);font-weight:600;text-decoration:underline;text-underline-offset:2px;}
+
+    /* 반복 인라인 스타일 → 공용 클래스 (인라인과 같은 우선순위 유지: :is(#_u) 로 id급 특이도, JS의 el.style 은 여전히 우선) */
+    .uz0:is(#_u,.uz0) { flex:1; }
+    .uz1:is(#_u,.uz1) { width:56px; }
+    .uz10:is(#_u,.uz10) { border-bottom:none;margin-bottom:6px;padding-bottom:0; }
+    .uz11:is(#_u,.uz11) { margin-bottom:16px; }
+    .uz12:is(#_u,.uz12) { margin-top:4px; }
+    .uz13:is(#_u,.uz13) { margin-bottom:10px; }
+    .uz14:is(#_u,.uz14) { margin-top:8px; }
+    .uz15:is(#_u,.uz15) { max-width:720px; }
+    .uz16:is(#_u,.uz16) { width:20px;height:20px; }
+    .uz17:is(#_u,.uz17) { flex-shrink:0; }
+    .uz18:is(#_u,.uz18) { cursor:pointer; }
+    .uz19:is(#_u,.uz19) { margin:0 0 10px; }
+    .uz2:is(#_u,.uz2) { border-bottom:none;margin-bottom:10px;padding-bottom:0; }
+    .uz20:is(#_u,.uz20) { max-width:480px; }
+    .uz21:is(#_u,.uz21) { font-weight:700; }
+    .uz22:is(#_u,.uz22) { background:rgba(255,255,255,.12);color:#F5EFE8;border-color:rgba(255,255,255,.35); }
+    .uz23:is(#_u,.uz23) { margin-top:12px; }
+    .uz24:is(#_u,.uz24) { margin-bottom:22px; }
+    .uz25:is(#_u,.uz25) { width:220px; }
+    .uz26:is(#_u,.uz26) { margin:0; }
+    .uz27:is(#_u,.uz27) { padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-sm);font-family:inherit;font-size:13px;background:#fff;color:var(--text); }
+    .uz28:is(#_u,.uz28) { max-width:680px; }
+    .uz29:is(#_u,.uz29) { min-width:34px; }
+    .uz3:is(#_u,.uz3) { max-width:520px; }
+    .uz30:is(#_u,.uz30) { border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:6px; }
+    .uz31:is(#_u,.uz31) { max-height:300px;overflow-y:auto; }
+    .uz32:is(#_u,.uz32) { height:36px;padding:0 12px; }
+    .uz33:is(#_u,.uz33) { font-size:13px;color:var(--acc-dark);flex:1;text-align:center; }
+    .uz34:is(#_u,.uz34) { flex:1;min-width:180px; }
+    .uz35:is(#_u,.uz35) { margin-bottom:20px; }
+    .uz36:is(#_u,.uz36) { margin-bottom:12px; }
+    .uz37:is(#_u,.uz37) { color:var(--acc); }
+    .uz38:is(#_u,.uz38) { font-size:13px;font-weight:600;color:var(--acc-dark); }
+    .uz39:is(#_u,.uz39) { margin-bottom:26px; }
+    .uz4:is(#_u,.uz4) { flex:0 0 auto; }
+    .uz5:is(#_u,.uz5) { margin-bottom:8px; }
+    .uz6:is(#_u,.uz6) { margin-bottom:6px; }
+    .uz7:is(#_u,.uz7) { padding:14px; }
+    .uz8:is(#_u,.uz8) { justify-content:flex-start;text-align:left; }
+    .uz9:is(#_u,.uz9) { max-width:560px; }
 </style>
 </head>
 <body>
@@ -1710,7 +1752,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/></svg></span>설정
     </div>
   </div>
-  <div id="sidebar-footer" onclick="appCheckUpdateNow()" style="cursor:pointer;" title="눌러서 업데이트 확인">v2.0 · 지구인피자 © 2026<br><span class="app-ver"></span>· <u>업데이트 확인</u></div>
+  <div class="uz18" id="sidebar-footer" onclick="appCheckUpdateNow()" title="눌러서 업데이트 확인">v2.0 · 지구인피자 © 2026<br><span class="app-ver"></span>· <u>업데이트 확인</u></div>
 </aside>
 <div id="sidebar-overlay" onclick="closeSidebar()"></div>
 <button id="menu-fab" onclick="toggleSidebar()" aria-label="메뉴 열기" title="메뉴"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -2005,7 +2047,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
   <!-- ===RECEIVE MODAL=== -->
   <div class="modal-bg" id="recv-modal">
-    <div class="modal" style="max-width:680px;">
+    <div class="modal uz28">
       <div class="modal-hdr">
         <h4 id="recv-modal-title">입고 등록</h4>
         <button class="btn btn-icon btn-out" onclick="closeModal('recv-modal')">✕</button>
@@ -2031,7 +2073,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
           </div>
         </div>
         <div class="mobile-scroll-hint">표가 넓으면 좌우로 스크롤하세요</div>
-        <div class="table-wrap" style="max-height:300px;overflow-y:auto;">
+        <div class="table-wrap uz31">
           <table>
             <thead><tr>
               <th>재료명</th><th>입고수량(구입단위)</th><th>단가(원)</th><th>소계</th><th></th>
@@ -2040,9 +2082,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
           </table>
         </div>
         <div style="text-align:right;margin-top:10px;font-weight:700;font-size:15px;">
-          합계: <span id="recv-total" style="color:var(--acc);">0원</span>
+          합계: <span class="uz37" id="recv-total">0원</span>
         </div>
-        <div class="form-row" style="margin-top:8px;">
+        <div class="form-row uz14">
           <label>비고</label>
           <textarea id="recv-notes" placeholder="특이사항 기록…" style="height:60px;"></textarea>
         </div>
@@ -2062,7 +2104,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
   <!-- ===재고 실사 MODAL=== -->
   <div class="modal-bg" id="stock-count-modal">
-    <div class="modal" style="max-width:720px;">
+    <div class="modal uz15">
       <div class="modal-hdr">
         <h4>재고 실사 입력</h4>
         <button class="btn btn-icon btn-out" onclick="closeModal('stock-count-modal')">✕</button>
@@ -2071,7 +2113,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
         <div style="font-size:12px;color:var(--sub);margin-bottom:12px;line-height:1.6;">발주일에 <b>현재 남은 재고를 세어 입력</b>하세요. 직전 기록과 비교해 <b>그동안 사용량</b>이 자동 계산되고, <b>최소재고 기준 발주 권장량</b>이 나옵니다. 입력한 값은 현재재고로 반영됩니다.</div>
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
           <label style="font-size:12px;color:var(--sub);">실사 날짜</label>
-          <input type="date" id="stock-count-date" style="padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-sm);font-family:inherit;font-size:13px;background:#fff;color:var(--text);">
+          <input class="uz27" type="date" id="stock-count-date">
           <label style="font-size:12px;color:var(--sub);margin-left:6px;">구입처</label>
           <select id="stock-count-supplier" onchange="renderStockCountRows()" style="padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-sm);font-family:inherit;font-size:13px;background:#fff;color:var(--text);min-width:130px;"></select>
           <label style="font-size:12px;color:var(--sub);display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="stock-count-onlymin" onchange="renderStockCountRows()">최소재고 설정된 것만</label>
@@ -2097,11 +2139,11 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
         <div id="ocr-step1">
           <p style="font-size:13px;color:var(--sub2);margin-bottom:12px;">거래명세서·거래명세표 사진을 업로드하면 AI가 재료·수량·금액을 자동으로 읽어옵니다.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <label class="btn btn-out" style="cursor:pointer;">
+            <label class="btn btn-out uz18">
               파일 선택
               <input type="file" accept="image/*" style="display:none;" onchange="handleOcrFile(this)">
             </label>
-            <label class="btn btn-out" style="cursor:pointer;">
+            <label class="btn btn-out uz18">
               카메라 촬영
               <input type="file" accept="image/*" capture="camera" style="display:none;" onchange="handleOcrFile(this)">
             </label>
@@ -2129,7 +2171,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
           </div>
           <p style="font-size:12px;color:var(--sub2);margin-bottom:10px;">재료명이 목록에 없으면 새로 등록됩니다. 수량·금액을 직접 수정할 수 있습니다.</p>
           <div class="mobile-scroll-hint">표가 넓으면 좌우로 스크롤하세요</div>
-          <div class="table-wrap" style="max-height:300px;overflow-y:auto;">
+          <div class="table-wrap uz31">
             <table>
               <thead><tr>
                 <th>파싱된 재료명</th><th>매칭된 재료</th><th>입고수량</th><th>단가(원)</th><th>소계</th><th></th>
@@ -2138,7 +2180,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
             </table>
           </div>
           <div style="text-align:right;margin-top:8px;font-weight:700;">
-            합계: <span id="ocr-total" style="color:var(--acc);">0원</span>
+            합계: <span class="uz37" id="ocr-total">0원</span>
           </div>
           <div style="margin-top:12px;text-align:right;">
             <button class="btn btn-acc" onclick="confirmOcrReceiving()">입고 등록</button>
@@ -2158,7 +2200,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       </div>
     </div>
     <div class="toolbar">
-      <input type="text" id="store-search" placeholder="가맹점명 또는 점주 검색…" oninput="renderStores()" style="width:220px;">
+      <input class="uz25" type="text" id="store-search" placeholder="가맹점명 또는 점주 검색…" oninput="renderStores()">
       <input type="text" id="store-status-filter" list="store-status-list" placeholder="상태 검색…" oninput="renderStores()" style="width:150px;">
       <datalist id="store-status-list">
         <option value="운영중"></option>
@@ -2182,7 +2224,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       </div>
     </div>
     <div class="toolbar">
-      <input type="text" id="scout-search" placeholder="매장명 또는 지역 검색…" oninput="renderScout()" style="width:220px;">
+      <input class="uz25" type="text" id="scout-search" placeholder="매장명 또는 지역 검색…" oninput="renderScout()">
     </div>
     <div class="list-hint"><span class="hover-only">행을 클릭하면 조사 내용 확인 · 마우스를 올리면 삭제</span><span class="swipe-only">행을 누르면 조사 내용 확인 · 왼쪽으로 밀면 삭제</span></div>
     <div class="mlist" id="scout-list"></div>
@@ -2217,8 +2259,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
     <div id="mk-pane-orders">
       <div class="mk-action-bar">
         <div class="filter-bar" style="flex:1 1 260px;margin-bottom:0;">
-          <input type="text" class="f-search" id="mk-order-search" placeholder="주문자명 · 연락처 검색…" oninput="renderMilkitOrders()" style="height:36px;padding:0 12px;">
-          <button type="button" class="f-toggle" id="mk-order-filter-toggle" onclick="toggleMkOrderFilterPanel()" style="height:36px;padding:0 12px;">
+          <input type="text" class="f-search uz32" id="mk-order-search" placeholder="주문자명 · 연락처 검색…" oninput="renderMilkitOrders()">
+          <button type="button" class="f-toggle uz32" id="mk-order-filter-toggle" onclick="toggleMkOrderFilterPanel()">
             필터 <span class="f-count" id="mk-order-filter-count">0</span><span class="f-caret">▼</span>
           </button>
         </div>
@@ -2337,9 +2379,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
         <button type="button" class="btn btn-out btn-sm mk-hidedone-mini" id="mk-order-hidedone-btn" onclick="mkQuickToggleHideDone()" title="배송완료 주문 숨기기/보이기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.7 2.9"/><path d="M9.4 5.2A9 9 0 0 1 21 12a12.3 12.3 0 0 1-2 2.6M6.1 6.2A12.3 12.3 0 0 0 3 12a9 9 0 0 0 12 6.3"/></svg>배송완료 숨김</button>
         <button class="btn btn-out btn-sm" id="mk-select-enter" onclick="mkSetSelectMode(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8 12l3 3 5-6"/></svg>선택</button>
         <label id="mk-selall-wrap" style="display:none;font-size:13px;color:var(--sub);align-items:center;gap:7px;cursor:pointer;">
-          <input type="checkbox" id="mk-order-select-all" onchange="toggleMkOrderSelectAll(this)" style="width:20px;height:20px;">전체 선택
+          <input class="uz16" type="checkbox" id="mk-order-select-all" onchange="toggleMkOrderSelectAll(this)">전체 선택
         </label>
-        <span id="mk-order-selcount" style="font-size:13px;color:var(--acc-dark);flex:1;text-align:center;"></span>
+        <span class="uz33" id="mk-order-selcount"></span>
         <button class="btn btn-acc btn-sm" id="mk-select-done" style="display:none;" onclick="mkSetSelectMode(false)">완료</button>
       </div>
       <!-- 여러 건 일괄 처리 바 (선택 시 표시) -->
@@ -2348,7 +2390,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
           <span><b id="mk-bulk-count">0</b>건 선택</span>
           <div style="display:flex;gap:7px;">
             <button class="btn btn-out btn-sm" id="mk-bulk-shipexport" onclick="mkExportSelectedShipping()" style="font-weight:600;">배송 대량등록</button>
-            <button class="btn btn-acc btn-sm" onclick="mkSetSelectMode(false)" style="font-weight:700;">완료</button>
+            <button class="btn btn-acc btn-sm uz21" onclick="mkSetSelectMode(false)">완료</button>
           </div>
         </div>
         <div class="mk-bulkbar-actions" id="mk-bulkbar-actions">
@@ -2382,7 +2424,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
     <!-- 고객 관리 -->
     <div id="mk-pane-customers" style="display:none;">
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:10px;padding-bottom:0;">
+      <div class="page-hdr uz2">
         <h3 style="font-size:14px;">고객 정보</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-out btn-sm" onclick="previewMilkitCustomerPrint()">인쇄</button>
@@ -2391,7 +2433,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       </div>
       <div class="filter-bar">
         <input type="text" class="f-search" id="mk-cust-search" placeholder="고객명 · 연락처 · 주소 검색…" oninput="renderMilkitCustomers()">
-        <select id="mk-cust-sort" onchange="renderMilkitCustomers()" style="flex-shrink:0;">
+        <select class="uz17" id="mk-cust-sort" onchange="renderMilkitCustomers()">
           <option value="nameAsc">이름 가나다순</option>
           <option value="ordersDesc">주문 많은순</option>
           <option value="amtDesc">구매금액 높은순</option>
@@ -2401,9 +2443,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <div id="mkc-seltools" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;justify-content:flex-end;">
         <button class="btn btn-out btn-sm" id="mkc-select-enter" onclick="mkcSetSelectMode(true)">선택</button>
         <label id="mkc-selall-wrap" style="display:none;font-size:13px;color:var(--sub);align-items:center;gap:7px;cursor:pointer;">
-          <input type="checkbox" id="mk-cust-select-all" onchange="toggleMkCustomerSelectAll(this)" style="width:20px;height:20px;">전체 선택
+          <input class="uz16" type="checkbox" id="mk-cust-select-all" onchange="toggleMkCustomerSelectAll(this)">전체 선택
         </label>
-        <span id="mkc-selcount" style="font-size:13px;color:var(--acc-dark);flex:1;text-align:center;"></span>
+        <span class="uz33" id="mkc-selcount"></span>
         <button class="btn btn-del btn-sm" id="mk-cust-bulk-del-btn" style="display:none;" onclick="bulkDeleteMkCustomers()">선택 삭제</button>
         <button class="btn btn-acc btn-sm" id="mkc-select-done" style="display:none;" onclick="mkcSetSelectMode(false)">완료</button>
       </div>
@@ -2414,12 +2456,12 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
     <!-- 메뉴 · 가격 설정 -->
     <div id="mk-pane-products" style="display:none;">
       <div style="font-size:12px;color:var(--sub);margin-bottom:12px;line-height:1.55;">가격이나 세트 할인이 바뀌면 여기서 수정하세요. 추가품목은 세트 할인 대상에서 제외됩니다.</div>
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:10px;padding-bottom:0;">
+      <div class="page-hdr uz2">
         <h3 style="font-size:14px;">가격표 <small style="font-weight:400;color:var(--sub2);font-size:12px;">— 변경 즉시 저장 · 기존 주문 금액 유지</small></h3>
         <button class="btn btn-acc btn-sm" onclick="mkAddPriceList()">+ 새 가격표</button>
       </div>
-      <div id="mk-pricelist-box" style="margin-bottom:22px;"></div>
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:10px;padding-bottom:0;">
+      <div class="uz24" id="mk-pricelist-box"></div>
+      <div class="page-hdr uz2">
         <h3 style="font-size:14px;">상품 · 레시피</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-out btn-sm" onclick="previewMilkitRecipeCardsCompact()">레시피 요약 인쇄</button>
@@ -2427,17 +2469,17 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
           <button class="btn btn-out btn-sm" onclick="addMilkitProductRow()">+ 상품 추가</button>
         </div>
       </div>
-      <div class="table-wrap settings-tbl-wrap" style="margin-bottom:20px;">
+      <div class="table-wrap settings-tbl-wrap uz35">
         <table class="settings-tbl">
           <thead><tr><th>상품명</th><th>구분</th><th>레시피</th><th></th></tr></thead>
           <tbody id="mk-product-rows"></tbody>
         </table>
       </div>
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:10px;padding-bottom:0;">
+      <div class="page-hdr uz2">
         <h3 style="font-size:14px;">세트 구성별 할인</h3>
         <button class="btn btn-out btn-sm" onclick="addMilkitSetRuleRow()">+ 구성 추가</button>
       </div>
-      <div class="table-wrap settings-tbl-wrap" style="margin-bottom:16px;">
+      <div class="table-wrap settings-tbl-wrap uz11">
         <table class="settings-tbl">
           <thead><tr><th>구성유형</th><th>세트당 할인(원)</th><th></th></tr></thead>
           <tbody id="mk-setrule-rows"></tbody>
@@ -2450,21 +2492,21 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
     <!-- 재고 관리 -->
     <div id="mk-pane-inventory" style="display:none;">
       <div style="font-size:12px;color:var(--sub);margin-bottom:16px;line-height:1.6;">만들어 놓은 <b>생산 수량</b>에서 주문 배송이 나간 <b>출고 수량</b>을 빼서 현재 재고를 계산합니다. 출고는 배송상태가 <b>배송중·배송완료</b>인 주문에서 자동 집계되고, 주문을 <b>반품</b>으로 바꾸면 재고가 자동으로 복구됩니다. 아래 <b>재고 이동 이력</b>에서 언제 누구에게 판매·반품됐는지까지 모든 이동을 볼 수 있어요.</div>
-      <div class="stat-grid" id="mk-inv-stats" style="margin-bottom:16px;"></div>
+      <div class="stat-grid uz11" id="mk-inv-stats"></div>
       <button class="btn btn-acc" style="width:100%;padding:15px;font-size:16px;font-weight:700;margin-bottom:18px;box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;gap:8px;" onclick="openMkProductionModal()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M3 20V9l6 4V9l6 4V9l6 4v7z"/><path d="M3 20h18"/></svg>생산 등록 <span style="font-weight:500;opacity:.92;font-size:13px;">— 오늘 만든 수량 기록</span>
+        <svg class="uz16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V9l6 4V9l6 4V9l6 4v7z"/><path d="M3 20h18"/></svg>생산 등록 <span style="font-weight:500;opacity:.92;font-size:13px;">— 오늘 만든 수량 기록</span>
       </button>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
         <label style="font-size:13px;color:var(--sub);font-weight:600;">특정 날짜 기준 재고</label>
-        <button class="btn btn-out btn-sm" style="min-width:34px;" onclick="mkInvShiftDay(-1)" title="전날">◀</button>
-        <input type="date" id="mk-inv-asof" onchange="renderMilkitInventory()" style="padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-sm);font-family:inherit;font-size:13px;background:#fff;color:var(--text);">
-        <button class="btn btn-out btn-sm" style="min-width:34px;" onclick="mkInvShiftDay(1)" title="다음날">▶</button>
+        <button class="btn btn-out btn-sm uz29" onclick="mkInvShiftDay(-1)" title="전날">◀</button>
+        <input class="uz27" type="date" id="mk-inv-asof" onchange="renderMilkitInventory()">
+        <button class="btn btn-out btn-sm uz29" onclick="mkInvShiftDay(1)" title="다음날">▶</button>
         <button class="btn btn-out btn-sm" onclick="var e=document.getElementById('mk-inv-asof');e.value='';renderMilkitInventory();">오늘(현재고)로</button>
       </div>
       <div id="mk-inv-asof-result" style="display:none;margin-bottom:20px;"></div>
       <div class="mk-inv-card">
         <div class="page-hdr" style="border-bottom:1px solid var(--border);margin-bottom:12px;padding-bottom:10px;">
-          <h3 style="font-size:15px;">상품별 재고 현황 <span id="mk-inv-now-tag" class="badge badge-green" style="font-weight:700;">현재</span></h3>
+          <h3 style="font-size:15px;">상품별 재고 현황 <span id="mk-inv-now-tag" class="badge badge-green uz21">현재</span></h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-out btn-sm" onclick="openMkStockEditModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>재고 수정</button>
             <button class="btn btn-out btn-sm" onclick="previewMilkitInventoryPrint()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>인쇄</button>
@@ -2478,11 +2520,11 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
         </table>
         <div style="font-size:11px;color:var(--sub2);margin-top:8px;line-height:1.6;">상태 <span style="color:var(--green);font-weight:700;">✓</span>충분 · <span style="color:#c47f16;font-weight:700;">△</span>여유없음 · <span style="color:#c0392b;font-weight:700;">⚠️</span>부족 · – 없음 &nbsp;|&nbsp; 행을 누르면 상세 내역</div>
       </div>
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:6px;padding-bottom:0;">
+      <div class="page-hdr uz10">
         <h3 style="font-size:14px;">재고 이동 이력</h3>
         <span style="font-size:12px;color:var(--sub2);">생산 · 판매 · 반품 · 폐기 모든 이동</span>
       </div>
-      <div class="f-quick" id="mk-ledger-filter" style="margin:0 0 10px;">
+      <div class="f-quick uz19" id="mk-ledger-filter">
         <button type="button" class="f-chip on" data-lt="" onclick="setMkLedgerFilter('')">전체</button>
         <button type="button" class="f-chip" data-lt="생산" onclick="setMkLedgerFilter('생산')">생산</button>
         <button type="button" class="f-chip" data-lt="판매" onclick="setMkLedgerFilter('판매')">판매</button>
@@ -2496,13 +2538,13 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <div class="page-hdr" style="border-bottom:none;margin-bottom:8px;padding-bottom:0;">
         <h3 style="font-size:15px;">매출 · 수익 요약</h3>
       </div>
-      <div class="stat-grid" id="mk-stats" style="margin-bottom:12px;"></div>
-      <div class="stat-grid" id="mk-inv-summary" style="margin-bottom:22px;"></div>
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:10px;padding-bottom:0;">
+      <div class="stat-grid uz36" id="mk-stats"></div>
+      <div class="stat-grid uz24" id="mk-inv-summary"></div>
+      <div class="page-hdr uz2">
         <h3 style="font-size:14px;">제품별 판매 현황</h3>
         <button class="btn btn-out btn-sm" onclick="previewMilkitStatsPrint()">인쇄</button>
       </div>
-      <div class="f-quick" style="margin:0 0 10px;">
+      <div class="f-quick uz19">
         <button type="button" class="f-chip" data-period="" onclick="setMkStatsPeriod('')">전체 누적</button>
         <button type="button" class="f-chip" data-period="thisMonth" onclick="setMkStatsPeriod('thisMonth')">이번달</button>
         <button type="button" class="f-chip" data-period="lastMonth" onclick="setMkStatsPeriod('lastMonth')">지난달</button>
@@ -2530,7 +2572,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       </div>
       <div class="f-summary" id="mk-stats-filter-summary"></div>
       <div class="mobile-scroll-hint">표가 넓으면 좌우로 스크롤하세요</div>
-      <div class="table-wrap" style="margin-bottom:20px;">
+      <div class="table-wrap uz35">
         <table>
           <thead><tr><th>구분</th><th>상품명</th><th>단가(원)</th><th>판매수량</th><th>판매금액(정가기준)</th><th>판매비중</th></tr></thead>
           <tbody id="mk-salesbreak-rows"></tbody>
@@ -2540,7 +2582,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <!-- 고객별 구매 현황 — 누가·어디서·얼마나 (접이식) -->
       <details class="mk-day-detail" id="mk-custsales-details" ontoggle="mkCustSalesToggled(this)" style="border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:16px;background:var(--card);">
         <summary style="cursor:pointer;padding:13px 15px;font-size:15px;font-weight:700;color:var(--text);list-style:none;user-select:none;display:flex;align-items:center;gap:8px;">
-          고객별 구매 현황 <span id="mk-custsales-count" style="font-size:13px;font-weight:600;color:var(--acc-dark);"></span>
+          고객별 구매 현황 <span class="uz38" id="mk-custsales-count"></span>
           <span style="margin-left:auto;font-size:12px;font-weight:500;color:var(--sub2);">눌러서 열기 ▾</span>
         </summary>
         <div style="padding:4px 12px 12px;">
@@ -2556,7 +2598,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <!-- 구매 상세 내역 — 언제·누가·무엇을·어떻게 (접이식) -->
       <details class="mk-day-detail" id="mk-salelog-details" style="border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:22px;background:var(--card);">
         <summary style="cursor:pointer;padding:13px 15px;font-size:15px;font-weight:700;color:var(--text);list-style:none;user-select:none;display:flex;align-items:center;gap:8px;">
-          구매 상세 내역 <span id="mk-salelog-count" style="font-size:13px;font-weight:600;color:var(--acc-dark);"></span>
+          구매 상세 내역 <span class="uz38" id="mk-salelog-count"></span>
           <span style="margin-left:auto;font-size:12px;font-weight:500;color:var(--sub2);">눌러서 열기 ▾</span>
         </summary>
         <div style="padding:4px 14px 14px;">
@@ -2575,7 +2617,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
         </div>
       </details>
 
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:10px;padding-bottom:0;">
+      <div class="page-hdr uz2">
         <h3 style="font-size:14px;">주문 현황 요약</h3>
       </div>
       <div id="mk-summary-stats"></div>
@@ -2591,19 +2633,19 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <details class="mk-fold" style="border:1px solid var(--border);border-radius:12px;padding:11px 15px;margin-bottom:14px;background:var(--card);">
         <summary style="cursor:pointer;font-size:14px;font-weight:700;color:var(--acc-dark);">수익 · 마진 분석 <span style="font-size:12px;font-weight:400;color:var(--sub2);">— 세트 순수익 · 할인 시뮬레이션 · 상품별 원가/마진</span></summary>
         <div style="padding-top:12px;">
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:6px;padding-bottom:0;">
+      <div class="page-hdr uz10">
         <h3 style="font-size:14px;">세트 순수익 분석</h3>
       </div>
       <div style="font-size:12px;color:var(--sub2);margin-bottom:12px;line-height:1.6;">세트는 <b>피자 여러 개 + 포장박스 1개 + 택배 1회</b>로 나가므로 개당이 아닌 <b>세트 1건 기준</b>으로 순수익을 계산합니다. 판매가는 <b>평균 피자가</b>기준이며, 담는 피자 구성에 따른 <b>최소~최대</b>범위도 함께 보여줍니다. <span style="color:var(--sub);">(택배발송·카드결제 기준)</span></div>
-      <div id="mk-setcost-cards" style="margin-bottom:26px;"></div>
+      <div class="uz39" id="mk-setcost-cards"></div>
 
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:6px;padding-bottom:0;">
+      <div class="page-hdr uz10">
         <h3 style="font-size:14px;">세트 할인 시뮬레이션 · 매출/수익 정리</h3>
       </div>
       <div style="font-size:12px;color:var(--sub2);margin-bottom:12px;line-height:1.6;">이벤트·프로모션 등 <b>추가 할인</b>을 세트별로 넣고 <b>예상 판매 수량</b>을 입력하면, 최종 판매가·세트당 순수익과 전체 <b>예상 매출·순수익</b>이 자동으로 정리됩니다. <span style="color:var(--sub);">(입력값은 저장됩니다)</span></div>
-      <div id="mk-setsim" style="margin-bottom:26px;"></div>
+      <div class="uz39" id="mk-setsim"></div>
 
-      <div class="page-hdr" style="border-bottom:none;margin-bottom:10px;padding-bottom:0;">
+      <div class="page-hdr uz2">
         <h3 style="font-size:14px;">상품별 원가 분석 <span style="font-size:11px;font-weight:400;color:var(--sub2);">(낱개 1개 = 주문 1건 기준)</span></h3>
         <button class="btn btn-out btn-sm" onclick="previewMilkitCostsPrint()">인쇄</button>
       </div>
@@ -2644,7 +2686,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
           <h4>데이터 백업 · 복원</h4>
           <small>JSON 파일로 기기 간 백업 및 이전</small>
         </div>
-        <div class="stat-grid" id="settings-data-stats" style="margin-bottom:12px;"></div>
+        <div class="stat-grid uz36" id="settings-data-stats"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <button class="btn btn-acc btn-sm" onclick="exportAllData()">전체 데이터 백업 (JSON)</button>
           <input type="file" id="import-data-file" accept="application/json" style="display:none;" onchange="importAllData(this)">
@@ -2657,7 +2699,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
       <!-- 3. 화면 테마 (컴팩트 스와치 바) -->
       <div class="settings-card theme-compact-card">
-        <div class="settings-card-hd" style="margin-bottom:8px;">
+        <div class="settings-card-hd uz5">
           <h4>화면 테마</h4>
           <button class="btn btn-out btn-sm" onclick="resetAppTheme()">기본값으로</button>
         </div>
@@ -2675,7 +2717,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
       <!-- 4. 앱으로 설치 (컴팩트) -->
       <div class="settings-card">
-        <div class="settings-card-hd" style="margin-bottom:6px;">
+        <div class="settings-card-hd uz6">
           <h4>앱으로 설치 (PC · 모바일)</h4>
           <button class="btn btn-acc btn-sm" id="pwa-install-btn" onclick="installPwaApp()" style="display:none;">앱으로 설치</button>
         </div>
@@ -2714,7 +2756,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
                   이미 다른 기기에 연동되어 있다면 같은 값을 입력해야 데이터를 공유합니다. 처음 연결 전 백업을 권장합니다.
                 </div>
               </details>
-              <div class="form-grid" style="margin-bottom:10px;">
+              <div class="form-grid uz13">
                 <div class="form-row"><label>API Key</label><input type="text" id="fb-apiKey" placeholder="AIzaSy..."></div>
                 <div class="form-row"><label>Project ID</label><input type="text" id="fb-projectId" placeholder="my-project-id"></div>
                 <div class="form-row"><label>Auth Domain</label><input type="text" id="fb-authDomain" placeholder="xxx.firebaseapp.com"></div>
@@ -2736,11 +2778,11 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
               <div style="background:var(--bg2);border-radius:var(--r-md);padding:10px 12px;margin-bottom:10px;">
                 보안을 켜면 사장님 계정으로 로그인했을 때만 클라우드(Firestore) 데이터를 읽고 쓸 수 있습니다.
               </div>
-              <div id="mk-auth-toggle" style="margin-bottom:10px;"></div>
+              <div class="uz13" id="mk-auth-toggle"></div>
               <div id="mk-auth-body" style="display:none;">
-                <div id="mk-auth-status" style="margin-bottom:8px;"></div>
+                <div class="uz5" id="mk-auth-status"></div>
                 <div id="mk-auth-loginbox">
-                  <div class="form-grid" style="margin-bottom:8px;">
+                  <div class="form-grid uz5">
                     <div class="form-row"><label>사장님 이메일</label><input type="email" id="mk-auth-email" placeholder="owner@example.com" autocomplete="username" oninput="renderAuthPanel()"></div>
                     <div class="form-row"><label>비밀번호</label><input type="password" id="mk-auth-pw" placeholder="6자 이상" autocomplete="current-password"></div>
                   </div>
@@ -2810,7 +2852,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
         <div class="form-row">
           <label>구입 단위 용량 *</label>
           <div style="display:flex;gap:6px;align-items:center;">
-            <input type="text" inputmode="numeric" id="ing-purchase-qty" placeholder="예: 2,500" style="flex:1;" oninput="this.value=commaFmt(this.value);calcIngUnitPrice()">
+            <input class="uz0" type="text" inputmode="numeric" id="ing-purchase-qty" placeholder="예: 2,500" oninput="this.value=commaFmt(this.value);calcIngUnitPrice()">
             <select id="ing-purchase-unit" onchange="calcIngUnitPrice()" style="width:64px;">
               <option value="g">g</option>
               <option value="ml">ml</option>
@@ -2857,7 +2899,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
         <div class="form-details-body">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
             <span style="font-size:12px;color:var(--sub2);">식약처 대표값 · 수정 가능</span>
-            <button type="button" class="btn btn-out btn-sm" style="flex-shrink:0;" onclick="fillIngNutriFromRef()">식약처 추정값 불러오기</button>
+            <button type="button" class="btn btn-out btn-sm uz17" onclick="fillIngNutriFromRef()">식약처 추정값 불러오기</button>
           </div>
           <div class="form-grid">
             <div class="form-row"><label>열량 kcal</label><input type="text" id="ing-n-kcal"></div>
@@ -2923,9 +2965,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <div class="form-row">
         <label>주소</label>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <input type="text" id="sup-addr" placeholder="업체 주소" style="flex:1;min-width:180px;">
-          <button type="button" class="btn btn-out btn-sm" style="flex:0 0 auto;" onclick="openAddressSearch('sup-addr')">주소</button>
-          <button type="button" class="btn btn-out btn-sm" style="flex:0 0 auto;" onclick="openPlaceSearch('sup-addr')" title="상호명으로 주소 찾기">상호</button>
+          <input class="uz34" type="text" id="sup-addr" placeholder="업체 주소">
+          <button type="button" class="btn btn-out btn-sm uz4" onclick="openAddressSearch('sup-addr')">주소</button>
+          <button type="button" class="btn btn-out btn-sm uz4" onclick="openPlaceSearch('sup-addr')" title="상호명으로 주소 찾기">상호</button>
         </div>
       </div>
       <div class="form-row">
@@ -2942,7 +2984,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
 <!-- Recipe Modal -->
 <div class="modal-bg" id="rec-modal">
-  <div class="modal" style="max-width:680px;">
+  <div class="modal uz28">
     <div class="modal-hdr">
       <h4 id="rec-modal-title">레시피 등록</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('rec-modal')">✕</button>
@@ -3033,7 +3075,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <div class="form-row"><label>조리방법</label><textarea id="lb-cooking" style="min-height:60px;"></textarea></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;gap:8px;">
         <div style="font-size:13px;font-weight:600;color:var(--sub);letter-spacing:0;">영양정보</div>
-        <button type="button" class="btn btn-acc btn-sm" style="flex-shrink:0;" onclick="autoCalcLabelNutrition()">재료로 자동계산</button>
+        <button type="button" class="btn btn-acc btn-sm uz17" onclick="autoCalcLabelNutrition()">재료로 자동계산</button>
       </div>
       <div class="form-grid">
         <div class="form-row"><label>총 내용량</label><input type="text" id="lb-n-total" placeholder="예: 400g"></div>
@@ -3042,14 +3084,14 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <div class="form-row"><label>기준</label><input type="text" id="lb-n-basis" placeholder="예: 100g당 / 1개당"></div>
       <div class="form-grid">
         <div class="form-row"><label>열량 (kcal)</label><input type="text" id="lb-n-kcal"></div>
-        <div class="form-row"><label>나트륨 mg (%)</label><div style="display:flex;gap:6px;"><input type="text" id="lb-n-na" placeholder="mg" style="flex:1;"><input type="text" id="lb-n-naP" placeholder="%" style="width:56px;"></div></div>
-        <div class="form-row"><label>탄수화물 g (%)</label><div style="display:flex;gap:6px;"><input type="text" id="lb-n-carb" placeholder="g" style="flex:1;"><input type="text" id="lb-n-carbP" placeholder="%" style="width:56px;"></div></div>
-        <div class="form-row"><label>당류 g (%)</label><div style="display:flex;gap:6px;"><input type="text" id="lb-n-sugar" placeholder="g" style="flex:1;"><input type="text" id="lb-n-sugarP" placeholder="%" style="width:56px;"></div></div>
-        <div class="form-row"><label>지방 g (%)</label><div style="display:flex;gap:6px;"><input type="text" id="lb-n-fat" placeholder="g" style="flex:1;"><input type="text" id="lb-n-fatP" placeholder="%" style="width:56px;"></div></div>
+        <div class="form-row"><label>나트륨 mg (%)</label><div style="display:flex;gap:6px;"><input class="uz0" type="text" id="lb-n-na" placeholder="mg"><input class="uz1" type="text" id="lb-n-naP" placeholder="%"></div></div>
+        <div class="form-row"><label>탄수화물 g (%)</label><div style="display:flex;gap:6px;"><input class="uz0" type="text" id="lb-n-carb" placeholder="g"><input class="uz1" type="text" id="lb-n-carbP" placeholder="%"></div></div>
+        <div class="form-row"><label>당류 g (%)</label><div style="display:flex;gap:6px;"><input class="uz0" type="text" id="lb-n-sugar" placeholder="g"><input class="uz1" type="text" id="lb-n-sugarP" placeholder="%"></div></div>
+        <div class="form-row"><label>지방 g (%)</label><div style="display:flex;gap:6px;"><input class="uz0" type="text" id="lb-n-fat" placeholder="g"><input class="uz1" type="text" id="lb-n-fatP" placeholder="%"></div></div>
         <div class="form-row"><label>트랜스지방 g</label><input type="text" id="lb-n-trans"></div>
-        <div class="form-row"><label>포화지방 g (%)</label><div style="display:flex;gap:6px;"><input type="text" id="lb-n-sat" placeholder="g" style="flex:1;"><input type="text" id="lb-n-satP" placeholder="%" style="width:56px;"></div></div>
-        <div class="form-row"><label>콜레스테롤 mg (%)</label><div style="display:flex;gap:6px;"><input type="text" id="lb-n-chol" placeholder="mg" style="flex:1;"><input type="text" id="lb-n-cholP" placeholder="%" style="width:56px;"></div></div>
-        <div class="form-row"><label>단백질 g (%)</label><div style="display:flex;gap:6px;"><input type="text" id="lb-n-protein" placeholder="g" style="flex:1;"><input type="text" id="lb-n-proteinP" placeholder="%" style="width:56px;"></div></div>
+        <div class="form-row"><label>포화지방 g (%)</label><div style="display:flex;gap:6px;"><input class="uz0" type="text" id="lb-n-sat" placeholder="g"><input class="uz1" type="text" id="lb-n-satP" placeholder="%"></div></div>
+        <div class="form-row"><label>콜레스테롤 mg (%)</label><div style="display:flex;gap:6px;"><input class="uz0" type="text" id="lb-n-chol" placeholder="mg"><input class="uz1" type="text" id="lb-n-cholP" placeholder="%"></div></div>
+        <div class="form-row"><label>단백질 g (%)</label><div style="display:flex;gap:6px;"><input class="uz0" type="text" id="lb-n-protein" placeholder="g"><input class="uz1" type="text" id="lb-n-proteinP" placeholder="%"></div></div>
       </div>
     </div>
     <div class="modal-footer-lg">
@@ -3067,7 +3109,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
     <div style="color:#F5EFE8;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.03em;">백라벨 미리보기</div>
     <div style="display:flex;gap:8px;">
       <button class="btn btn-acc btn-sm" onclick="printLabelFromPreview()">인쇄</button>
-      <button class="btn btn-out btn-sm" style="background:rgba(255,255,255,.12);color:#F5EFE8;border-color:rgba(255,255,255,.35);" onclick="closeLabelPreview()">✕ 닫기</button>
+      <button class="btn btn-out btn-sm uz22" onclick="closeLabelPreview()">✕ 닫기</button>
     </div>
   </div>
   <div id="label-preview-body"></div>
@@ -3080,7 +3122,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
     <div id="mk-print-title" style="color:#F5EFE8;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.03em;">인쇄 미리보기</div>
     <div style="display:flex;gap:8px;flex-shrink:0;margin-left:auto;">
       <button class="btn btn-acc btn-sm" onclick="printMkFromPreview()">인쇄 / PDF 저장</button>
-      <button class="btn btn-out btn-sm" style="background:rgba(255,255,255,.12);color:#F5EFE8;border-color:rgba(255,255,255,.35);" onclick="closeMkPrintPreview()">✕ 닫기</button>
+      <button class="btn btn-out btn-sm uz22" onclick="closeMkPrintPreview()">✕ 닫기</button>
     </div>
   </div>
   <div id="mk-print-body" style="max-width:960px;margin:0 auto;background:#fff;border-radius:10px;padding:20px;"></div>
@@ -3090,7 +3132,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
 <!-- 밀키트 재고 직접 수정 Modal -->
 <div class="modal-bg" id="mk-stockedit-modal">
-  <div class="modal" style="max-width:520px;">
+  <div class="modal uz3">
     <div class="modal-hdr">
       <h4>재고 수정</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('mk-stockedit-modal')">✕</button>
@@ -3107,10 +3149,10 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
           <input type="text" id="mk-stockedit-note" placeholder="예: 월말 재고 실사">
         </div>
       </div>
-      <div class="form-row" style="margin-bottom:6px;">
+      <div class="form-row uz6">
         <label>상품별 실제 재고</label>
       </div>
-      <div id="mk-stockedit-rows" style="border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:6px;"></div>
+      <div class="uz30" id="mk-stockedit-rows"></div>
       <div id="mk-stockedit-summary" style="font-size:12px;color:var(--sub);text-align:right;"></div>
     </div>
     <div class="modal-footer-lg">
@@ -3122,7 +3164,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
 <!-- 밀키트 생산/폐기 등록 Modal -->
 <div class="modal-bg" id="mk-production-modal">
-  <div class="modal" style="max-width:480px;">
+  <div class="modal uz20">
     <div class="modal-hdr">
       <h4 id="mk-production-modal-title">생산 등록</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('mk-production-modal')">✕</button>
@@ -3146,7 +3188,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
       <!-- 여러 상품 한 번에 입력 (신규 등록 시) -->
       <div id="mk-prod-multi">
-        <div class="form-row" style="margin-bottom:6px;">
+        <div class="form-row uz6">
           <label>상품별 수량 * <span style="font-weight:400;color:var(--sub2);">— 만든 상품에만 수량을 넣으세요</span></label>
         </div>
         <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
@@ -3156,7 +3198,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
           <button type="button" class="btn btn-out btn-sm" onclick="mkProdFillAll(10)">전체 10</button>
           <button type="button" class="btn btn-out btn-sm" onclick="mkProdFillAll(0)">전체 지우기</button>
         </div>
-        <div id="mk-prod-qty-rows" style="border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:6px;"></div>
+        <div class="uz30" id="mk-prod-qty-rows"></div>
         <div id="mk-prod-total" style="font-size:12px;color:var(--sub);text-align:right;margin-bottom:4px;"></div>
       </div>
 
@@ -3192,7 +3234,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
 <!-- 재고 상세 내역(감사) -->
 <div class="modal-bg" id="mk-invdetail-modal">
-  <div class="modal" style="max-width:560px;">
+  <div class="modal uz9">
     <div class="modal-hdr">
       <h4 id="mk-invdetail-title">재고 상세 내역</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('mk-invdetail-modal')">✕</button>
@@ -3206,7 +3248,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
 <!-- Bulk amount Modal -->
 <div class="modal-bg" id="bulk-modal">
-  <div class="modal" style="max-width:480px;">
+  <div class="modal uz20">
     <div class="modal-hdr">
       <h4>재료 양 일괄 변경</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('bulk-modal')">✕</button>
@@ -3284,9 +3326,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <div class="form-row">
         <label>주소</label>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <input type="text" id="store-addr" placeholder="가맹점 주소" style="flex:1;min-width:180px;">
-          <button type="button" class="btn btn-out btn-sm" style="flex:0 0 auto;" onclick="openAddressSearch('store-addr')">주소</button>
-          <button type="button" class="btn btn-out btn-sm" style="flex:0 0 auto;" onclick="openPlaceSearch('store-addr')" title="상호명으로 주소 찾기">상호</button>
+          <input class="uz34" type="text" id="store-addr" placeholder="가맹점 주소">
+          <button type="button" class="btn btn-out btn-sm uz4" onclick="openAddressSearch('store-addr')">주소</button>
+          <button type="button" class="btn btn-out btn-sm uz4" onclick="openPlaceSearch('store-addr')" title="상호명으로 주소 찾기">상호</button>
         </div>
       </div>
       <div class="form-row">
@@ -3303,7 +3345,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
 <!-- ===SCOUT MODAL (매장 조사 입력)=== -->
 <div class="modal-bg" id="scout-modal">
-  <div class="modal" style="max-width:720px;">
+  <div class="modal uz15">
     <div class="modal-hdr">
       <h4 id="scout-modal-title">새 조사 등록</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('scout-modal')">✕</button>
@@ -3498,11 +3540,11 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
         <div class="form-section-hd"><span class="fs-num">2</span>상품 · 수량 · 결제금액</div>
         <div class="mk-set-bar">
           <div id="mk-set-grid">
-            <div class="form-row" style="margin:0;">
+            <div class="form-row uz26">
               <label>구성유형 (세트) <span class="req">*</span></label>
               <select id="mk-order-settype" onchange="mkSetTypeChanged()"></select>
             </div>
-            <div class="form-row" style="margin:0;">
+            <div class="form-row uz26">
               <label>세트수량</label>
               <div class="qty-stepper" style="height:34px;">
                 <button type="button" onclick="stepInputQty('mk-order-setqty',-1,1,false,mkUpdateOrderTotals)" aria-label="세트수량 감소">−</button>
@@ -3513,7 +3555,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
           </div>
           <button type="button" id="mk-cart-add-btn" onclick="mkCartAdd()" style="border:1.5px dashed var(--acc);border-radius:var(--r-sm);background:var(--acc-pale);color:var(--acc-dark);font-family:inherit;font-weight:700;cursor:pointer;">+ 장바구니 담기</button>
         </div>
-        <div class="form-row" style="margin-top:4px;">
+        <div class="form-row uz12">
           <div class="recipe-items-list mk-qty-compact" id="mk-order-qty-rows"></div>
         </div>
         <div id="mk-cart-list" class="mk-cart-list"></div>
@@ -3526,7 +3568,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       </div>
 
       <!-- ③ 결제 · 배송 상태 (핵심) -->
-      <div class="form-section" style="margin-bottom:6px;">
+      <div class="form-section uz6">
         <div class="form-section-hd"><span class="fs-num">3</span>결제 · 배송 상태</div>
         <div class="mk-grid-4">
           <div class="form-row">
@@ -3622,8 +3664,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
           <span class="fd-right"><span class="fd-status" id="mk-acc-price-st">기본 정가</span><span class="fd-caret">▾</span></span>
         </summary>
         <div class="form-details-body">
-          <div class="mk-pl-box" style="margin-bottom:8px;"><div class="mk-pl-hd"><b>가격 기준</b><span id="mk-pl-note"></span></div><div id="mk-pl-chips" class="mk-pl-chips"></div></div>
-          <label class="mk-custom-toggle" style="margin-bottom:8px;"><input type="checkbox" id="mk-order-custom" onchange="mkSetCustomMode(this.checked);mkUpdateAccordionBadges()"><span><b>단체·행사 가격 직접 입력</b><small>세트 자동할인 없이, 상품별 단가와 실제 받은 금액을 직접 정해요</small></span></label>
+          <div class="mk-pl-box uz5"><div class="mk-pl-hd"><b>가격 기준</b><span id="mk-pl-note"></span></div><div id="mk-pl-chips" class="mk-pl-chips"></div></div>
+          <label class="mk-custom-toggle uz5"><input type="checkbox" id="mk-order-custom" onchange="mkSetCustomMode(this.checked);mkUpdateAccordionBadges()"><span><b>단체·행사 가격 직접 입력</b><small>세트 자동할인 없이, 상품별 단가와 실제 받은 금액을 직접 정해요</small></span></label>
           <div id="mk-custom-box" class="mk-custom-box" style="display:none;">
             <span><b>실제 받은 금액 (총액)</b><small>비워두면 단가 × 수량 합계 · 배송비 자동 추가 없음</small></span>
             <span class="mk-custom-total"><input type="text" id="mk-order-custom-total" inputmode="numeric" placeholder="0" oninput="this.value=commaFmt(this.value);_mkCustomTotalDirty=!!this.value;mkUpdateOrderTotals();mkUpdateAccordionBadges()"><em>원</em></span>
@@ -3690,7 +3732,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 </div>
 
 <div class="modal-bg" id="mk-sms-modal">
-  <div class="modal" style="max-width:520px;">
+  <div class="modal uz3">
     <div class="modal-hdr">
       <h4>단체 문자</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('mk-sms-modal')">✕</button>
@@ -3734,13 +3776,13 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
 <!-- 여러 명에게 문자 앱으로 개별 발송 -->
 <div class="modal-bg" id="mk-sms-send-modal">
-  <div class="modal" style="max-width:520px;">
+  <div class="modal uz3">
     <div class="modal-hdr">
       <h4>문자 앱으로 보내기</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('mk-sms-send-modal')">✕</button>
     </div>
     <div class="modal-body">
-      <div class="sms-note" style="margin-bottom:10px;">아이폰은 문자 앱에 여러 명을 한 번에 채우는 것을 지원하지 않아, 아래에서 <b>한 명씩</b>눌러 보냅니다. 문자 앱에서 보낸 뒤 이 화면으로 돌아오면 다음 사람을 이어서 보낼 수 있어요.<br>많은 인원에게 한꺼번에 보내려면 <b>번호 복사</b>로 단체문자 서비스를 이용하세요.</div>
+      <div class="sms-note uz13">아이폰은 문자 앱에 여러 명을 한 번에 채우는 것을 지원하지 않아, 아래에서 <b>한 명씩</b>눌러 보냅니다. 문자 앱에서 보낸 뒤 이 화면으로 돌아오면 다음 사람을 이어서 보낼 수 있어요.<br>많은 인원에게 한꺼번에 보내려면 <b>번호 복사</b>로 단체문자 서비스를 이용하세요.</div>
       <div class="sms-recip-bar"><span class="sms-count" id="mk-sms-send-count"></span></div>
       <div id="mk-sms-send-list" class="sms-list"></div>
     </div>
@@ -3753,7 +3795,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
 <!-- 로젠택배 대량등록 엑셀 -->
 <div class="modal-bg" id="mk-logen-modal">
-  <div class="modal" style="max-width:520px;">
+  <div class="modal uz3">
     <div class="modal-hdr">
       <h4>택배 대량등록 엑셀</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('mk-logen-modal')">✕</button>
@@ -3765,13 +3807,13 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
         <label class="sms-selall"><input type="checkbox" id="mk-logen-selall" onchange="mkLogenToggleAll(this)">전체선택</label>
         <span id="mk-logen-selcount" class="sms-count"></span>
       </div>
-      <div id="mk-logen-list" class="sms-list" style="margin-bottom:16px;"></div>
+      <div id="mk-logen-list" class="sms-list uz11"></div>
 
-      <div class="form-grid" style="margin-top:4px;">
+      <div class="form-grid uz12">
         <div class="form-row"><label>물품명(품목명)</label><input type="text" id="mk-logen-item" placeholder="냉동피자"></div>
         <div class="form-row"><label>택배운임(원) <span style="font-weight:400;color:var(--sub2);">— 박스 1개당</span></label><input type="text" id="mk-logen-freight" inputmode="numeric" placeholder="3000" oninput="this.value=commaFmt(this.value)"></div>
       </div>
-      <div class="form-row" style="margin-top:4px;">
+      <div class="form-row uz12">
         <label>박스가 2개 이상인 주문 <span style="font-weight:400;color:var(--sub2);">(세트 여러 개·세트수량 2+)</span></label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
           <label class="mk-boxopt"><input type="radio" name="mk-logen-boxmode" value="split" checked onchange="renderMkLogenList()">행을 나눠서 <span style="color:var(--sub2);">(박스마다 1줄 · 권장)</span></label>
@@ -3780,7 +3822,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       </div>
       <div style="font-size:12px;color:var(--sub2);margin:6px 0 4px;line-height:1.6;">운임구분은 <b>선불(코드 010)</b>로, 보내는 분은 택배사 계정에 등록된 정보로 자동 처리됩니다. <b>박스가 2개 이상</b>이면 택배비가 박스 수만큼 늘어납니다 — <b>행을 나누면</b>송장(운임)이 박스마다 따로 발급되고, <b>택배수량으로</b>하면 한 줄에 합포장(수량 N·운임도 N배)으로 들어갑니다.</div>
 
-      <div class="sms-note" style="margin-top:12px;">엑셀을 받은 뒤 이용하는 <b>택배사 대량등록 화면</b>에서 <b>엑셀 업로드</b>로 올리면 여러 건이 한 번에 등록됩니다. 우편번호는 보통 주소로 자동 변환됩니다. <span style="color:var(--sub2);">(현재 양식은 로젠 기준 — 다른 택배사 양식이 필요하면 알려주세요.)</span></div>
+      <div class="sms-note uz23">엑셀을 받은 뒤 이용하는 <b>택배사 대량등록 화면</b>에서 <b>엑셀 업로드</b>로 올리면 여러 건이 한 번에 등록됩니다. 우편번호는 보통 주소로 자동 변환됩니다. <span style="color:var(--sub2);">(현재 양식은 로젠 기준 — 다른 택배사 양식이 필요하면 알려주세요.)</span></div>
     </div>
     <div class="modal-footer sms-footer">
       <button class="btn btn-out" onclick="closeModal('mk-logen-modal')">닫기</button>
@@ -3791,7 +3833,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
 <!-- 로젠 송장번호 가져오기(매칭 확인) -->
 <div class="modal-bg" id="mk-trkimport-modal">
-  <div class="modal" style="max-width:560px;">
+  <div class="modal uz9">
     <div class="modal-hdr">
       <h4>송장번호 가져오기</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('mk-trkimport-modal')">✕</button>
@@ -3800,7 +3842,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <div id="mk-trkimport-summary" class="sms-note" style="margin-bottom:10px;font-size:13px;"></div>
       <div class="sms-recip-bar"><span class="sms-count" id="mk-trkimport-count"></span></div>
       <div id="mk-trkimport-list" class="sms-list"></div>
-      <div class="sms-note" style="margin-top:8px;">체크한 주문에 송장번호를 넣고 <b>배송중</b>으로 바꾼 뒤, 이어서 <b>발송 안내 문자</b>창을 엽니다. 매칭 실패 건은 이름·주소를 확인하거나 개별로 입력해 주세요.</div>
+      <div class="sms-note uz14">체크한 주문에 송장번호를 넣고 <b>배송중</b>으로 바꾼 뒤, 이어서 <b>발송 안내 문자</b>창을 엽니다. 매칭 실패 건은 이름·주소를 확인하거나 개별로 입력해 주세요.</div>
     </div>
     <div class="modal-footer sms-footer">
       <button class="btn btn-out" onclick="closeModal('mk-trkimport-modal')">닫기</button>
@@ -3820,7 +3862,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <label class="ship-auto"><input type="checkbox" id="mk-shipsms-auto" onchange="mkShipSmsToggleAuto(this)">
         <span>배송중으로 바뀌면 이 창을 자동으로 열기</span></label>
 
-      <div class="sms-scope-label" style="margin-top:12px;">문자 내용 <span style="font-weight:400;color:var(--sub);">치환: {이름} {송장번호} {상품} {수령일}</span></div>
+      <div class="sms-scope-label uz23">문자 내용 <span style="font-weight:400;color:var(--sub);">치환: {이름} {송장번호} {상품} {수령일}</span></div>
       <textarea id="mk-shipsms-tpl" class="sms-body" rows="4" oninput="mkShipSmsSaveTpl()"></textarea>
       <div style="text-align:right;margin-top:4px;"><button class="btn btn-out btn-sm" onclick="mkShipSmsResetTpl()">기본 문구로</button></div>
 
@@ -3846,10 +3888,10 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
     <div class="modal-body">
       <div id="mk-paymethod-msg" style="font-size:13px;color:var(--sub);margin-bottom:14px;line-height:1.5;">결제완료로 표시합니다. 어떻게 받으셨나요?</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <button class="btn btn-out" style="padding:14px;" onclick="mkPayMethodPick('현금')">현금</button>
-        <button class="btn btn-out" style="padding:14px;" onclick="mkPayMethodPick('계좌이체')">계좌이체</button>
-        <button class="btn btn-out" style="padding:14px;" onclick="mkPayMethodPick('카드')">카드</button>
-        <button class="btn btn-out" style="padding:14px;" onclick="mkPayMethodPick('기타')">기타</button>
+        <button class="btn btn-out uz7" onclick="mkPayMethodPick('현금')">현금</button>
+        <button class="btn btn-out uz7" onclick="mkPayMethodPick('계좌이체')">계좌이체</button>
+        <button class="btn btn-out uz7" onclick="mkPayMethodPick('카드')">카드</button>
+        <button class="btn btn-out uz7" onclick="mkPayMethodPick('기타')">기타</button>
       </div>
     </div>
   </div>
@@ -3857,7 +3899,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
 <!-- 송장번호 개별 입력 (선택 주문마다 다른 번호) -->
 <div class="modal-bg" id="mk-tracking-modal">
-  <div class="modal" style="max-width:520px;">
+  <div class="modal uz3">
     <div class="modal-hdr">
       <h4>송장번호 입력</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('mk-tracking-modal')">✕</button>
@@ -3893,7 +3935,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
         <label>배송주소 (도로명)</label>
         <div style="display:flex;gap:6px;">
           <input type="text" id="mk-cust-address" placeholder="주소검색으로 도로명 주소 입력" style="flex:1;min-width:0;">
-          <button type="button" class="btn btn-out btn-sm" style="flex:0 0 auto;" onclick="openAddressSearch('mk-cust-address','mk-cust-address-detail')">주소검색</button>
+          <button type="button" class="btn btn-out btn-sm uz4" onclick="openAddressSearch('mk-cust-address','mk-cust-address-detail')">주소검색</button>
         </div>
       </div>
       <div class="form-row">
@@ -3917,7 +3959,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 <input type="file" id="mk-order-import-file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleMilkitOrderImport(this)">
 <input type="file" id="mk-trk-import-file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleMkTrackingImport(this)">
 <div class="modal-bg" id="mk-import-modal">
-  <div class="modal" style="max-width:720px;">
+  <div class="modal uz15">
     <div class="modal-hdr">
       <h4>엑셀 주문 일괄 등록</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('mk-import-modal')">✕</button>
@@ -3987,7 +4029,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
 <!-- ===MILKIT 주문 중복 확인=== -->
 <div class="modal-bg" id="mk-dup-modal">
-  <div class="modal" style="max-width:560px;">
+  <div class="modal uz9">
     <div class="modal-hdr">
       <h4>⚠️ 비슷한 주문이 이미 있습니다</h4>
       <button class="btn btn-icon btn-out" onclick="mkDupCancel()">✕</button>
@@ -4002,16 +4044,16 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
       <div id="mk-dup-pick-hint" style="font-size:11px;color:var(--sub2);margin-top:2px;display:none;">※ 합치기·덮어쓰기·삭제는 위에서 선택한 주문에 적용됩니다.</div>
 
       <div style="margin-top:18px;display:flex;flex-direction:column;gap:8px;">
-        <button class="btn btn-acc" onclick="mkDupAddSeparate()" style="justify-content:flex-start;text-align:left;">
+        <button class="btn btn-acc uz8" onclick="mkDupAddSeparate()">
           별도 주문으로 등록 <span style="font-weight:400;opacity:.85;">— 같은 사람이 다시 주문했어요</span>
         </button>
-        <button class="btn btn-out" onclick="mkDupMerge()" style="justify-content:flex-start;text-align:left;">
+        <button class="btn btn-out uz8" onclick="mkDupMerge()">
           기존 주문에 합치기 <span style="font-weight:400;color:var(--sub);">— 수량을 더해서 한 건으로</span>
         </button>
-        <button class="btn btn-out" onclick="mkDupOverwrite()" style="justify-content:flex-start;text-align:left;">
+        <button class="btn btn-out uz8" onclick="mkDupOverwrite()">
           기존 주문 덮어쓰기 <span style="font-weight:400;color:var(--sub);">— 이번 내용이 맞아요</span>
         </button>
-        <button class="btn btn-out" onclick="mkDupDeleteExisting()" style="justify-content:flex-start;text-align:left;">
+        <button class="btn btn-out uz8" onclick="mkDupDeleteExisting()">
           기존 주문 삭제하고 이것만 남기기
         </button>
       </div>
@@ -4031,7 +4073,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
     </div>
     <div class="modal-body">
       <div id="mk-bulkparse-summary" style="font-size:13px;margin-bottom:10px;line-height:1.7;"></div>
-      <div class="sms-recip-bar" style="margin:0 0 10px;">
+      <div class="sms-recip-bar uz19">
         <label class="bp-inc"><input type="checkbox" id="mk-bulkparse-all" checked onchange="toggleMkBulkParseAll(this)">전체선택</label>
         <span class="sms-count" id="mk-bulkparse-count"></span>
       </div>
@@ -4047,7 +4089,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
 
 <!-- ===MILKIT 상품 레시피(재료 구성) 편집=== -->
 <div class="modal-bg" id="mk-recipe-modal">
-  <div class="modal" style="max-width:560px;">
+  <div class="modal uz9">
     <div class="modal-hdr">
       <h4 id="mk-recipe-modal-title">레시피 구성</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('mk-recipe-modal')">✕</button>
@@ -4055,7 +4097,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
     <div class="modal-body">
       <div style="font-size:12px;color:var(--sub);margin-bottom:12px;line-height:1.6;">이 상품 1개를 만들 때 들어가는 재료와 사용량을 입력하세요. 재료원가는 <b>원부자재 관리</b>에 등록된 단가를 기준으로 자동 계산되어, 원가·수익 분석에 반영됩니다.</div>
       <div class="recipe-items-list" id="mk-recipe-items"></div>
-      <button class="btn btn-out btn-sm" style="margin-top:8px;" onclick="addMkRecipeItem()">+ 재료 추가</button>
+      <button class="btn btn-out btn-sm uz14" onclick="addMkRecipeItem()">+ 재료 추가</button>
       <div style="margin-top:16px;padding:12px 16px;background:var(--bg2);border-radius:var(--r-md);display:flex;justify-content:space-between;align-items:center;">
         <span style="font-size:13px;">재료원가 합계</span>
         <b class="num" id="mk-recipe-cost-total" style="font-size:15px;">0원</b>
@@ -14855,7 +14897,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD = '2026-12-15-05';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD = '2026-12-15-06';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
