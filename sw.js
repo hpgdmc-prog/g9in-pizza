@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jgp-app-v20261215-p4';
+const CACHE_NAME = 'jgp-app-v20261215-p5';
 const CORE_ASSETS = [
   './',
   './index.html',
