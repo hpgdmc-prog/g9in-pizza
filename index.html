@@ -7668,6 +7668,7 @@ function openReceiveModal(id){
   sel.innerHTML='<option value="">미지정</option>'+suppliers.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
   if(id){ const r=receivings.find(x=>x.id===id); if(r){ sel.value=r.supplierId||''; document.getElementById('recv-notes').value=r.notes||''; } }
   else { document.getElementById('recv-notes').value=''; }
+  { const r0=id?receivings.find(x=>x.id===id):null; document.getElementById('recv-update-stock').checked = r0 ? !!r0.stockUpdated : true; }
   document.getElementById('recv-modal-title').textContent = id ? '입고 수정' : '입고 등록';
   renderRecvRows();
   openModal('recv-modal');
@@ -7747,6 +7748,7 @@ function saveReceiving(){
   if(!date){alert('입고 날짜를 입력하세요.');return;}
   const updateStock = document.getElementById('recv-update-stock').checked;
   const total = recvRows.reduce((s,r)=>s+(Number(r.qty)||0)*(Number(r.unitPrice)||0),0);
+  const old = editId ? receivings.find(x=>x.id===editId) : null;
   const obj = {
     id: editId||uid(), date,
     supplierId: document.getElementById('recv-supplier').value,
@@ -7754,24 +7756,16 @@ function saveReceiving(){
     total: Math.round(total),
     notes: document.getElementById('recv-notes').value,
     stockUpdated: updateStock,
-    createdAt: new Date().toISOString()
+    createdAt: (old&&old.createdAt) || new Date().toISOString()
   };
-  if(editId){ const idx=receivings.findIndex(x=>x.id===editId); receivings[idx]=obj; }
+  if(old){ const idx=receivings.findIndex(x=>x.id===editId); receivings[idx]=obj; }
   else { receivings.unshift(obj); }
   DB.save('receivings', receivings);
-  // update stock
-  if(updateStock){
-    recvRows.forEach(row=>{
-      if(row.ingredientId){
-        const ing=ingredients.find(i=>i.id===row.ingredientId);
-        if(ing){
-          const addQty = Number(row.qty)*Number(row.purchaseQty||ing.purchaseQty||1);
-          ing.stock = (Number(ing.stock)||0) + addQty;
-        }
-      }
-    });
-    DB.save('ingredients',ingredients);
-  }
+  // 재고 반영 — 수정 시에는 이전에 더했던 수량을 먼저 빼고 새 수량을 더함 (같은 입고가 두 번 더해지지 않도록)
+  const stockChanged = (old && old.stockUpdated) || updateStock;
+  if(old && old.stockUpdated) recvApplyStock(old.items, -1);
+  if(updateStock) recvApplyStock(obj.items, +1);
+  if(stockChanged) DB.save('ingredients',ingredients);
   closeModal('recv-modal');
   recvRows=[];
   renderReceivings();
@@ -7817,10 +7811,34 @@ function renderReceivings(){
   attachSwipe('recv-list');
 }
 
+/* 입고 품목을 재료 재고에 더하거나(+1) 뺌(-1) */
+/* 저장·등록 버튼 연타(빠른 두 번 탭) 방지 — 같은 저장 함수가 1초 안에 다시 실행되면 무시 */
+window.addEventListener('DOMContentLoaded',()=>{
+  const _t={};
+  ['saveIngredient','saveIngPrice','saveSupplier','saveRecipe','saveStockCount','saveReceiving','confirmOcrReceiving','saveStore','saveScout',
+   'saveMkBulkTracking','saveMilkitOrder','commitMilkitOrder','mkDupAddSeparate','mkDupMerge','mkDupOverwrite','mkDupDeleteExisting','confirmMilkitOrderImport',
+   'saveMkBulkParsed','saveMilkitCustomer','saveMilkitProductSettings','saveMkStockEdit','saveMkProduction','saveMkProductRecipe','saveLabel',
+   'deleteReceiving','deleteMkProduction','deleteMilkitOrder','deleteCurrentMilkitOrder'].forEach(n=>{
+    const f=window[n]; if(typeof f!=='function') return;
+    window[n]=function(...a){ const now=Date.now(); if(_t[n] && now-_t[n]<1000) return; _t[n]=now; return f.apply(this,a); };
+  });
+});
+function recvApplyStock(items, sign){
+  (items||[]).forEach(row=>{
+    if(!row.ingredientId) return;
+    const ing=ingredients.find(i=>i.id===row.ingredientId);
+    if(!ing) return;
+    const q = (Number(row.qty)||0)*Number(row.purchaseQty||ing.purchaseQty||1);
+    ing.stock = Math.max(0, (Number(ing.stock)||0) + sign*q);
+  });
+}
 function deleteReceiving(id){
-  if(!confirm('이 입고 기록을 삭제하시겠습니까?\n재고에 반영된 수량은 되돌려지지 않습니다.')) return;
+  const r=receivings.find(x=>x.id===id); if(!r) return;
+  if(!confirm('이 입고 기록을 삭제하시겠습니까?')) return;
+  const revert = r.stockUpdated && confirm('이 입고로 늘어난 재료 재고도 함께 빼시겠습니까?\n[확인] 재고에서 빼기 · [취소] 재고는 그대로 두기');
   receivings = receivings.filter(x=>x.id!==id);
   DB.save('receivings',receivings);
+  if(revert){ recvApplyStock(r.items, -1); DB.save('ingredients',ingredients); }
   renderReceivings();
 }
 
@@ -14897,7 +14915,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD = '2026-12-15-07';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD = '2026-12-15-08';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
