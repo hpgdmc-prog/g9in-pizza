@@ -1551,7 +1551,7 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
 .cmdk-head svg{color:var(--acc);flex-shrink:0;}
 #cmdk-input{flex:1;min-width:0;border:none;background:transparent;font-family:inherit;font-size:15px;font-weight:500;color:var(--text);outline:none!important;padding:4px 0;}
 #cmdk-input::placeholder{color:var(--sub2);}
-.cmdk-esc{border:1px solid var(--border-strong);background:var(--bg2);color:var(--sub);border-radius:6px;padding:4px 8px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;min-height:28px;}
+.cmdk-esc{border:1px solid var(--border-strong);background:var(--bg2);color:var(--text,#222);border-radius:9px;padding:6px 14px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0;min-height:36px;}
 .cmdk-esc:hover{border-color:var(--p);color:var(--text);}
 .cmdk-body{overflow-y:auto;padding:8px;flex:1;overscroll-behavior:contain;}
 .cmdk-group{font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.04em;padding:8px 10px 4px;display:flex;align-items:center;justify-content:space-between;}
@@ -1764,7 +1764,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visi
     <div class="cmdk-head">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="text" id="cmdk-input" placeholder="메뉴 이동, 빠른 실행, 재료·레시피·밀키트 검색 (초성 지원)…" autocomplete="off" spellcheck="false" aria-label="빠른 검색 입력">
-      <button type="button" class="cmdk-esc" onclick="closeCmdPalette()">ESC</button>
+      <button type="button" class="cmdk-esc" onclick="closeCmdPalette()" aria-label="빠른 이동 닫기">닫기</button>
     </div>
     <div class="cmdk-body" id="cmdk-list" role="listbox"></div>
     <div class="cmdk-foot">
@@ -14897,7 +14897,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD = '2026-12-15-06';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD = '2026-12-15-07';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
