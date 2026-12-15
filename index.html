@@ -41,8 +41,8 @@
   --border:#DFD3C1;
   --border-strong:#CDBEA8;
   --text:#1E1A17;
-  --sub:#8C7E72;
-  --sub2:#A89A8E;
+  --sub:#695D52;
+  --sub2:#7A6E63;
   --green:#2E5C3A;
   --red:#9E2E2E;
   --orange:#C47A1A;
@@ -1525,6 +1525,116 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
 @media(max-width:600px){
   #mk-order-modal .mk-qty-compact{grid-template-columns:1fr;}
 }
+
+/* === Phase 3 Polish: 커맨드 팔레트 · 단축키 팝오버 · Undo 토스트 · 원가 경고 · 접근성 === */
+/* 1. 상단바 빠른 검색 트리거 & 단축키 버튼 */
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.cmdk-trigger{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 11px;border:1px solid var(--border-strong);border-radius:9px;background:var(--card);color:var(--sub);font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer;transition:border-color .15s,background .15s,color .15s,box-shadow .15s;white-space:nowrap;}
+.cmdk-trigger:hover{border-color:var(--acc);color:var(--text);background:var(--bg);box-shadow:var(--shadow-sm);}
+.cmdk-trigger svg{color:var(--sub);flex-shrink:0;transition:color .15s;}
+.cmdk-trigger:hover svg{color:var(--acc);}
+.cmdk-trigger kbd{display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;border-radius:5px;border:1px solid var(--border-strong);background:var(--bg2);color:var(--p2);font-family:var(--sans);font-size:11px;font-weight:700;line-height:1.2;letter-spacing:.01em;}
+.tb-help-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--sub);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:border-color .15s,color .15s,background .15s;flex-shrink:0;}
+.tb-help-btn:hover,.tb-help-btn.open{border-color:var(--acc);color:var(--acc-dark);background:var(--acc-pale);}
+#topbar-date{font-size:12px;color:var(--sub);font-weight:500;white-space:nowrap;}
+@media(max-width:960px){
+  .cmdk-trigger span{display:none;}
+  .cmdk-trigger{padding:0 9px;gap:5px;}
+}
+
+/* 2. 글로벌 커맨드 팔레트 (⌘K) */
+#cmdk-modal{position:fixed;inset:0;z-index:9200;display:none;align-items:flex-start;justify-content:center;padding:min(11vh,88px) 16px 24px;background:rgba(16,20,26,.46);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+#cmdk-modal.open{display:flex;}
+.cmdk-box{width:100%;max-width:580px;background:var(--card);border:1px solid var(--border-strong);border-radius:var(--r-lg);box-shadow:0 20px 60px -12px rgba(16,20,26,.32);overflow:hidden;display:flex;flex-direction:column;max-height:min(76vh,580px);animation:cmdkIn .14s ease-out;}
+@keyframes cmdkIn{from{opacity:0;transform:translateY(-8px) scale(.985);}to{opacity:1;transform:none;}}
+.cmdk-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--card);}
+.cmdk-head svg{color:var(--acc);flex-shrink:0;}
+#cmdk-input{flex:1;min-width:0;border:none;background:transparent;font-family:inherit;font-size:15px;font-weight:500;color:var(--text);outline:none!important;padding:4px 0;}
+#cmdk-input::placeholder{color:var(--sub2);}
+.cmdk-esc{border:1px solid var(--border-strong);background:var(--bg2);color:var(--sub);border-radius:6px;padding:4px 8px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;min-height:28px;}
+.cmdk-esc:hover{border-color:var(--p);color:var(--text);}
+.cmdk-body{overflow-y:auto;padding:8px;flex:1;overscroll-behavior:contain;}
+.cmdk-group{font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.04em;padding:8px 10px 4px;display:flex;align-items:center;justify-content:space-between;}
+.cmdk-group:first-child{padding-top:4px;}
+.cmdk-group small{font-weight:600;color:var(--sub2);font-size:11px;}
+.cmdk-item{width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);font-family:inherit;font-size:13.5px;text-align:left;cursor:pointer;min-height:42px;transition:background .1s,border-color .1s;}
+.cmdk-item.active,.cmdk-item:hover{background:var(--acc-pale);border-color:rgba(16,185,129,.22);}
+.cmdk-item.active{border-color:var(--acc);}
+.cmdk-ico{width:28px;height:28px;border-radius:8px;background:var(--bg2);color:var(--p2);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;font-weight:700;}
+.cmdk-item.active .cmdk-ico{background:var(--acc);color:#fff;}
+.cmdk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.cmdk-title{font-weight:600;font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cmdk-sub{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cmdk-tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg2);color:var(--sub);flex-shrink:0;white-space:nowrap;}
+.cmdk-item.active .cmdk-tag{background:var(--card);color:var(--acc-dark);}
+.cmdk-empty{padding:36px 16px;text-align:center;color:var(--sub);font-size:13.5px;line-height:1.6;}
+.cmdk-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--border);background:var(--bg);font-size:11.5px;color:var(--sub);flex-wrap:wrap;}
+.cmdk-foot-keys{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.cmdk-foot kbd{display:inline-block;padding:1px 5px;border-radius:4px;border:1px solid var(--border-strong);background:var(--card);color:var(--p2);font-family:var(--sans);font-size:10.5px;font-weight:700;margin-right:3px;}
+
+/* 3. 단축키 안내 미니 팝오버 (?) */
+#shortcut-popover{position:fixed;top:calc(62px + var(--sai-top));right:24px;z-index:9100;width:min(320px,calc(100vw - 24px));background:var(--card);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:var(--shadow-lg);padding:14px 16px;display:none;animation:cmdkIn .12s ease-out;}
+#shortcut-popover.open{display:block;}
+.sc-pop-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.sc-pop-hd h5{font-size:13.5px;font-weight:700;color:var(--dark);margin:0;}
+.sc-pop-close{width:28px;height:28px;border:none;border-radius:7px;background:var(--bg2);color:var(--sub);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:13px;}
+.sc-pop-close:hover{background:var(--bg3);color:var(--text);}
+.sc-pop-list{display:flex;flex-direction:column;gap:7px;}
+.sc-pop-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--text);}
+.sc-pop-keys{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;}
+.sc-kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;border-radius:5px;border:1px solid var(--border-strong);background:var(--bg2);color:var(--dark);font-family:var(--sans);font-size:11px;font-weight:700;box-shadow:0 1px 0 var(--border-strong);}
+.sc-pop-note{margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);font-size:11.5px;color:var(--sub);line-height:1.45;}
+
+/* 4. 5~6초 되돌리기(Undo) 토스트 고도화 */
+#app-undo{position:fixed;left:50%;bottom:calc(28px + var(--sai-bottom));transform:translateX(-50%) translateY(10px);background:var(--dark);color:#fff;padding:10px 12px 13px 16px;border-radius:14px;font-size:13.5px;font-weight:600;z-index:10000;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.32);max-width:min(480px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;overflow:hidden;}
+#app-undo.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+#app-undo .app-undo-msg{flex:1;min-width:0;line-height:1.35;}
+#app-undo .app-undo-btn{background:var(--acc);color:#fff;border:none;border-radius:9px;padding:0 13px;min-height:34px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0;transition:background .15s,transform .1s;}
+#app-undo .app-undo-btn:hover{background:var(--acc-dark);}
+#app-undo .app-undo-btn:active{transform:scale(.96);}
+#app-undo .app-undo-x{width:28px;height:28px;border:none;border-radius:7px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+#app-undo .app-undo-x:hover{background:rgba(255,255,255,.22);color:#fff;}
+#app-undo .app-undo-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--acc-soft);transform-origin:left center;transform:scaleX(1);}
+@keyframes undoDrain{from{transform:scaleX(1);}to{transform:scaleX(0);}}
+@media(max-width:768px){
+  #app-toast,#app-undo{bottom:calc(74px + var(--sai-bottom));}
+  #cmdk-modal{padding:12px 10px calc(16px + var(--sai-bottom));}
+  .cmdk-box{max-height:82vh;}
+}
+
+/* 5. 레시피 가격·원가율 이상치 인라인 경고 배너 */
+.rec-cost-warn{display:none;margin-top:10px;padding:10px 13px;border-radius:var(--r-sm);font-size:12.5px;line-height:1.5;gap:9px;align-items:flex-start;}
+.rec-cost-warn.show{display:flex;}
+.rec-cost-warn.is-warn{background:#FFF7E6;border:1px solid #F2C97D;color:#7A4B00;}
+.rec-cost-warn.is-danger{background:#FEF2F2;border:1px solid #F3B7B7;color:#991B1B;}
+.rec-cost-warn .rcw-ico{font-size:15px;line-height:1.3;flex-shrink:0;}
+.rec-cost-warn .rcw-body{flex:1;min-width:0;}
+.rec-cost-warn b{font-weight:700;}
+#rec-price.price-warn{border-color:var(--orange)!important;background:#FFFDF7!important;}
+#rec-price.price-danger{border-color:var(--red)!important;background:#FFF7F7!important;}
+
+/* 6. 접근성 · 터치 타깃 일관성 · 키보드 포커스 링 & 최종 폴리싱 */
+.btn{min-height:36px;}
+.btn-sm{min-height:34px;padding:6px 12px;}
+.tabs .tab,.order-tabs .tab,.mk-tabs-bar .tab{min-height:34px;display:inline-flex;align-items:center;justify-content:center;}
+.f-toggle{min-height:36px;}
+.nav-item{min-height:38px;}
+.dtbl-icon-btn{min-width:32px;min-height:32px;width:32px;height:32px;}
+.cm-chip,.rec-filter-pill,.theme-swatch-pill{min-height:32px;display:inline-flex;align-items:center;}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visible,.nav-item:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
+.cm-in input:focus-visible{outline:none;}
+.cm-in:focus-within{box-shadow:0 0 0 2px rgba(16,185,129,.22);border-color:var(--acc);}
+@media(max-width:480px){
+  .page-hdr>div{width:100%;justify-content:flex-end;}
+  .rec-toolbar-row{gap:6px;}
+  .rec-toolbar-row .cm-search{min-width:0;flex:1 1 100%;}
+  .cm-search{min-width:0;flex:1 1 100%;}
+  .modal{max-height:92vh;}
+  .dash-today-hd{flex-wrap:wrap;row-gap:4px;}
+  .dash-today-title{white-space:nowrap;}
+  .dash-today-badge{white-space:nowrap;}
+}
+.dash-box a{color:var(--acc-dark);font-weight:600;text-decoration:underline;text-underline-offset:2px;}
 </style>
 </head>
 <body>
@@ -1606,6 +1716,42 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
 <button id="menu-fab" onclick="toggleSidebar()" aria-label="메뉴 열기" title="메뉴"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <div id="app-toast"></div>
 
+<!-- 글로벌 커맨드 팔레트 (⌘K / Ctrl+K) -->
+<div id="cmdk-modal" role="dialog" aria-modal="true" aria-label="빠른 이동 및 검색">
+  <div class="cmdk-box">
+    <div class="cmdk-head">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="cmdk-input" placeholder="메뉴 이동, 빠른 실행, 재료·레시피·밀키트 검색 (초성 지원)…" autocomplete="off" spellcheck="false" aria-label="빠른 검색 입력">
+      <button type="button" class="cmdk-esc" onclick="closeCmdPalette()">ESC</button>
+    </div>
+    <div class="cmdk-body" id="cmdk-list" role="listbox"></div>
+    <div class="cmdk-foot">
+      <div class="cmdk-foot-keys">
+        <span><kbd>↑</kbd><kbd>↓</kbd>이동</span>
+        <span><kbd>Enter</kbd>실행</span>
+        <span><kbd>Esc</kbd>닫기</span>
+      </div>
+      <span id="cmdk-foot-cnt">초성 검색 지원 (예: ㅁㅉㄹㄹ, ㅋㅂ)</span>
+    </div>
+  </div>
+</div>
+
+<!-- 키보드 단축키 안내 미니 팝오버 (?) -->
+<div id="shortcut-popover" role="dialog" aria-label="키보드 단축키 안내">
+  <div class="sc-pop-hd">
+    <h5>키보드 단축키</h5>
+    <button type="button" class="sc-pop-close" onclick="closeShortcutPopover()" aria-label="닫기">✕</button>
+  </div>
+  <div class="sc-pop-list">
+    <div class="sc-pop-row"><span>빠른 이동 · 검색 팔레트</span><span class="sc-pop-keys"><kbd class="sc-kbd" id="sc-mod-kbd">⌘K</kbd></span></div>
+    <div class="sc-pop-row"><span>현재 화면 검색창 포커스</span><span class="sc-pop-keys"><kbd class="sc-kbd">/</kbd></span></div>
+    <div class="sc-pop-row"><span>열린 모달 · 팔레트 닫기</span><span class="sc-pop-keys"><kbd class="sc-kbd">Esc</kbd></span></div>
+    <div class="sc-pop-row"><span>팔레트 결과 이동 · 실행</span><span class="sc-pop-keys"><kbd class="sc-kbd">↑</kbd><kbd class="sc-kbd">↓</kbd><kbd class="sc-kbd">↵</kbd></span></div>
+    <div class="sc-pop-row"><span>단축키 안내 열기 · 닫기</span><span class="sc-pop-keys"><kbd class="sc-kbd">?</kbd></span></div>
+  </div>
+  <div class="sc-pop-note"><kbd class="sc-kbd">/</kbd> 와 <kbd class="sc-kbd">?</kbd> 는 입력창 밖에서만 작동합니다. 검색창이 없는 화면에서 <kbd class="sc-kbd">/</kbd> 를 누르면 팔레트가 열립니다.</div>
+</div>
+
 <!-- 모바일 하단 탭바 (가계부 스타일 · 민트 테마·모바일에서만 표시) -->
 <nav id="bottom-nav" aria-label="하단 메뉴">
   <button data-nav="dashboard" onclick="navigate('dashboard')" aria-label="홈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>홈</span></button>
@@ -1619,7 +1765,13 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
 <div id="mm-sheet" role="dialog" aria-label="전체 메뉴">
   <div class="mm-head">
     <div class="mm-handle"></div>
-    <div class="mm-titlebar"><div class="mm-title">전체 메뉴</div><button class="mm-close" onclick="closeMobileMenu()" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="mm-titlebar">
+      <div class="mm-title">전체 메뉴</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="mm-close" onclick="closeMobileMenu();openCmdPalette()" aria-label="빠른 검색" title="빠른 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+        <button class="mm-close" onclick="closeMobileMenu()" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
   </div>
   <div id="mm-grid"></div>
 </div>
@@ -1632,8 +1784,14 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
       <button id="menu-btn" onclick="toggleSidebar()" aria-label="메뉴"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <h2 id="topbar-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">대시보드</h2>
     </div>
-    <div style="display:flex;gap:7px;align-items:center;">
-      <span id="topbar-date" style="font-size:12px;color:var(--sub2);"></span>
+    <div class="topbar-right">
+      <button type="button" id="cmdk-trigger" class="cmdk-trigger" onclick="openCmdPalette()" aria-label="빠른 이동 및 검색 (⌘K)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>빠른 이동 · 검색</span>
+        <kbd id="cmdk-kbd">⌘K</kbd>
+      </button>
+      <button type="button" id="shortcut-help-btn" class="tb-help-btn" onclick="toggleShortcutPopover(event)" aria-label="키보드 단축키 안내 (?)" aria-expanded="false" title="키보드 단축키 (?)">?</button>
+      <span id="topbar-date"></span>
     </div>
   </div>
   <div id="float-date"></div>
@@ -2829,6 +2987,7 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
         <span>원가율: <strong id="rec-calc-ratio">—</strong></span>
         <span style="display:none;">매장 순이익: <strong id="rec-calc-margin" class="num">—</strong></span>
       </div>
+      <div id="rec-cost-warn" class="rec-cost-warn" role="alert" aria-live="polite"></div>
       <div id="rec-ch-preview" class="rec-chp"></div>
       <div class="form-row" style="margin-top:14px;">
         <label>조리 메모 / 레시피 노트</label>
@@ -4333,17 +4492,29 @@ function appToast(msg){
   t.textContent=msg; t.classList.add('show');
   clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1900);
 }
-/* 삭제 등 되돌릴 수 있는 작업 — "되돌리기" 버튼이 있는 토스트(약 7초) */
-function appUndoToast(msg, undoFn){
+/* 삭제 등 되돌릴 수 있는 작업 — "되돌리기" 버튼 + 카운트다운 바 토스트(6초) */
+function appUndoToast(msg, undoFn, durationMs){
+  const dur = Number(durationMs) || 6000;
   let t=document.getElementById('app-undo');
-  if(!t){ t=document.createElement('div'); t.id='app-undo'; document.body.appendChild(t); }
+  if(!t){ t=document.createElement('div'); t.id='app-undo'; t.setAttribute('role','status'); t.setAttribute('aria-live','polite'); document.body.appendChild(t); }
+  clearTimeout(t._h);
   t.innerHTML='';
-  const span=document.createElement('span'); span.textContent=msg; t.appendChild(span);
-  const btn=document.createElement('button'); btn.className='app-undo-btn'; btn.textContent='↩ 되돌리기';
-  btn.onclick=()=>{ t.classList.remove('show'); try{ undoFn(); appToast('되돌렸습니다'); }catch(_){} };
+  const span=document.createElement('span'); span.className='app-undo-msg'; span.textContent=msg; t.appendChild(span);
+  const btn=document.createElement('button'); btn.type='button'; btn.className='app-undo-btn'; btn.textContent='↩ 되돌리기';
+  btn.onclick=()=>{
+    clearTimeout(t._h);
+    t.classList.remove('show');
+    try{ undoFn(); appToast('복원되었습니다'); }catch(e){ console.error(e); appToast('복원 중 오류가 발생했습니다'); }
+  };
   t.appendChild(btn);
+  const closeBtn=document.createElement('button'); closeBtn.type='button'; closeBtn.className='app-undo-x'; closeBtn.setAttribute('aria-label','닫기'); closeBtn.textContent='✕';
+  closeBtn.onclick=()=>{ clearTimeout(t._h); t.classList.remove('show'); };
+  t.appendChild(closeBtn);
+  const bar=document.createElement('div'); bar.className='app-undo-bar';
+  bar.style.animation=`undoDrain ${dur}ms linear forwards`;
+  t.appendChild(bar);
   t.classList.add('show');
-  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),7000);
+  t._h=setTimeout(()=>t.classList.remove('show'), dur);
 }
 /* 새로고침 */
 function appReload(){ appToast('새로고침 중…'); setTimeout(()=>location.reload(),120); }
@@ -5019,7 +5190,10 @@ function saveIngredient(){
   const _nu=getIngNutriInputs(); if(_nu) obj.nutri100=_nu;
   const _kind=document.getElementById('ing-kind').value; obj.kind=_kind||undefined;
   obj.updatedAt=new Date().toISOString();
+  let _prevIngSnap=null, _priceChanged=false, _savedId=obj.id;
   if(editId){ const idx=ingredients.findIndex(x=>x.id===editId); const old=ingredients[idx]||{};
+    _prevIngSnap=JSON.stringify(old);
+    _priceChanged=(Number(old.purchasePrice)!==pp || Number(old.purchaseQty)!==pq);
     ingRecordPrice(old, pp, pq, pu);
     // 이 화면에 없는 기존 필드(가격 이력 등)는 보존
     ingredients[idx]=Object.assign({}, old, obj); if(!_kind) delete ingredients[idx].kind; }
@@ -5027,7 +5201,14 @@ function saveIngredient(){
   DB.save('ingredients',ingredients);
   closeModal('ing-modal');
   renderIngredients();
-  appToast('저장했어요 — 이 재료를 쓰는 모든 메뉴 원가에 반영됩니다');
+  if(_prevIngSnap && _priceChanged){
+    appUndoToast(`'${obj.name}' 단가가 변경되었습니다`, ()=>{
+      const idx=ingredients.findIndex(x=>x.id===_savedId);
+      if(idx>=0){ ingredients[idx]=JSON.parse(_prevIngSnap); DB.save('ingredients',ingredients); renderIngredients(); }
+    });
+  } else {
+    appToast('저장했어요 — 이 재료를 쓰는 모든 메뉴 원가에 반영됩니다');
+  }
 }
 
 function deleteIngredient(id){
@@ -5035,10 +5216,11 @@ function deleteIngredient(id){
   const used=(ingUsageMap()[id]||[]);
   if(!confirm(`'${i.name}'을(를) 삭제할까요?`+(used.length?`\n⚠️ ${used.length}곳에서 쓰는 중이라 그 메뉴 원가에서 빠집니다:\n`+used.slice(0,6).join(', ')+(used.length>6?' …':''):''))) return;
   const idx=ingredients.indexOf(i);
+  const snap=JSON.stringify(i);
   ingredients=ingredients.filter(x=>x.id!==id);
   DB.save('ingredients',ingredients);
   renderIngredients();
-  appUndoToast(`'${i.name}' 삭제됨`, ()=>{ ingredients.splice(idx,0,i); DB.save('ingredients',ingredients); renderIngredients(); });
+  appUndoToast(`'${i.name}' 삭제됨`, ()=>{ ingredients.splice(idx,0,JSON.parse(snap)); DB.save('ingredients',ingredients); renderIngredients(); });
 }
 
 function exportIngredients(){
@@ -5535,6 +5717,32 @@ function updateRecipeModalCost(){
   document.getElementById('rec-calc-pack').textContent=comma(Math.round(st.packCost))+'원';
   document.getElementById('rec-calc-ratio').textContent=price>0?pct(st.foodRate):'—';
   document.getElementById('rec-calc-margin').textContent=price>0?cmSigned(st.net)+' ('+pct(st.rate)+')':'—';
+  const warnEl=document.getElementById('rec-cost-warn');
+  const priceEl=document.getElementById('rec-price');
+  if(warnEl){
+    const food=Math.round(st.food||0);
+    const totalCost=Math.round((st.food||0)+(st.packCost||0));
+    const foodPct=price>0?(st.food/price)*100:0;
+    const totalPct=price>0?((st.food+st.packCost)/price)*100:0;
+    let level='', html='';
+    if(price>0 && food>0 && price<food){
+      level='is-danger';
+      html=`<span class="rcw-ico">⚠️</span><div class="rcw-body"><b>판매가가 재료원가보다 낮습니다</b> — 판매가 ${comma(price)}원 &lt; 재료원가 ${comma(food)}원 (원가율 ${foodPct.toFixed(1)}%). 입력 실수가 아닌지 확인해 주세요. (저장은 가능합니다)</div>`;
+    } else if(price>0 && totalCost>0 && price<totalCost){
+      level='is-danger';
+      html=`<span class="rcw-ico">⚠️</span><div class="rcw-body"><b>판매가가 재료+부자재 원가보다 낮습니다</b> — 판매가 ${comma(price)}원 &lt; 합계원가 ${comma(totalCost)}원 (합계 원가율 ${totalPct.toFixed(1)}%). 가격 구성을 확인해 주세요.</div>`;
+    } else if(price>0 && (foodPct>70 || totalPct>70)){
+      level='is-warn';
+      const highPct=Math.max(foodPct,totalPct);
+      html=`<span class="rcw-ico">💡</span><div class="rcw-body"><b>원가율이 비정상적으로 높습니다 (${highPct.toFixed(1)}%)</b> — 재료원가율 ${foodPct.toFixed(1)}% · 부자재 포함 ${totalPct.toFixed(1)}%. 판매가나 재료 사용량을 한 번 더 확인해 주세요.</div>`;
+    }
+    warnEl.className='rec-cost-warn'+(level?' show '+level:'');
+    warnEl.innerHTML=html;
+    if(priceEl){
+      priceEl.classList.toggle('price-danger', level==='is-danger');
+      priceEl.classList.toggle('price-warn', level==='is-warn');
+    }
+  }
   recRenderChPreview(tr);
 }
 function recRenderChPreview(tr){
@@ -5588,11 +5796,12 @@ function deleteRecipe(id){
   const used=(salesMenus||[]).filter(m=>(m.parts||[]).concat(...(m.options||[]).map(o=>o.parts||[])).some(p=>p.kind==='recipe'&&p.id===id));
   if(!confirm(`'${r.name}${r.size?' '+r.size:''}' 레시피를 삭제할까요?`+(used.length?`\n⚠️ 판매 메뉴 ${used.length}개가 이 레시피를 쓰고 있어 그 메뉴 원가가 비게 됩니다:\n`+used.slice(0,6).map(m=>MENU_GRPS[m.grp].label.replace(' 메뉴','')+' '+smLabel(m)).join(', '):''))) return;
   const idx=recipes.indexOf(r);
+  const snap=JSON.stringify(r);
   recipes=recipes.filter(x=>x.id!==id);
   DB.save('recipes',recipes);
   renderRecipes();
   renderRecipeBook();
-  appUndoToast(`'${r.name}' 레시피 삭제됨`, ()=>{ recipes.splice(idx,0,r); DB.save('recipes',recipes); renderRecipes(); renderRecipeBook(); });
+  appUndoToast(`'${r.name}' 레시피 삭제됨`, ()=>{ recipes.splice(idx,0,JSON.parse(snap)); DB.save('recipes',recipes); renderRecipes(); renderRecipeBook(); });
 }
 
 function exportRecipes(){
@@ -8634,14 +8843,14 @@ function bulkDeleteMkOrders(){
   if(!mkSelectedOrderIds.size) return;
   const cnt=mkSelectedOrderIds.size;
   if(!confirm(`선택한 주문 ${cnt}건을 삭제하시겠습니까?`)) return;
-  const snapshot=milkitOrders.slice();
+  const snapshot=JSON.stringify(milkitOrders);
   milkitOrders=milkitOrders.filter(o=>!mkSelectedOrderIds.has(o.id));
   mkSelectedOrderIds.clear();
   mkRenumberOrders();
   DB.save('milkitOrders',milkitOrders);
   renderMilkitStats();
   renderMilkitOrders();
-  appUndoToast(`주문 ${cnt}건 삭제됨`, ()=>{ milkitOrders=snapshot; mkRenumberOrders(); DB.save('milkitOrders',milkitOrders); renderMilkitStats(); renderMilkitOrders(); });
+  appUndoToast(`주문 ${cnt}건 삭제됨`, ()=>{ milkitOrders=JSON.parse(snapshot); mkRenumberOrders(); DB.save('milkitOrders',milkitOrders); renderMilkitStats(); renderMilkitOrders(); });
 }
 /* 선택한 여러 주문의 희망수령일을 한 번에 지정 */
 function mkBulkSetDesiredDate(){
@@ -10841,25 +11050,26 @@ function deleteCurrentMilkitOrder(){
   if(!mkEditId) return;
   const o=milkitOrders.find(x=>x.id===mkEditId);
   const label=o?`No.${o.no||''} ${o.customer||''} 주문`:'이 주문';
-  if(!confirm(`${label}을(를) 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`)) return;
+  if(!confirm(`${label}을(를) 삭제할까요?`)) return;
+  const snapshot=JSON.stringify(milkitOrders);
   milkitOrders=milkitOrders.filter(x=>x.id!==mkEditId);
   mkRenumberOrders();
   DB.save('milkitOrders',milkitOrders);
   closeModal('mk-order-modal');
   renderMilkitStats();
   renderMilkitOrders();
-  appToast('삭제되었습니다');
+  appUndoToast(`주문 삭제됨 — ${(o&&o.customer)||'주문'}`, ()=>{ milkitOrders=JSON.parse(snapshot); mkRenumberOrders(); DB.save('milkitOrders',milkitOrders); renderMilkitStats(); renderMilkitOrders(); });
 }
 function deleteMilkitOrder(id){
   const o=milkitOrders.find(x=>x.id===id); if(!o) return;
   if(!confirm('이 주문을 삭제하시겠습니까?')) return;
-  const snapshot=milkitOrders.slice();
+  const snapshot=JSON.stringify(milkitOrders);
   milkitOrders=milkitOrders.filter(x=>x.id!==id);
   mkRenumberOrders();
   DB.save('milkitOrders',milkitOrders);
   renderMilkitStats();
   renderMilkitOrders();
-  appUndoToast(`주문 삭제됨 — ${o.customer||'주문'}`, ()=>{ milkitOrders=snapshot; mkRenumberOrders(); DB.save('milkitOrders',milkitOrders); renderMilkitStats(); renderMilkitOrders(); });
+  appUndoToast(`주문 삭제됨 — ${o.customer||'주문'}`, ()=>{ milkitOrders=JSON.parse(snapshot); mkRenumberOrders(); DB.save('milkitOrders',milkitOrders); renderMilkitStats(); renderMilkitOrders(); });
 }
 
 function exportMilkitOrders(){
@@ -14412,7 +14622,7 @@ const APP_PALETTES = [
    sw:['#F7F8F8','#FFFFFF','#10B981'], look:'minimal',
    vars:{'--bg':'#F7F8F8','--bg2':'#F1F2F3','--bg3':'#E7E9EA','--card':'#FFFFFF','--border':'#E7E9EA','--border-strong':'#D8DBDD',
      '--acc':'#10B981','--acc-soft':'#34D399','--acc-pale':'#E6F7F0','--acc-dark':'#059E73',
-     '--text':'#16181C','--sub':'#6B7178','--sub2':'#9AA0A6','--dark':'#16181C','--p':'#16181C','--p2':'#3A3F46',
+     '--text':'#16181C','--sub':'#565D66','--sub2':'#6E757D','--dark':'#16181C','--p':'#16181C','--p2':'#3A3F46',
      '--green':'#059E73','--red':'#EF4444','--orange':'#F59E0B',
      '--r-sm':'8px','--r-md':'12px','--r-lg':'16px',
      '--shadow-sm':'0 1px 2px rgba(16,24,32,.05)','--shadow-md':'0 6px 20px -8px rgba(16,24,32,.14)','--shadow-lg':'0 12px 40px -12px rgba(16,24,32,.20)',
@@ -14446,13 +14656,13 @@ const APP_PALETTES = [
 const SIDEBAR_TONES = [
   {id:'mist', name:'미스트 (밝은 쿨)', desc:'화이트·그레이 사이드바 · 민트 강조',
    preview:{bg:'#FFFFFF', item:'#ECEFF1'},
-   vars:{'--sidebar-bg':'#FFFFFF','--sidebar-text':'#16181C','--sidebar-text-sub':'#9AA0A6','--sidebar-active-bg':'#E6F7F0','--sidebar-hover-bg':'#F2F3F4','--sidebar-border':'#E7E9EA'}},
+   vars:{'--sidebar-bg':'#FFFFFF','--sidebar-text':'#16181C','--sidebar-text-sub':'#636A72','--sidebar-active-bg':'#E6F7F0','--sidebar-hover-bg':'#F2F3F4','--sidebar-border':'#E7E9EA'}},
   {id:'dark', name:'다크', desc:'짙은 차콜 사이드바',
    preview:{bg:'#1E1A17', item:'rgba(255,255,255,.18)'},
-   vars:{'--sidebar-bg':'#1E1A17','--sidebar-text':'#F5EFE8','--sidebar-text-sub':'rgba(245,239,232,.5)','--sidebar-active-bg':'rgba(217,79,43,.16)','--sidebar-hover-bg':'rgba(255,255,255,.05)','--sidebar-border':'rgba(217,79,43,.2)'}},
+   vars:{'--sidebar-bg':'#1E1A17','--sidebar-text':'#F5EFE8','--sidebar-text-sub':'rgba(245,239,232,.72)','--sidebar-active-bg':'rgba(217,79,43,.16)','--sidebar-hover-bg':'rgba(255,255,255,.05)','--sidebar-border':'rgba(217,79,43,.2)'}},
   {id:'cream', name:'크림 라이트', desc:'밝은 크림톤 사이드바',
    preview:{bg:'#FAF8F5', item:'#E8E0D4'},
-   vars:{'--sidebar-bg':'#FAF8F5','--sidebar-text':'#2A2420','--sidebar-text-sub':'#8C7E72','--sidebar-active-bg':'#FDF0E8','--sidebar-hover-bg':'#F4EFE7','--sidebar-border':'#E8E0D4'}},
+   vars:{'--sidebar-bg':'#FAF8F5','--sidebar-text':'#2A2420','--sidebar-text-sub':'#695D52','--sidebar-active-bg':'#FDF0E8','--sidebar-hover-bg':'#F4EFE7','--sidebar-border':'#E8E0D4'}},
 ];
 const APP_THEME_DEFAULT = {palette:'mint', sidebar:'mist'};
 let appTheme = DB.load('appTheme', APP_THEME_DEFAULT);
@@ -14645,7 +14855,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD='2026-12-15-02';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD='2026-12-15-03';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
@@ -15733,6 +15943,376 @@ function getFutureDate(days){
   d.setDate(d.getDate()+days);
   return d.toISOString().slice(0,10);
 }
+
+/* ============================
+   PHASE 3: 글로벌 커맨드 팔레트 (⌘K) · 키보드 단축키 · 단축키 팝오버
+   ============================ */
+let _cmdkItems = [];
+let _cmdkIdx = 0;
+let _cmdkPrevFocus = null;
+
+const CMDK_PAGES = [
+  {sec:'dashboard', title:'대시보드', sub:'오늘 확인할 일 · 요약 현황', kw:'홈 요약 대시보드 dashboard'},
+  {sec:'orders', title:'발주 · 입고 관리', sub:'발주 계획 · 재고 실사 · 입고 내역', kw:'발주 입고 재고 실사 orders'},
+  {sec:'milkit', title:'밀키트 판매관리', sub:'주문 내역 · 고객 · 재고 · 통계', kw:'밀키트 주문 고객 판매 택배 milkit'},
+  {sec:'settlement', title:'매출 정산', sub:'배달앱·카드·포스 월간 정산', kw:'매출 정산 배민 요기요 쿠팡 settlement'},
+  {sec:'ingredients', title:'원부자재 (재료·부자재)', sub:'재료 단가 · 유통기한 · 재고', kw:'원부자재 재료 부자재 단가 ingredients'},
+  {sec:'recipes', title:'레시피 (메뉴)', sub:'메뉴별 재료 구성 · 매장/배달 메뉴', kw:'레시피 메뉴 피자 recipes'},
+  {sec:'costs', title:'원가 · 순이익 분석', sub:'채널별 마진 · 수익 시뮬레이션', kw:'원가 순이익 마진 분석 costs'},
+  {sec:'fees', title:'판매 채널 · 원가 설정', sub:'배달 수수료 · 포장 세트 · 고정비', kw:'판매 채널 원가 수수료 고정비 포장 fees'},
+  {sec:'suppliers', title:'구입처 관리', sub:'거래처 연락처 · 담당 품목', kw:'구입처 거래처 공급처 suppliers'},
+  {sec:'recipebook', title:'레시피북 출력', sub:'주방 조리용 레시피북 인쇄', kw:'레시피북 출력 인쇄 recipebook'},
+  {sec:'labels', title:'표시사항 (백라벨)', sub:'식품표시사항 · 영양성분 백라벨', kw:'표시사항 백라벨 라벨 영양성분 labels'},
+  {sec:'stores', title:'가맹점 관리', sub:'가맹점 목록 · 상태 관리', kw:'가맹점 지점 매장 stores'},
+  {sec:'scout', title:'매장 조사', sub:'경쟁 매장 · 상권 벤치마킹', kw:'매장 조사 벤치마킹 상권 scout'},
+  {sec:'settings', title:'설정', sub:'실시간 동기화 · 백업 · 화면 테마', kw:'설정 동기화 백업 테마 firebase settings'}
+];
+
+const CMDK_ACTIONS = [
+  {id:'act-mk-order', icon:'+', title:'+ 밀키트 주문 등록', sub:'새 밀키트 주문을 바로 등록합니다', tag:'빠른 실행', kw:'밀키트 주문 등록 추가 새주문', run:()=>{ navigate('milkit'); showMilkitTab('orders'); openMilkitOrderModal(); }},
+  {id:'act-ing-add', icon:'+', title:'+ 재료 등록', sub:'새 원재료·부자재를 등록합니다', tag:'빠른 실행', kw:'재료 원부자재 부자재 등록 추가', run:()=>{ navigate('ingredients'); openIngModal(); }},
+  {id:'act-rec-add', icon:'+', title:'+ 레시피 등록', sub:'새 메뉴 레시피를 등록합니다', tag:'빠른 실행', kw:'레시피 메뉴 등록 추가', run:()=>{ navigate('recipes'); openRecipeModal(); }},
+  {id:'act-backup', icon:'⇩', title:'전체 데이터 백업', sub:'현재 데이터를 JSON 파일로 즉시 저장합니다', tag:'빠른 실행', kw:'전체 데이터 백업 json 저장 export backup', run:()=>{ exportAllData(); }}
+];
+
+function _cmdMatch(text, rawQuery){
+  const q = (typeof cmNormWidth==='function' ? cmNormWidth(rawQuery) : String(rawQuery||'')).trim();
+  if(!q) return true;
+  const src = (typeof cmNormWidth==='function' ? cmNormWidth(text) : String(text||''));
+  const compact = src.toLowerCase().replace(/\s+/g,'');
+  const choCompact = (typeof _chosung==='function') ? _chosung(compact) : '';
+  return q.split(/\s+/).every(tok=>{
+    const w = tok.toLowerCase();
+    if(!w) return true;
+    if(compact.includes(w)) return true;
+    if(typeof _nameMatch==='function' && _nameMatch(src, w)) return true;
+    if(typeof _CHO==='string' && [...w].every(c=>_CHO.includes(c)) && choCompact.includes(w)) return true;
+    return false;
+  });
+}
+
+function buildCmdPaletteResults(query){
+  const q = String(query||'').trim();
+  const groups = [];
+
+  const matchedActions = CMDK_ACTIONS.filter(a=>_cmdMatch(a.title+' '+a.sub+' '+a.kw, q));
+  const matchedPages = CMDK_PAGES.filter(p=>_cmdMatch(p.title+' '+p.sub+' '+p.kw, q));
+
+  if(!q){
+    groups.push({label:'빠른 실행', count:matchedActions.length, items:matchedActions});
+    groups.push({label:'메뉴 이동', count:matchedPages.length, items:matchedPages.map(p=>({
+      id:'pg-'+p.sec, icon:'→', title:p.title, sub:p.sub, tag:'이동',
+      run:()=>{ navigate(p.sec); }
+    }))});
+    return groups;
+  }
+
+  if(matchedPages.length){
+    groups.push({label:'메뉴 이동', count:matchedPages.length, items:matchedPages.slice(0,8).map(p=>({
+      id:'pg-'+p.sec, icon:'→', title:p.title, sub:p.sub, tag:'이동',
+      run:()=>{ navigate(p.sec); }
+    }))});
+  }
+  if(matchedActions.length){
+    groups.push({label:'빠른 실행', count:matchedActions.length, items:matchedActions});
+  }
+
+  const ingMatches = (ingredients||[]).filter(i=>_cmdMatch((i.name||'')+' '+(i.category||'')+' '+(typeof supName==='function'?supName(i.supplierId):''), q));
+  if(ingMatches.length){
+    groups.push({label:'원부자재', count:ingMatches.length, items:ingMatches.slice(0,12).map(i=>{
+      const pp = i.purchasePrice ? comma(Math.round(i.purchasePrice))+'원' : '가격 미입력';
+      const pq = i.purchaseQty ? comma(i.purchaseQty)+(i.purchaseUnit||'g') : (i.unit||'');
+      return {
+        id:'ing-'+i.id, icon:'재', title:i.name,
+        sub:`${i.category||'기타'} · ${pp}${pq?' / '+pq:''}`,
+        tag:'재료 수정',
+        run:()=>{ navigate('ingredients'); openIngModal(i.id); }
+      };
+    })});
+  }
+
+  const recMatches = (recipes||[]).filter(r=>_cmdMatch((r.name||'')+' '+(r.size||'')+' '+(r.category||''), q));
+  if(recMatches.length){
+    groups.push({label:'레시피', count:recMatches.length, items:recMatches.slice(0,12).map(r=>{
+      const cost = Math.round(calcRecipeCost(r)||0);
+      const pr = Number(r.price)||0;
+      const title = r.name + (r.size ? ' ('+r.size+')' : '');
+      return {
+        id:'rec-'+r.id, icon:'레', title,
+        sub:`${r.category||'기타'} · 재료원가 ${comma(cost)}원${pr?' · 판매가 '+comma(pr)+'원':''}`,
+        tag:'레시피 수정',
+        run:()=>{ navigate('recipes'); openRecipeModal(r.id); }
+      };
+    })});
+  }
+
+  const mkOrderMatches = (milkitOrders||[]).filter(o=>_cmdMatch(`#${o.no||''} ${o.customer||''} ${o.recipient||''} ${o.phone||''} ${o.address||''} ${o.orderDate||''}`, q));
+  const mkCustMatches = (milkitCustomers||[]).filter(c=>_cmdMatch(`${c.name||''} ${c.phone||''} ${c.address||''} ${c.notes||''}`, q));
+  const mkCombined = [];
+  mkOrderMatches.slice(0,8).forEach(o=>{
+    mkCombined.push({
+      id:'mko-'+o.id, icon:'주',
+      title:`#${o.no||'-'} ${o.customer||'주문자 미입력'}`,
+      sub:`${o.orderDate||''} · ${comma(o.payTotal||0)}원 · ${o.payStatus||'대기'} / ${o.deliveryStatus||'준비중'}`,
+      tag:'밀키트 주문',
+      run:()=>{ navigate('milkit'); showMilkitTab('orders'); openMilkitOrderModal(o.id); }
+    });
+  });
+  mkCustMatches.slice(0,6).forEach(c=>{
+    mkCombined.push({
+      id:'mkc-'+c.id, icon:'고',
+      title:c.name||'고객',
+      sub:`${typeof formatPhone==='function'?formatPhone(c.phone||''):(c.phone||'')}${c.address?' · '+c.address:''}`,
+      tag:'밀키트 고객',
+      run:()=>{ navigate('milkit'); showMilkitTab('customers'); openMilkitCustomerModal(c.id); }
+    });
+  });
+  if(mkCombined.length){
+    groups.push({label:'밀키트 주문 · 고객', count:mkOrderMatches.length+mkCustMatches.length, items:mkCombined});
+  }
+
+  return groups;
+}
+
+function renderCmdPalette(resetIdx){
+  const input = document.getElementById('cmdk-input');
+  const listEl = document.getElementById('cmdk-list');
+  const cntEl = document.getElementById('cmdk-foot-cnt');
+  if(!input || !listEl) return;
+  const q = input.value || '';
+  const groups = buildCmdPaletteResults(q);
+  _cmdkItems = [];
+  let html = '';
+  groups.forEach(g=>{
+    html += `<div class="cmdk-group"><span>${cmEsc(g.label)}</span><small>${g.count}건</small></div>`;
+    g.items.forEach(it=>{
+      const idx = _cmdkItems.length;
+      _cmdkItems.push(it);
+      html += `<button type="button" class="cmdk-item" role="option" data-cmdk-idx="${idx}" aria-selected="false" onclick="execCmdItem(${idx})">
+        <span class="cmdk-ico">${cmEsc(it.icon||'·')}</span>
+        <span class="cmdk-main"><span class="cmdk-title">${cmEsc(it.title)}</span>${it.sub?`<span class="cmdk-sub">${cmEsc(it.sub)}</span>`:''}</span>
+        ${it.tag?`<span class="cmdk-tag">${cmEsc(it.tag)}</span>`:''}
+      </button>`;
+    });
+  });
+  if(!_cmdkItems.length){
+    html = `<div class="cmdk-empty"><b>'${cmEsc(q)}'</b>에 일치하는 항목이 없습니다.<br><small>초성(예: ㅁㅉㄹㄹ, ㅋㅂ)이나 메뉴명·재료명으로 검색해 보세요.</small></div>`;
+  }
+  listEl.innerHTML = html;
+  if(resetIdx || _cmdkIdx >= _cmdkItems.length) _cmdkIdx = 0;
+  updateCmdkActive(false);
+  if(cntEl){
+    cntEl.textContent = q.trim()
+      ? `검색 결과 ${_cmdkItems.length}건`
+      : `원부자재 ${(ingredients||[]).length} · 레시피 ${(recipes||[]).length} · 밀키트 주문 ${(milkitOrders||[]).length}`;
+  }
+}
+
+function updateCmdkActive(scrollIntoView){
+  const listEl = document.getElementById('cmdk-list');
+  if(!listEl) return;
+  const nodes = listEl.querySelectorAll('.cmdk-item');
+  nodes.forEach((el, idx)=>{
+    const on = idx === _cmdkIdx;
+    el.classList.toggle('active', on);
+    el.setAttribute('aria-selected', on ? 'true' : 'false');
+    if(on && scrollIntoView) el.scrollIntoView({block:'nearest'});
+  });
+}
+
+function execCmdItem(idx){
+  const it = _cmdkItems[idx];
+  if(!it || typeof it.run !== 'function') return;
+  closeCmdPalette(true);
+  try{ it.run(); }catch(e){ console.error('cmdk exec error:', e); }
+}
+
+function openCmdPalette(){
+  closeShortcutPopover();
+  const modal = document.getElementById('cmdk-modal');
+  const input = document.getElementById('cmdk-input');
+  if(!modal || !input) return;
+  _cmdkPrevFocus = document.activeElement;
+  modal.classList.add('open');
+  document.body.classList.add('modal-open');
+  input.value = '';
+  _cmdkIdx = 0;
+  renderCmdPalette(true);
+  setTimeout(()=>{ input.focus(); }, 10);
+}
+
+function closeCmdPalette(skipRestoreFocus){
+  const modal = document.getElementById('cmdk-modal');
+  if(!modal || !modal.classList.contains('open')) return;
+  modal.classList.remove('open');
+  if(!document.querySelector('.modal-bg.open')) document.body.classList.remove('modal-open');
+  if(!skipRestoreFocus && _cmdkPrevFocus && typeof _cmdkPrevFocus.focus === 'function'){
+    try{ _cmdkPrevFocus.focus(); }catch(_){}
+  }
+  _cmdkPrevFocus = null;
+}
+
+function isCmdPaletteOpen(){
+  const m = document.getElementById('cmdk-modal');
+  return !!(m && m.classList.contains('open'));
+}
+
+/* 단축키 안내 팝오버 */
+function toggleShortcutPopover(e){
+  if(e) e.stopPropagation();
+  const pop = document.getElementById('shortcut-popover');
+  const btn = document.getElementById('shortcut-help-btn');
+  if(!pop) return;
+  const next = !pop.classList.contains('open');
+  pop.classList.toggle('open', next);
+  if(btn){ btn.classList.toggle('open', next); btn.setAttribute('aria-expanded', next ? 'true' : 'false'); }
+}
+function closeShortcutPopover(){
+  const pop = document.getElementById('shortcut-popover');
+  const btn = document.getElementById('shortcut-help-btn');
+  if(pop) pop.classList.remove('open');
+  if(btn){ btn.classList.remove('open'); btn.setAttribute('aria-expanded','false'); }
+}
+
+function isTypingField(el){
+  if(!el) return false;
+  const tag = (el.tagName||'').toUpperCase();
+  if(tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT') return true;
+  if(el.isContentEditable) return true;
+  return false;
+}
+
+function findActivePageSearchInput(){
+  const sec = document.querySelector('.section.active');
+  if(!sec) return null;
+  const candidates = sec.querySelectorAll('input[type="search"], input.f-search, input[id$="-search"], #cm-q, #sm-search');
+  for(const el of candidates){
+    if(el.disabled || el.type==='hidden') continue;
+    const st = getComputedStyle(el);
+    if(st.display==='none' || st.visibility==='hidden') continue;
+    if(el.offsetParent === null) continue;
+    return el;
+  }
+  return null;
+}
+
+function closeTopmostModalOrOverlay(){
+  const pop = document.getElementById('shortcut-popover');
+  if(pop && pop.classList.contains('open')){ closeShortcutPopover(); return true; }
+  if(isCmdPaletteOpen()){ closeCmdPalette(); return true; }
+  const qr = document.getElementById('link-qr-modal');
+  if(qr){ closeLinkQR(); return true; }
+  const printOv = document.getElementById('mk-print-overlay');
+  if(printOv && printOv.style.display && printOv.style.display!=='none'){ closeMkPrintPreview(); return true; }
+  const lblOv = document.getElementById('label-preview-overlay');
+  if(lblOv && lblOv.style.display && lblOv.style.display!=='none'){ closeLabelPreview(); return true; }
+  const openModals = [...document.querySelectorAll('.modal-bg.open')];
+  if(openModals.length){
+    closeModal(openModals[openModals.length-1].id);
+    return true;
+  }
+  const mm = document.getElementById('mm-sheet');
+  if(mm && mm.classList.contains('open')){ closeMobileMenu(); return true; }
+  const sb = document.getElementById('sidebar');
+  if(sb && sb.classList.contains('open')){ closeSidebar(); return true; }
+  return false;
+}
+
+(function initPhase3KeyboardAndCmdk(){
+  // 플랫폼별 ⌘K / Ctrl+K 표기 맞춤
+  const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+  const kbdLabel = isMac ? '⌘K' : 'Ctrl+K';
+  const k1 = document.getElementById('cmdk-kbd'); if(k1) k1.textContent = kbdLabel;
+  const k2 = document.getElementById('sc-mod-kbd'); if(k2) k2.textContent = kbdLabel;
+
+  const cmdModal = document.getElementById('cmdk-modal');
+  const cmdInput = document.getElementById('cmdk-input');
+  const cmdList = document.getElementById('cmdk-list');
+  if(cmdModal){
+    cmdModal.addEventListener('mousedown', e=>{ if(e.target===cmdModal) closeCmdPalette(); });
+  }
+  if(cmdInput){
+    cmdInput.addEventListener('input', ()=>renderCmdPalette(true));
+    cmdInput.addEventListener('keydown', e=>{
+      if(e.key==='ArrowDown'){
+        e.preventDefault();
+        if(_cmdkItems.length){ _cmdkIdx = (_cmdkIdx + 1) % _cmdkItems.length; updateCmdkActive(true); }
+      } else if(e.key==='ArrowUp'){
+        e.preventDefault();
+        if(_cmdkItems.length){ _cmdkIdx = (_cmdkIdx - 1 + _cmdkItems.length) % _cmdkItems.length; updateCmdkActive(true); }
+      } else if(e.key==='Enter'){
+        if(e.isComposing || e.keyCode===229) return;
+        e.preventDefault();
+        if(_cmdkItems.length) execCmdItem(_cmdkIdx);
+      } else if(e.key==='Escape'){
+        e.preventDefault();
+        closeCmdPalette();
+      }
+    });
+  }
+  if(cmdList){
+    cmdList.addEventListener('mousemove', e=>{
+      const btn = e.target.closest('.cmdk-item');
+      if(!btn) return;
+      const idx = Number(btn.dataset.cmdkIdx);
+      if(!Number.isNaN(idx) && idx !== _cmdkIdx){ _cmdkIdx = idx; updateCmdkActive(false); }
+    });
+  }
+
+  // 팝오버 외부 클릭 닫기
+  document.addEventListener('mousedown', e=>{
+    const pop = document.getElementById('shortcut-popover');
+    if(!pop || !pop.classList.contains('open')) return;
+    if(pop.contains(e.target)) return;
+    const btn = document.getElementById('shortcut-help-btn');
+    if(btn && btn.contains(e.target)) return;
+    closeShortcutPopover();
+  });
+
+  // 전역 키보드 단축키
+  document.addEventListener('keydown', e=>{
+    const key = e.key;
+    const hasMod = e.metaKey || e.ctrlKey;
+
+    // 1. ⌘K / Ctrl+K — 커맨드 팔레트 토글 (어디서나 작동)
+    if(hasMod && !e.altKey && (key==='k' || key==='K' || e.code==='KeyK')){
+      e.preventDefault();
+      if(isCmdPaletteOpen()) closeCmdPalette();
+      else openCmdPalette();
+      return;
+    }
+
+    // 2. Esc — 최상단 팝오버/팔레트/모달 닫기
+    if(key==='Escape'){
+      if(closeTopmostModalOrOverlay()) e.preventDefault();
+      return;
+    }
+
+    // 입력창 내부이거나 모달·팔레트가 열려 있으면 아래 단일 키 단축키는 실행하지 않음
+    if(isTypingField(e.target)) return;
+    if(hasMod || e.altKey) return;
+    if(isCmdPaletteOpen() || document.querySelector('.modal-bg.open')) return;
+
+    // 3. '/' — 현재 화면 검색창 즉시 포커스 (검색창 없으면 커맨드 팔레트 오픈)
+    if(key==='/'){
+      e.preventDefault();
+      const target = findActivePageSearchInput();
+      if(target){
+        target.focus();
+        if(typeof target.select==='function') target.select();
+      } else {
+        openCmdPalette();
+      }
+      return;
+    }
+
+    // 4. '?' — 단축키 안내 미니 팝오버 토글
+    if(key==='?'){
+      e.preventDefault();
+      toggleShortcutPopover();
+    }
+  });
+})();
 </script>
 </body>
 </html>
