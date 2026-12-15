@@ -14855,13 +14855,14 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD='2026-12-15-03';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD='2026-12-15-04';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
   try{
     const base=location.pathname.replace(/[^/]*$/,'') || '/';
-    const res=await fetch(base+'index.html?_u='+Date.now(), {cache:'no-store'});
+    // cache:'no-cache' = 서버에 "바뀌었나요?"만 물어봄(ETag). 안 바뀌었으면 304로 본문 없이 응답 → 통신량 거의 0
+    const res=await fetch(base+'index.html', {cache:'no-cache'});
     if(!res || !res.ok) return null;
     const t=await res.text();
     const m=t.match(/APP_BUILD='([^']+)'/);   // 파일 첫 등장 = 상수 정의값
@@ -14869,8 +14870,10 @@ async function _updRemoteBuild(){
   }catch(_){ return null; }
 }
 /* 지금 실행 중인 버전(APP_BUILD)과 서버 배포 버전이 다르면 배너 */
+let _updLast=0;
 async function _updCheck(){
   if(_updShown || document.hidden) return;
+  const now=Date.now(); if(now-_updLast<60000) return; _updLast=now;   // 최소 1분 간격
   const remote=await _updRemoteBuild();
   if(remote && remote!==APP_BUILD) showUpdateBanner();
 }
@@ -14904,7 +14907,7 @@ function initUpdateCheck(){
   appShowVersion();
   if(!location.protocol.startsWith('http')) return;   // file:// 로컬 열람 등은 제외
   setTimeout(_updCheck, 3000);       // 로드 직후 한 번(캐시로 옛 버전이 떠 있으면 바로 알림)
-  setInterval(_updCheck, 60000);     // 1분마다
+  setInterval(_updCheck, 5*60*1000); // 5분마다 (앱으로 돌아올 때도 확인)
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) _updCheck(); });
   window.addEventListener('focus', _updCheck);   // 앱으로 돌아올 때
   window.addEventListener('pageshow', _updCheck); // PWA 복귀·뒤로가기 복원 시
@@ -15019,12 +15022,27 @@ function refreshActiveSectionView(){
   }
 }
 
+/* 클라우드 저장은 1.5초 모아서 1번만 (글자 입력마다 서버에 쓰지 않음 — 무료 한도 절약).
+   이 기기 저장(localStorage)은 즉시 되고, 앱을 닫거나 다른 앱으로 가면 남은 것을 바로 올린다. */
+const _syncPending={}; let _syncTimer=null;
+function _syncFlush(){
+  if(_syncTimer){ clearTimeout(_syncTimer); _syncTimer=null; }
+  if(!fbConnected || !fbDb) return;
+  Object.keys(_syncPending).forEach(key=>{
+    const value=_syncPending[key]; delete _syncPending[key];
+    if(key==='milkitOrders'){ mkOrdersSyncPush(); return; }
+    fbDb.collection('sync').doc(key).set({value, updatedAt:new Date().toISOString()}).catch(e=>console.warn('동기화 전송 실패', key, e));
+  });
+}
 function syncPush(key, value){
   if(!fbConnected || !fbDb) return;
-  if(key==='milkitOrders'){ mkOrdersSyncPush(); return; }
-  if(!SYNC_KEYS.includes(key)) return;
-  fbDb.collection('sync').doc(key).set({value, updatedAt:new Date().toISOString()}).catch(e=>console.warn('동기화 전송 실패', key, e));
+  if(key!=='milkitOrders' && !SYNC_KEYS.includes(key)) return;
+  _syncPending[key]=value;
+  if(_syncTimer) clearTimeout(_syncTimer);
+  _syncTimer=setTimeout(_syncFlush, 1500);
 }
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) _syncFlush(); });
+window.addEventListener('pagehide', _syncFlush);
 
 /* 주문 건별 동기화 — 변경/추가된 주문만 각자 문서로 올리고, 삭제된 주문은 문서를 지운다.
    서로 다른 주문을 동시에 고쳐도 충돌하지 않는다. */
@@ -15104,6 +15122,7 @@ function attachSyncListener(key){
     }
     // 이 기기에서 방금 올린 값이 되돌아온 것이면 무시 (입력 중 화면이 다시 그려져 커서가 튀는 문제 방지)
     if(doc.metadata && doc.metadata.hasPendingWrites) return;
+    if(_syncPending[key]!==undefined) return;   // 이 기기에서 아직 올리지 않은 수정이 있으면 덮어쓰지 않음
     const data=doc.data();
     if(!data || data.value===undefined) return;
     applySyncedData(key, data.value);

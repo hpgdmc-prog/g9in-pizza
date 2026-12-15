@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jgp-app-v20261215-p3';
+const CACHE_NAME = 'jgp-app-v20261215-p4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -30,8 +30,12 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(()=>{});
+        // 같은 출처의 정상 응답만, 쿼리(?…)가 없는 주소만 저장 — 매번 다른 주소가 캐시에 무한히 쌓이는 것 방지
+        const u = new URL(e.request.url);
+        if (res.ok && u.origin === self.location.origin && !u.search) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(()=>{});
+        }
         return res;
       })
       .catch(() => caches.match(e.request).then((res) => res || caches.match('./index.html')))
