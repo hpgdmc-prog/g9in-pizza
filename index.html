@@ -55,9 +55,15 @@
   --topbar-bg:rgba(250,248,245,.94);
   --sidebar:236px;
   --nav-h:60px;
-  --r-sm:5px;
-  --r-md:10px;
-  --r-lg:14px;
+  --r-sm:8px;
+  --r-md:12px;
+  --r-lg:16px;
+  --fs-xs:11.5px;
+  --fs-sm:13px;
+  --fs-md:14px;
+  --fs-lg:16px;
+  --fs-xl:20px;
+  --fs-num:26px;
   --shadow-sm:0 1px 3px rgba(30,26,23,.06);
   --shadow-md:0 4px 16px rgba(30,26,23,.08);
   --shadow-lg:0 12px 36px rgba(30,26,23,.11);
@@ -1372,6 +1378,153 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
 /* 7. 최소 폰트 가독성 보정 (UI 8~10px → 11px 이상) */
 .cm-sum small,.cm-head small,.cm-line small,.cm-mini small,.cm-cmp td small,.cm-tags i,.f-field>label,.mk-inv-tbl thead th,.mk-pl-tbl td small,.mk-cart-item .mkc-set,.mk-cart-item .mkc-disc,.rb-chip-tip{font-size:11px;}
 .ri-move-btn{font-size:11px;width:24px;height:18px;}
+
+/* === Phase 2 Core Overhaul: 사이드바 3층 · 통일 탭 · 컴팩트 테이블 · 모달 슬림화 === */
+/* 1. 사이드바 3층 구조 & 접이식 그룹 & 하단 고정 설정 */
+#sidebar-nav{padding:8px 0 12px;}
+.nav-label{font-size:10.5px;letter-spacing:.06em;padding:12px 18px 5px;color:var(--sidebar-text-sub);font-weight:700;}
+.nav-label:first-child{padding-top:6px;}
+.nav-item{padding:9px 18px;font-size:var(--fs-sm);}
+.nav-group-collapsible{margin-top:8px;border-top:1px solid var(--sidebar-border);padding-top:6px;}
+.nav-group-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 18px;background:none;border:none;color:var(--sidebar-text-sub);font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer;text-align:left;transition:color .15s,background .15s;}
+.nav-group-toggle:hover{color:var(--sidebar-text);background:var(--sidebar-hover-bg);}
+.nav-group-meta{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;}
+.nav-group-cnt{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--sidebar-hover-bg);color:var(--sidebar-text-sub);}
+.nav-group-caret{font-size:11px;transition:transform .22s ease;display:inline-block;}
+.nav-group-collapsible.open .nav-group-caret{transform:rotate(180deg);}
+.nav-group-collapsible.open .nav-group-toggle{color:var(--sidebar-text);}
+.nav-group-items{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease,opacity .18s ease;opacity:0;}
+.nav-group-items-inner{overflow:hidden;}
+.nav-group-collapsible.open .nav-group-items{grid-template-rows:1fr;opacity:1;}
+#sidebar-bottom-nav{border-top:1px solid var(--sidebar-border);padding:6px 0;}
+#sidebar-bottom-nav .nav-item{padding:9px 18px;}
+
+/* 2. 전역 통일 탭 디자인 (세그먼트 필 바) */
+.tabs,.order-tabs{display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:4px;margin-bottom:14px;box-shadow:var(--shadow-sm);border-bottom:1px solid var(--border);}
+.tabs::-webkit-scrollbar,.order-tabs::-webkit-scrollbar{display:none;}
+.tabs.cm-tabs{display:flex;width:100%;flex-wrap:wrap;}
+.tabs .tab,.order-tabs .tab{flex:0 0 auto;border:none;border-bottom:none;margin:0;padding:7px 14px;border-radius:var(--r-sm);font-family:inherit;font-size:var(--fs-sm);font-weight:600;color:var(--sub);background:transparent;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s;}
+.tabs .tab:hover,.order-tabs .tab:hover{background:var(--bg2);color:var(--text);}
+.tabs .tab.active,.order-tabs .tab.active{background:var(--acc);color:#fff;font-weight:700;border-bottom:none;box-shadow:var(--shadow-sm);}
+.tabs .tab.active .tab-n{color:rgba(255,255,255,.88);opacity:1;}
+.mk-tabs-bar{border-radius:var(--r-md);padding:4px;margin-bottom:10px;}
+.mk-tabs-bar .tab{border-radius:var(--r-sm);padding:7px 14px;font-size:var(--fs-sm);}
+
+/* 3. 보기 전환 세그먼트 토글 (원부자재 표/카드 등) */
+.seg-toggle{display:inline-flex;align-items:center;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-sm);padding:2px;flex-shrink:0;}
+.seg-toggle button{border:none;background:transparent;color:var(--sub);font-family:inherit;font-size:12px;font-weight:600;padding:5px 10px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;}
+.seg-toggle button:hover{color:var(--text);}
+.seg-toggle button.active{background:var(--card);color:var(--dark);font-weight:700;box-shadow:var(--shadow-sm);}
+
+/* 4. 원부자재 & 레시피 컴팩트 데이터 테이블 (1행 44~48px) */
+.dtbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);overflow-x:auto;box-shadow:var(--shadow-sm);}
+.dtbl{width:100%;border-collapse:collapse;font-size:var(--fs-sm);table-layout:auto;}
+.dtbl thead th{background:var(--bg2);color:var(--sub);font-size:var(--fs-xs);font-weight:700;padding:9px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;letter-spacing:0;text-transform:none;}
+.dtbl thead th.num-col,.dtbl tbody td.num-col{text-align:right;font-variant-numeric:tabular-nums;}
+.dtbl thead th.ctr-col,.dtbl tbody td.ctr-col{text-align:center;}
+.dtbl tbody tr.dtbl-row{height:44px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
+.dtbl tbody tr.dtbl-row:last-child{border-bottom:none;}
+.dtbl tbody tr.dtbl-row:hover{background:var(--bg);}
+.dtbl tbody td{padding:6px 10px;vertical-align:middle;color:var(--text);white-space:nowrap;line-height:1.3;}
+.dtbl tbody td.name-col{white-space:normal;min-width:170px;max-width:300px;}
+.dtbl-name-wrap{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:nowrap;}
+.dtbl-name{font-weight:600;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dtbl-sub{font-size:var(--fs-xs);color:var(--sub2);}
+.dtbl-cat{display:inline-block;padding:2px 7px;border-radius:6px;background:var(--bg2);color:var(--sub);font-size:11px;font-weight:600;max-width:110px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;}
+.dtbl-pricebtn{border:1px dashed transparent;background:none;font:inherit;font-weight:700;font-size:13px;color:var(--dark);padding:2px 5px;border-radius:6px;cursor:pointer;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:3px;}
+.dtbl-pricebtn:hover{border-color:var(--acc);color:var(--acc-dark);background:var(--acc-pale);}
+.dtbl-pricebtn .edit-ico{font-size:11px;opacity:.45;}
+.dtbl-row:hover .dtbl-pricebtn .edit-ico{opacity:1;color:var(--acc);}
+.dtbl-exp{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;}
+.dtbl-exp.danger{background:#FEF2F2;color:var(--red);}
+.dtbl-exp.warn{background:#FFF4E0;color:#9A5B00;}
+.dtbl-exp.ok{background:#EAF2EA;color:var(--green);}
+.dtbl-act-col{width:68px;text-align:right;padding-right:8px!important;}
+.dtbl-acts{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;opacity:0;transition:opacity .12s;}
+.dtbl-row:hover .dtbl-acts,.dtbl-row:focus-within .dtbl-acts{opacity:1;}
+.dtbl-icon-btn{width:28px;height:28px;border:none;border-radius:7px;background:transparent;color:var(--sub);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .12s,color .12s;}
+.dtbl-icon-btn:hover{background:var(--bg2);color:var(--dark);}
+.dtbl-icon-btn.del:hover{background:#FEF2F2;color:var(--red);}
+@media(hover:none){.dtbl-acts{opacity:1;}}
+
+/* 레시피 컴팩트 테이블 & 요약 바 & 순서 편집 모드 */
+.rec-toolbar-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.rec-toolbar-row .cm-search{flex:1;min-width:200px;}
+.rec-summary-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 12px;margin-bottom:8px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);font-size:12px;color:var(--sub);}
+.rec-summary-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.rec-summary-dot{width:7px;height:7px;border-radius:50%;background:var(--orange);display:inline-block;flex-shrink:0;}
+.rec-filter-pill{border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-family:inherit;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;transition:all .15s;}
+.rec-filter-pill:hover{border-color:var(--acc);color:var(--acc-dark);}
+.rec-filter-pill.is-on{background:var(--acc);border-color:var(--acc);color:#fff;}
+.rec-tbl tbody tr.dtbl-row{height:46px;}
+.rec-tbl tbody tr.rec-cat-row{background:var(--bg);border-bottom:1px solid var(--border);cursor:default;}
+.rec-tbl tbody tr.rec-cat-row td{padding:5px 10px;font-size:11.5px;font-weight:700;color:var(--acc-dark);letter-spacing:.03em;}
+.rec-tbl tbody tr.rec-cat-row td span{font-weight:500;color:var(--sub2);margin-left:4px;}
+.rec-link-tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--sub);font-weight:500;}
+.rec-link-tag.is-unlinked{color:var(--sub2);}
+.rec-link-tag .rec-dot{width:6px;height:6px;border-radius:50%;background:var(--orange);opacity:.75;flex-shrink:0;}
+.rec-link-tag.is-linked .rec-dot{background:var(--green);opacity:.85;}
+.rec-ratio-pill{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;}
+.rec-ratio-pill.good{background:#EAF2EA;color:var(--green);}
+.rec-ratio-pill.warn{background:#FFF4E0;color:#9A5B00;}
+.rec-ratio-pill.bad{background:#FEF2F2;color:var(--red);}
+.rec-move-inline{display:inline-flex;align-items:center;gap:3px;}
+.rec-move-inline .ri-move-btn{width:26px;height:26px;border:1px solid var(--border-strong);border-radius:6px;background:var(--card);color:var(--text);font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+.rec-move-inline .ri-move-btn:hover{border-color:var(--acc);color:var(--acc-dark);background:var(--acc-pale);}
+
+/* 5. 밀키트 주문 모달 & 재료 등록 모달 슬림화 (<details> 아코디언) */
+.form-details{border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg);margin-top:8px;overflow:hidden;}
+.form-details>summary{list-style:none;cursor:pointer;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--fs-sm);font-weight:700;color:var(--dark);user-select:none;transition:background .12s;}
+.form-details>summary::-webkit-details-marker{display:none;}
+.form-details>summary:hover{background:var(--bg2);}
+.form-details[open]>summary{border-bottom:1px solid var(--border);background:var(--card);}
+.form-details-body{padding:11px 13px;background:var(--card);}
+.fd-right{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;}
+.fd-status{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg2);color:var(--sub);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fd-status.has-val{background:var(--acc-pale);color:var(--acc-dark);}
+.fd-status.is-req{background:#FEF2F2;color:var(--red);}
+.fd-caret{font-size:11px;color:var(--sub2);transition:transform .16s ease;display:inline-block;}
+.form-details[open] .fd-caret{transform:rotate(180deg);color:var(--acc-dark);}
+
+#mk-order-modal .modal{max-width:740px;}
+#mk-order-modal .modal-hdr{padding:13px 18px;}
+#mk-order-modal .modal-body{padding:10px 16px;}
+#mk-order-modal .modal-footer-lg{padding:11px 16px;}
+#mk-order-modal .form-legend{margin-bottom:7px;padding:5px 10px;font-size:11.5px;line-height:1.4;}
+#mk-order-modal .form-section{padding:9px 11px;margin-bottom:7px;}
+#mk-order-modal .form-section-hd{margin-bottom:6px;font-size:12.5px;}
+#mk-order-modal .mk-ch-seg{gap:6px;}
+#mk-order-modal .mk-ch-btn{padding:7px 10px;font-size:13px;min-height:36px;}
+#mk-order-modal .form-grid{gap:6px 8px;}
+#mk-order-modal .mk-grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px;}
+#mk-order-modal .mk-set-bar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px;}
+#mk-order-modal #mk-set-grid{display:flex;gap:8px;align-items:flex-end;flex:1;min-width:0;}
+#mk-order-modal #mk-set-grid>.form-row:first-child{flex:1;min-width:140px;}
+#mk-order-modal .form-row{margin-bottom:5px;}
+#mk-order-modal .form-row:last-child{margin-bottom:0;}
+#mk-order-modal .form-row label{margin-bottom:2px;font-size:11px;}
+#mk-order-modal input:not([type=checkbox]):not([type=radio]),#mk-order-modal select{padding:6px 8px;font-size:12.5px;height:34px;box-sizing:border-box;}
+#mk-order-modal .mk-qty-compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;border:none;background:transparent;padding:0;}
+#mk-order-modal .mk-qty-compact .recipe-item-row{padding:5px 8px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--card);gap:6px;}
+#mk-order-modal .mk-qty-compact .mk-qty-extra-hdr{grid-column:1/-1;background:var(--bg2);border:none;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;color:var(--sub);}
+#mk-order-modal .mk-sp-step{height:28px;}
+#mk-order-modal .mk-sp-step button{width:25px;height:26px;font-size:13px;}
+#mk-order-modal .mk-sp-step .mk-sp-val{width:32px;height:26px;font-size:12.5px;padding:0!important;}
+#mk-order-modal #mk-cart-add-btn{height:34px;padding:0 12px!important;margin:0!important;font-size:12.5px!important;white-space:nowrap;}
+#mk-order-modal .mk-cart-empty{padding:6px 10px;font-size:11px;margin-top:5px;border-radius:var(--r-sm);}
+#mk-order-modal .mk-totals-bar{background:var(--bg2);border-radius:var(--r-sm);padding:7px 12px;margin-top:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;}
+#mk-order-modal .form-details{margin-top:6px;}
+#mk-order-modal .form-details>summary{padding:8px 12px;font-size:12.5px;}
+#mk-order-modal .mk-same-check{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer;margin-bottom:8px;}
+#mk-order-modal .mk-same-check input{width:16px;height:16px;accent-color:var(--acc);}
+@media(max-width:680px){
+  #mk-order-modal .mk-grid-4{grid-template-columns:repeat(2,minmax(0,1fr));}
+  #mk-order-modal .mk-set-bar{grid-template-columns:1fr auto;}
+  #mk-order-modal #mk-cart-add-btn{grid-column:1/-1;width:100%;}
+}
+@media(max-width:600px){
+  #mk-order-modal .mk-qty-compact{grid-template-columns:1fr;}
+}
 </style>
 </head>
 <body>
@@ -1388,55 +1541,65 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
     </div>
   </div>
   <nav id="sidebar-nav">
-    <div class="nav-label">홈</div>
-    <div class="nav-item active" onclick="navigate('dashboard')">
+    <div class="nav-label">오늘 · 매일 운영</div>
+    <div class="nav-item active" data-sec="dashboard" onclick="navigate('dashboard')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg></span>대시보드
     </div>
-    <div class="nav-label">원가 관리</div>
-    <div class="nav-item" onclick="navigate('ingredients')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg></span>원부자재 (재료·부자재)
-    </div>
-    <div class="nav-item" onclick="navigate('recipes')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>레시피 (메뉴)
-    </div>
-    <div class="nav-item" onclick="navigate('costs')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l5-5 4 4 7-8"/><path d="M20 6h-4M20 6v4"/></svg></span>원가 · 순이익 분석
-    </div>
-    <div class="nav-item" onclick="navigate('fees')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h5"/></svg></span>판매 채널 · 원가 설정
-    </div>
-    <div class="nav-label">판매 · 정산</div>
-    <div class="nav-item" onclick="navigate('settlement')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg></span>매출 정산
-    </div>
-    <div class="nav-item" onclick="navigate('milkit')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span>밀키트 판매관리
-    </div>
-    <div class="nav-label">매장 운영</div>
-    <div class="nav-item" onclick="navigate('orders')">
+    <div class="nav-item" data-sec="orders" onclick="navigate('orders')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 12l2.3 2.3 4.4-4.4"/></svg></span>발주 · 입고 관리
     </div>
-    <div class="nav-item" onclick="navigate('suppliers')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10.5h4l3 3V16h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg></span>구입처 관리
+    <div class="nav-item" data-sec="milkit" onclick="navigate('milkit')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span>밀키트 판매관리
     </div>
-    <div class="nav-item" onclick="navigate('recipebook')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A2 2 0 0 1 7 3H20v16H7a2 2 0 0 0-2 2z"/><path d="M5 4.5V21"/></svg></span>레시피북 출력
+    <div class="nav-item" data-sec="settlement" onclick="navigate('settlement')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg></span>매출 정산
     </div>
-    <div class="nav-item" onclick="navigate('labels')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.3"/></svg></span>표시사항 (백라벨)
+
+    <div class="nav-label">메뉴 · 원가</div>
+    <div class="nav-item" data-sec="ingredients" onclick="navigate('ingredients')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg></span>원부자재 (재료·부자재)
     </div>
-    <div class="nav-label">가맹 · 확장</div>
-    <div class="nav-item" onclick="navigate('stores')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0"/><path d="M5 11v9h14v-9"/><path d="M9.5 20v-5h5v5"/></svg></span>가맹점 관리
+    <div class="nav-item" data-sec="recipes" onclick="navigate('recipes')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>레시피 (메뉴)
     </div>
-    <div class="nav-item" onclick="navigate('scout')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></span>매장 조사
+    <div class="nav-item" data-sec="costs" onclick="navigate('costs')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l5-5 4 4 7-8"/><path d="M20 6h-4M20 6v4"/></svg></span>원가 · 순이익 분석
     </div>
-    <div class="nav-label">시스템</div>
-    <div class="nav-item" onclick="navigate('settings')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/></svg></span>설정
+    <div class="nav-item" data-sec="fees" onclick="navigate('fees')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h5"/></svg></span>판매 채널 · 원가 설정
+    </div>
+
+    <div class="nav-group-collapsible" id="nav-group-more">
+      <button type="button" class="nav-group-toggle" id="nav-more-toggle" aria-expanded="false" aria-controls="nav-more-items" onclick="toggleNavMoreGroup()">
+        <span>관리 · 출력 · 가맹</span>
+        <span class="nav-group-meta"><span class="nav-group-cnt">5</span><span class="nav-group-caret">▾</span></span>
+      </button>
+      <div class="nav-group-items" id="nav-more-items">
+        <div class="nav-group-items-inner">
+          <div class="nav-item" data-sec="suppliers" onclick="navigate('suppliers')">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10.5h4l3 3V16h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg></span>구입처 관리
+          </div>
+          <div class="nav-item" data-sec="recipebook" onclick="navigate('recipebook')">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A2 2 0 0 1 7 3H20v16H7a2 2 0 0 0-2 2z"/><path d="M5 4.5V21"/></svg></span>레시피북 출력
+          </div>
+          <div class="nav-item" data-sec="labels" onclick="navigate('labels')">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.3"/></svg></span>표시사항 (백라벨)
+          </div>
+          <div class="nav-item" data-sec="stores" onclick="navigate('stores')">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0"/><path d="M5 11v9h14v-9"/><path d="M9.5 20v-5h5v5"/></svg></span>가맹점 관리
+          </div>
+          <div class="nav-item" data-sec="scout" onclick="navigate('scout')">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></span>매장 조사
+          </div>
+        </div>
+      </div>
     </div>
   </nav>
+  <div id="sidebar-bottom-nav">
+    <div class="nav-item" data-sec="settings" onclick="navigate('settings')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/></svg></span>설정
+    </div>
+  </div>
   <div id="sidebar-footer" onclick="appCheckUpdateNow()" style="cursor:pointer;" title="눌러서 업데이트 확인">v2.0 · 지구인피자 © 2026<br><span class="app-ver"></span>· <u>업데이트 확인</u></div>
 </aside>
 <div id="sidebar-overlay" onclick="closeSidebar()"></div>
@@ -1535,6 +1698,10 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
         <option value="">유통기한 전체</option><option value="danger">3일 이내 임박</option><option value="warn">7일 이내 임박</option>
       </select>
       <span id="ing-count" class="cm-count"></span>
+      <div class="seg-toggle" id="ing-view-toggle" role="group" aria-label="보기 방식">
+        <button type="button" data-mode="table" class="active" onclick="ingSetMode('table')">표</button>
+        <button type="button" data-mode="card" onclick="ingSetMode('card')">카드</button>
+      </div>
     </div>
     <div id="ing-chips"></div>
     <input type="hidden" id="ing-cat-filter"><datalist id="ing-cat-list"></datalist>
@@ -1567,12 +1734,14 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
     </div>
     <div class="tabs" id="rec-tabs" style="flex-wrap:wrap;"></div>
     <div id="rec-pane-recipes">
-    <div class="toolbar">
+    <div class="rec-toolbar-row">
       <div class="cm-search"><input type="search" id="rec-search" placeholder="메뉴명·재료 검색 (초성 가능)" oninput="renderRecipes()"></div>
+      <button type="button" class="f-toggle" id="rec-reorder-btn" onclick="recToggleReorder()" title="레시피 순서 위·아래 이동">↕ 순서 편집</button>
       <input type="hidden" id="rec-cat-filter"><datalist id="rec-cat-list"></datalist>
     </div>
     <div id="rec-chips">
     </div>
+    <div id="rec-summary-bar"></div>
     <div class="list-hint"><span class="hover-only">행을 클릭하면 수정 · 마우스를 올리면 삭제가 나타납니다</span><span class="swipe-only">행을 누르면 수정 · 왼쪽으로 밀면 삭제가 나타납니다</span></div>
     <div class="mlist" id="rec-list"></div>
     </div>
@@ -1637,9 +1806,9 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
     <div id="order-lowstock-bar" style="margin-bottom:14px;"></div>
 
     <!-- tabs -->
-    <div class="tab-bar" style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px;">
-      <button id="tab-plan-btn" class="tab-btn active" onclick="showOrderTab('plan')" style="padding:8px 20px;background:none;border:none;border-bottom:2px solid var(--acc);font-weight:700;cursor:pointer;margin-bottom:-2px;color:var(--acc);">발주 계획</button>
-      <button id="tab-recv-btn" class="tab-btn" onclick="showOrderTab('recv')" style="padding:8px 20px;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;color:var(--sub2);">입고 기록</button>
+    <div class="tabs order-tabs" role="tablist" aria-label="발주 · 입고 탭">
+      <button id="tab-plan-btn" class="tab tab-btn active" onclick="showOrderTab('plan')">발주 계획</button>
+      <button id="tab-recv-btn" class="tab tab-btn" onclick="showOrderTab('recv')">입고 기록</button>
     </div>
 
     <!-- TAB: 발주계획 -->
@@ -2522,23 +2691,29 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
         <label>메모</label>
         <textarea id="ing-notes" placeholder="보관 방법, 특이사항 등…"></textarea>
       </div>
-      <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
-          <label style="margin:0;font-weight:600;">영양성분 (100g당) <span style="font-weight:400;color:var(--sub2);font-size:11px;">식약처 대표값 · 수정 가능</span></label>
-          <button type="button" class="btn btn-out btn-sm" style="flex-shrink:0;" onclick="fillIngNutriFromRef()">식약처 추정값 불러오기</button>
+      <details class="form-details" id="ing-nutri-details">
+        <summary>
+          <span>영양성분 · 표시사항 정보 <small style="font-weight:400;color:var(--sub2);">(선택 · 100g당 백라벨용)</small></span>
+          <span class="fd-right"><span class="fd-status" id="ing-nutri-status">미입력</span><span class="fd-caret">▾</span></span>
+        </summary>
+        <div class="form-details-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:11.5px;color:var(--sub2);">식약처 대표값 · 수정 가능</span>
+            <button type="button" class="btn btn-out btn-sm" style="flex-shrink:0;" onclick="fillIngNutriFromRef()">식약처 추정값 불러오기</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-row"><label>열량 kcal</label><input type="text" id="ing-n-kcal"></div>
+            <div class="form-row"><label>나트륨 mg</label><input type="text" id="ing-n-na"></div>
+            <div class="form-row"><label>탄수화물 g</label><input type="text" id="ing-n-carb"></div>
+            <div class="form-row"><label>당류 g</label><input type="text" id="ing-n-sugar"></div>
+            <div class="form-row"><label>지방 g</label><input type="text" id="ing-n-fat"></div>
+            <div class="form-row"><label>트랜스지방 g</label><input type="text" id="ing-n-trans"></div>
+            <div class="form-row"><label>포화지방 g</label><input type="text" id="ing-n-sat"></div>
+            <div class="form-row"><label>콜레스테롤 mg</label><input type="text" id="ing-n-chol"></div>
+            <div class="form-row"><label>단백질 g</label><input type="text" id="ing-n-protein"></div>
+          </div>
         </div>
-        <div class="form-grid">
-          <div class="form-row"><label>열량 kcal</label><input type="text" id="ing-n-kcal"></div>
-          <div class="form-row"><label>나트륨 mg</label><input type="text" id="ing-n-na"></div>
-          <div class="form-row"><label>탄수화물 g</label><input type="text" id="ing-n-carb"></div>
-          <div class="form-row"><label>당류 g</label><input type="text" id="ing-n-sugar"></div>
-          <div class="form-row"><label>지방 g</label><input type="text" id="ing-n-fat"></div>
-          <div class="form-row"><label>트랜스지방 g</label><input type="text" id="ing-n-trans"></div>
-          <div class="form-row"><label>포화지방 g</label><input type="text" id="ing-n-sat"></div>
-          <div class="form-row"><label>콜레스테롤 mg</label><input type="text" id="ing-n-chol"></div>
-          <div class="form-row"><label>단백질 g</label><input type="text" id="ing-n-protein"></div>
-        </div>
-      </div>
+      </details>
     </div>
     <div class="modal-footer-lg">
       <button class="btn btn-out" onclick="closeModal('ing-modal')">취소</button>
@@ -3116,27 +3291,25 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
 
 <!-- ===MILKIT ORDER MODAL=== -->
 <div class="modal-bg" id="mk-order-modal">
-  <div class="modal" style="max-width:640px;">
+  <div class="modal" style="max-width:740px;">
     <div class="modal-hdr">
       <h4 id="mk-order-modal-title">주문 등록</h4>
       <button class="btn btn-icon btn-out" onclick="closeModal('mk-order-modal')">✕</button>
     </div>
     <div class="modal-body">
-      <div class="form-legend"><b class="req">*</b>표시는 <b>꼭 입력</b>해야 하는 항목입니다. <b>연락처·배송주소</b>는 택배발송·직접배송일 때 필요해요.</div>
-
       <!-- 판매 유형 (온라인/택배 vs 매장/현장) -->
-      <div class="form-section" style="padding-bottom:6px;">
+      <div class="form-section" style="padding:7px 9px;">
         <div class="mk-ch-seg">
           <button type="button" id="mk-ch-online" class="mk-ch-btn is-active" onclick="mkSetChannel('online')">온라인 · 택배</button>
           <button type="button" id="mk-ch-store" class="mk-ch-btn" onclick="mkSetChannel('store')">매장 · 현장구매</button>
         </div>
-        <div id="mk-ch-hint" style="font-size:11.5px;color:var(--sub2);margin-top:8px;line-height:1.5;"></div>
+        <div id="mk-ch-hint" style="font-size:11px;color:var(--sub2);margin-top:4px;line-height:1.35;"></div>
       </div>
 
-      <!-- ① 기본 정보 -->
+      <!-- ① 기본 정보 (주문자 · 일시) -->
       <div class="form-section">
-        <div class="form-section-hd"><span class="fs-num">1</span>기본 정보</div>
-        <div class="form-grid">
+        <div class="form-section-hd"><span class="fs-num">1</span>주문자 · 주문일시</div>
+        <div class="mk-grid-4">
           <div class="form-row">
             <label>주문일자 <span class="req">*</span></label>
             <input type="date" id="mk-order-date">
@@ -3155,100 +3328,48 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
             </div>
           </div>
           <div class="form-row" id="mk-row-phone">
-            <label>연락처 <span class="req-note">(택배발송 시 필수)</span></label>
+            <label>연락처 <span class="req-note">(택배 필수)</span></label>
             <input type="tel" id="mk-order-phone" placeholder="010-0000-0000" oninput="this.value=formatPhone(this.value);mkSyncRecipientPh();this.classList.remove('input-invalid')">
           </div>
         </div>
       </div>
 
-      <!-- ② 상품 · 금액 -->
+      <!-- ② 상품 · 수량 · 결제금액 -->
       <div class="form-section">
-        <div class="form-section-hd"><span class="fs-num">2</span>상품 · 금액</div>
-        <div class="mk-pl-box"><div class="mk-pl-hd"><b>가격 기준</b><span id="mk-pl-note"></span></div><div id="mk-pl-chips" class="mk-pl-chips"></div></div>
-        <label class="mk-custom-toggle"><input type="checkbox" id="mk-order-custom" onchange="mkSetCustomMode(this.checked)"><span><b>단체·행사 가격 직접 입력</b><small>세트 자동할인 없이, 상품별 단가와 실제 받은 금액을 직접 정해요 (예: 개별 10개씩 30개를 협의 가격으로 판매)</small></span></label>
-        <div class="form-grid" id="mk-set-grid">
-          <div class="form-row">
-            <label>구성유형 (세트) <span class="req">*</span></label>
-            <select id="mk-order-settype" onchange="mkSetTypeChanged()"></select>
-          </div>
-          <div class="form-row">
-            <label>세트수량</label>
-            <div class="qty-stepper">
-              <button type="button" onclick="stepInputQty('mk-order-setqty',-1,1,false,mkUpdateOrderTotals)" aria-label="세트수량 감소">−</button>
-              <input type="text" inputmode="numeric" id="mk-order-setqty" value="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');mkUpdateOrderTotals()">
-              <button type="button" onclick="stepInputQty('mk-order-setqty',1,1,false,mkUpdateOrderTotals)" aria-label="세트수량 증가">＋</button>
+        <div class="form-section-hd"><span class="fs-num">2</span>상품 · 수량 · 결제금액</div>
+        <div class="mk-set-bar">
+          <div id="mk-set-grid">
+            <div class="form-row" style="margin:0;">
+              <label>구성유형 (세트) <span class="req">*</span></label>
+              <select id="mk-order-settype" onchange="mkSetTypeChanged()"></select>
+            </div>
+            <div class="form-row" style="margin:0;">
+              <label>세트수량</label>
+              <div class="qty-stepper" style="height:34px;">
+                <button type="button" onclick="stepInputQty('mk-order-setqty',-1,1,false,mkUpdateOrderTotals)" aria-label="세트수량 감소">−</button>
+                <input type="text" inputmode="numeric" id="mk-order-setqty" value="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');mkUpdateOrderTotals()">
+                <button type="button" onclick="stepInputQty('mk-order-setqty',1,1,false,mkUpdateOrderTotals)" aria-label="세트수량 증가">＋</button>
+              </div>
             </div>
           </div>
+          <button type="button" id="mk-cart-add-btn" onclick="mkCartAdd()" style="border:1.5px dashed var(--acc);border-radius:var(--r-sm);background:var(--acc-pale);color:var(--acc-dark);font-family:inherit;font-weight:700;cursor:pointer;">+ 장바구니 담기</button>
         </div>
-        <div id="mk-set-hint" style="font-size:11px;color:var(--sub2);margin:2px 0 8px;line-height:1.6;"><b>세트를 먼저 고르면</b>아래 구성 상품이 자동으로 채워집니다. 한 구성을 만든 뒤 <b>「담기」</b>를 누르면 장바구니에 쌓이고, <b>여러 세트·낱개를 함께</b>담아 한 번에 결제할 수 있어요.</div>
-        <div class="form-row">
-          <label>구성 상품 수량 <span class="req">*</span><span class="req-note">(세트 선택 시 자동)</span></label>
-          <div class="recipe-items-list" id="mk-order-qty-rows"></div>
+        <div class="form-row" style="margin-top:4px;">
+          <div class="recipe-items-list mk-qty-compact" id="mk-order-qty-rows"></div>
         </div>
-        <div id="mk-order-nodiscount" style="display:none;font-size:11.5px;color:var(--sub);margin:-2px 2px 8px;line-height:1.5;">정해진 세트 구성이 아니어서 <b>자동 할인이 없어요.</b>필요하면 아래 <b>직접 할인</b>에 금액을 넣으세요.</div>
-        <div id="mk-custom-box" class="mk-custom-box" style="display:none;">
-          <span><b>실제 받은 금액 (총액)</b><small>비워두면 단가 × 수량 합계 · 배송비 자동 추가 없음</small></span>
-          <span class="mk-custom-total"><input type="text" id="mk-order-custom-total" inputmode="numeric" placeholder="0" oninput="this.value=commaFmt(this.value);_mkCustomTotalDirty=!!this.value;mkUpdateOrderTotals()"><em>원</em></span>
-        </div>
-        <div id="mk-manual-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--bg2);border-radius:var(--r-md);margin-bottom:8px;flex-wrap:wrap;">
-          <span style="font-size:12.5px;font-weight:600;">직접 할인 조정 <span class="req-note">(＋추가 / －축소)</span></span>
-          <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;">
-            <input type="text" id="mk-order-manual-discount" inputmode="numeric" placeholder="0" value="" oninput="mkManualDiscountInput(this)" style="width:110px;text-align:right;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;box-sizing:border-box;">원
-          </span>
-        </div>
-        <button type="button" id="mk-cart-add-btn" onclick="mkCartAdd()" style="width:100%;margin-bottom:12px;padding:12px;border:1.5px dashed var(--acc);border-radius:var(--r-md);background:var(--acc-pale);color:var(--acc-dark);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">이 구성 담기</button>
         <div id="mk-cart-list" class="mk-cart-list"></div>
-        <div style="background:var(--bg2);border-radius:var(--r-md);padding:12px 16px;margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;">
-          <span>정가합계 <b class="num" id="mk-order-listtotal">0원</b></span>
-          <span><span id="mk-order-discount-lbl">할인금액</span><b class="num" style="color:var(--red);" id="mk-order-discount">0원</b></span>
+        <div class="mk-totals-bar">
+          <span>정가 <b class="num" id="mk-order-listtotal">0원</b></span>
+          <span><span id="mk-order-discount-lbl">할인</span> <b class="num" style="color:var(--red);" id="mk-order-discount">0원</b></span>
           <span style="display:none;">배송비(낱개) <b class="num" style="color:var(--acc-dark);" id="mk-order-shipfee">0원</b></span>
           <span>결제금액 <b class="num" style="color:var(--acc-dark);font-size:15px;" id="mk-order-paytotal">0원</b></span>
         </div>
-        <label style="display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--txt);cursor:pointer;padding:8px 2px;line-height:1.55;">
-          <input type="checkbox" id="mk-order-promo" style="width:17px;height:17px;flex:0 0 auto;margin-top:1px;">
-          <span style="flex:1;min-width:0;">홍보용 무료 발송 — <b>매출·수익에서 제외</b><span class="req-note">(출고·택배는 그대로)</span></span>
-        </label>
       </div>
 
-      <!-- ③ 받는 분 · 배송지 -->
-      <div class="form-section" id="mk-sec-recipient">
-        <div class="form-section-hd"><span class="fs-num">3</span>받는 분 · 배송지</div>
-        <div class="form-grid" id="mk-order-recipient-box">
-          <div class="form-row">
-            <label>받는 분</label>
-            <input type="text" id="mk-order-recipient" placeholder="주문자와 동일">
-          </div>
-          <div class="form-row">
-            <label>받는 분 연락처</label>
-            <input type="tel" id="mk-order-recipient-phone" placeholder="주문자와 동일" oninput="this.value=formatPhone(this.value)">
-          </div>
-        </div>
-        <div style="font-size:11.5px;color:var(--sub);margin:-2px 0 10px;line-height:1.5;">선물·대리주문 등 <b>받는 분이 다르면</b>이름을 입력하세요. 비워두면 주문자와 동일하게 처리됩니다.</div>
-        <div class="form-row">
-          <label>배송주소 (도로명) <span class="req-note">(택배발송 시 필수)</span></label>
-          <textarea id="mk-order-address" rows="2" placeholder="주소검색으로 도로명 주소 입력" style="width:100%;box-sizing:border-box;resize:vertical;line-height:1.55;min-height:46px;overflow:hidden;" oninput="this.classList.remove('input-invalid');mkAutoGrow(this)"></textarea>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-            <button type="button" class="btn btn-out btn-sm" onclick="openAddressSearch('mk-order-address','mk-order-address-detail')">주소검색</button>
-            <button type="button" class="btn btn-out btn-sm" onclick="openPlaceSearch('mk-order-address','mk-order-address-detail')" title="가게 상호 검색 (스타벅스 강남역점 등)">상호검색</button>
-          </div>
-        </div>
-        <div class="form-grid">
-          <div class="form-row">
-            <label>상세주소 <span class="req-note">(동·호수 등)</span></label>
-            <input type="text" id="mk-order-address-detail" placeholder="예: 103동 2601호">
-          </div>
-          <div class="form-row">
-            <label>희망수령일 <span class="req-note">(고객이 받고 싶은 날)</span></label>
-            <input type="date" id="mk-order-desired" onchange="mkDeliveryHint()">
-          </div>
-        </div>
-        <div id="mk-order-deliv-hint" style="display:none;font-size:12px;color:var(--acc-dark);background:var(--acc-pale);border-radius:8px;padding:9px 12px;margin:2px 0 4px;line-height:1.6;"></div>
-      </div>
-
-      <!-- ④ 결제 · 배송상태 -->
-      <div class="form-section">
-        <div class="form-section-hd"><span class="fs-num">4</span>결제 · 배송상태</div>
-        <div class="form-grid">
+      <!-- ③ 결제 · 배송 상태 (핵심) -->
+      <div class="form-section" style="margin-bottom:6px;">
+        <div class="form-section-hd"><span class="fs-num">3</span>결제 · 배송 상태</div>
+        <div class="mk-grid-4">
           <div class="form-row">
             <label>결제방법</label>
             <select id="mk-order-paymethod" onchange="mkPayMethodChanged()">
@@ -3268,7 +3389,7 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
           </div>
           <div class="form-row" id="mk-row-delmethod">
             <label>배송방법</label>
-            <select id="mk-order-delmethod" onchange="mkDeliveryHint();mkUpdateOrderTotals()">
+            <select id="mk-order-delmethod" onchange="mkDeliveryHint();mkUpdateOrderTotals();mkUpdateAccordionBadges()">
               <option value="택배발송">택배발송</option>
               <option value="직접배송">직접배송</option>
               <option value="직접수령">직접수령</option>
@@ -3284,20 +3405,102 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
             </select>
           </div>
           <div class="form-row" id="mk-row-shipped">
-            <label>발송일 <span class="req-note">(실제 보낸 날 · 재고 차감 기준 · 자동 입력)</span></label>
+            <label>발송일 <span class="req-note">(재고 차감 · 자동)</span></label>
             <input type="date" id="mk-order-shipped">
-            <div style="font-size:11px;color:var(--sub2);margin-top:4px;line-height:1.5;">배송상태를 <b>배송중</b>으로 바꾸면 오늘 날짜로 <b>자동 입력</b>됩니다. 희망수령일과 헷갈리지 않게, 준비중일 땐 숨겨집니다.</div>
           </div>
         </div>
-        <div class="form-row" id="mk-row-tracking">
-          <label>송장번호</label>
-          <input type="text" id="mk-order-tracking" placeholder="택배 송장번호">
-        </div>
-        <div class="form-row">
-          <label>비고</label>
-          <textarea id="mk-order-note" placeholder="특이사항, 요청사항…"></textarea>
-        </div>
       </div>
+
+      <!-- 접이식 1: 받는 분 · 배송지 정보 -->
+      <div id="mk-sec-recipient">
+        <details class="form-details" id="mk-acc-recipient">
+          <summary>
+            <span>받는 분 · 배송지 정보</span>
+            <span class="fd-right"><span class="fd-status" id="mk-acc-recip-st">주문자와 동일</span><span class="fd-caret">▾</span></span>
+          </summary>
+          <div class="form-details-body">
+            <label class="mk-same-check">
+              <input type="checkbox" id="mk-same-as-orderer" checked onchange="mkToggleSameRecipient(this.checked)">
+              <span>받는 분이 주문자와 동일 (다를 때만 해제해서 입력)</span>
+            </label>
+            <div class="form-grid" id="mk-order-recipient-box" style="display:none;margin-bottom:8px;">
+              <div class="form-row">
+                <label>받는 분</label>
+                <input type="text" id="mk-order-recipient" placeholder="주문자와 동일" oninput="mkUpdateAccordionBadges()">
+              </div>
+              <div class="form-row">
+                <label>받는 분 연락처</label>
+                <input type="tel" id="mk-order-recipient-phone" placeholder="주문자와 동일" oninput="this.value=formatPhone(this.value);mkUpdateAccordionBadges()">
+              </div>
+            </div>
+            <div class="form-row">
+              <label>배송주소 (도로명) <span class="req-note">(택배발송 시 필수)</span></label>
+              <textarea id="mk-order-address" rows="2" placeholder="주소검색으로 도로명 주소 입력" style="width:100%;box-sizing:border-box;resize:vertical;line-height:1.5;min-height:42px;overflow:hidden;" oninput="this.classList.remove('input-invalid');mkAutoGrow(this);mkUpdateAccordionBadges()"></textarea>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                <button type="button" class="btn btn-out btn-sm" onclick="openAddressSearch('mk-order-address','mk-order-address-detail')">주소검색</button>
+                <button type="button" class="btn btn-out btn-sm" onclick="openPlaceSearch('mk-order-address','mk-order-address-detail')" title="가게 상호 검색 (스타벅스 강남역점 등)">상호검색</button>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-top:6px;">
+              <div class="form-row">
+                <label>상세주소 <span class="req-note">(동·호수 등)</span></label>
+                <input type="text" id="mk-order-address-detail" placeholder="예: 103동 2601호" oninput="mkUpdateAccordionBadges()">
+              </div>
+              <div class="form-row">
+                <label>희망수령일 <span class="req-note">(고객 희망일)</span></label>
+                <input type="date" id="mk-order-desired" onchange="mkDeliveryHint();mkUpdateAccordionBadges()">
+              </div>
+            </div>
+            <div id="mk-order-deliv-hint" style="display:none;font-size:12px;color:var(--acc-dark);background:var(--acc-pale);border-radius:8px;padding:8px 11px;margin-top:6px;line-height:1.5;"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- 접이식 2: 단체·행사 직접가격 · 할인 · 홍보용 옵션 -->
+      <details class="form-details" id="mk-acc-pricing">
+        <summary>
+          <span>단체·행사 직접가격 · 할인 · 홍보용 옵션</span>
+          <span class="fd-right"><span class="fd-status" id="mk-acc-price-st">기본 정가</span><span class="fd-caret">▾</span></span>
+        </summary>
+        <div class="form-details-body">
+          <div class="mk-pl-box" style="margin-bottom:8px;"><div class="mk-pl-hd"><b>가격 기준</b><span id="mk-pl-note"></span></div><div id="mk-pl-chips" class="mk-pl-chips"></div></div>
+          <label class="mk-custom-toggle" style="margin-bottom:8px;"><input type="checkbox" id="mk-order-custom" onchange="mkSetCustomMode(this.checked);mkUpdateAccordionBadges()"><span><b>단체·행사 가격 직접 입력</b><small>세트 자동할인 없이, 상품별 단가와 실제 받은 금액을 직접 정해요</small></span></label>
+          <div id="mk-custom-box" class="mk-custom-box" style="display:none;">
+            <span><b>실제 받은 금액 (총액)</b><small>비워두면 단가 × 수량 합계 · 배송비 자동 추가 없음</small></span>
+            <span class="mk-custom-total"><input type="text" id="mk-order-custom-total" inputmode="numeric" placeholder="0" oninput="this.value=commaFmt(this.value);_mkCustomTotalDirty=!!this.value;mkUpdateOrderTotals();mkUpdateAccordionBadges()"><em>원</em></span>
+          </div>
+          <div id="mk-manual-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--bg2);border-radius:var(--r-sm);margin-bottom:8px;flex-wrap:wrap;">
+            <span style="font-size:12.5px;font-weight:600;">직접 할인 조정 <span class="req-note">(＋추가 / －축소)</span></span>
+            <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;">
+              <input type="text" id="mk-order-manual-discount" inputmode="numeric" placeholder="0" value="" oninput="mkManualDiscountInput(this);mkUpdateAccordionBadges()" style="width:110px;text-align:right;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;box-sizing:border-box;">원
+            </span>
+          </div>
+          <div id="mk-order-nodiscount" style="display:none;font-size:11.5px;color:var(--sub);margin-bottom:6px;line-height:1.5;">정해진 세트 구성이 아니어서 <b>자동 할인이 없어요.</b> 필요하면 위 <b>직접 할인</b>에 금액을 넣으세요.</div>
+          <div id="mk-set-hint" style="font-size:11px;color:var(--sub2);margin-bottom:6px;line-height:1.5;">세트를 고르면 상품이 자동 채워지며, <b>장바구니 담기</b>로 여러 세트·낱개를 한 주문에 묶을 수 있어요.</div>
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--txt);cursor:pointer;padding:4px 2px;line-height:1.5;">
+            <input type="checkbox" id="mk-order-promo" onchange="mkUpdateAccordionBadges()" style="width:16px;height:16px;flex:0 0 auto;margin-top:2px;">
+            <span style="flex:1;min-width:0;">홍보용 무료 발송 — <b>매출·수익에서 제외</b> <span class="req-note">(출고·택배는 그대로)</span></span>
+          </label>
+        </div>
+      </details>
+
+      <!-- 접이식 3: 택배 송장 · 배송 메모 -->
+      <details class="form-details" id="mk-acc-shipping">
+        <summary>
+          <span>택배 송장 · 배송 메모</span>
+          <span class="fd-right"><span class="fd-status" id="mk-acc-ship-st">미입력</span><span class="fd-caret">▾</span></span>
+        </summary>
+        <div class="form-details-body">
+          <div class="form-row" id="mk-row-tracking">
+            <label>송장번호</label>
+            <input type="text" id="mk-order-tracking" placeholder="택배 송장번호" oninput="mkUpdateAccordionBadges()">
+          </div>
+          <div class="form-row">
+            <label>비고 · 배송 메모</label>
+            <textarea id="mk-order-note" rows="2" placeholder="특이사항, 요청사항…" oninput="mkUpdateAccordionBadges()"></textarea>
+          </div>
+        </div>
+      </details>
     </div>
     <div class="modal-error" id="mk-order-error"></div>
     <div class="modal-footer-lg">
@@ -3871,13 +4074,27 @@ function openMobileMenu(){
   if(!nav||!grid) return;
   const cur=(currentAppView&&currentAppView().sec)||'';
   let html='';
+  const addItem=el=>{
+    const sec=el.dataset.sec||((el.getAttribute('onclick')||'').match(/navigate\('([^']+)'\)/)||[])[1];
+    if(!sec) return;
+    const icon=el.querySelector('.nav-icon')?el.querySelector('.nav-icon').innerHTML:'';
+    const label=el.textContent.trim();
+    html+=`<button class="mm-tile${sec===cur?' active':''}" onclick="navigate('${sec}');closeMobileMenu()">${icon}<span>${label}</span></button>`;
+  };
   [...nav.children].forEach(el=>{
     if(el.classList.contains('nav-label')){ html+=`<div class="mm-group">${el.textContent.trim()}</div>`; return; }
-    if(!el.classList.contains('nav-item')) return;
-    const m=(el.getAttribute('onclick')||'').match(/navigate\('([^']+)'\)/); if(!m) return;
-    const sec=m[1]; const icon=el.querySelector('.nav-icon')?el.querySelector('.nav-icon').innerHTML:''; const label=el.textContent.trim();
-    html+=`<button class="mm-tile${sec===cur?' active':''}" onclick="navigate('${sec}');closeMobileMenu()">${icon}<span>${label}</span></button>`;
+    if(el.classList.contains('nav-item')){ addItem(el); return; }
+    if(el.classList.contains('nav-group-collapsible')){
+      const t=el.querySelector('.nav-group-toggle>span');
+      if(t) html+=`<div class="mm-group">${t.textContent.trim()}</div>`;
+      el.querySelectorAll('.nav-item').forEach(addItem);
+    }
   });
+  const bnav=document.getElementById('sidebar-bottom-nav');
+  if(bnav){
+    html+=`<div class="mm-group">시스템</div>`;
+    bnav.querySelectorAll('.nav-item').forEach(addItem);
+  }
   html+=`<button class="mm-ver" onclick="closeMobileMenu();appCheckUpdateNow()"><span class="app-ver">버전 ${APP_BUILD}</span>· 업데이트 확인</button>`;
   grid.innerHTML=html;
   document.getElementById('mm-backdrop').classList.add('open');
@@ -4058,13 +4275,27 @@ const SECTIONS = {
   recipes:'레시피 (메뉴)', recipebook:'레시피북 출력', labels:'표시사항 (백라벨)',
   costs:'원가 · 순이익 분석', fees:'판매 채널 · 원가 설정', settlement:'매출 정산', stores:'가맹점 관리', scout:'매장 조사', milkit:'밀키트 판매관리', settings:'설정'
 };
+const NAV_MORE_SECS = ['suppliers','recipebook','labels','stores','scout'];
+function setNavMoreGroup(open){
+  const g=document.getElementById('nav-group-more');
+  const b=document.getElementById('nav-more-toggle');
+  if(!g) return;
+  g.classList.toggle('open', !!open);
+  if(b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function toggleNavMoreGroup(){
+  const g=document.getElementById('nav-group-more');
+  if(!g) return;
+  setNavMoreGroup(!g.classList.contains('open'));
+}
 function navigate(name, fromHistory){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('sec-'+name).classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>{
-    if(n.getAttribute('onclick')===`navigate('${name}')`) n.classList.add('active');
+    if(n.dataset.sec===name || n.getAttribute('onclick')===`navigate('${name}')`) n.classList.add('active');
   });
+  if(NAV_MORE_SECS.includes(name)) setNavMoreGroup(true);
   document.getElementById('topbar-title').textContent = SECTIONS[name]||name;
   document.querySelectorAll('#bottom-nav button').forEach(b=>b.classList.toggle('active', b.dataset.nav===name));
   // 모바일: 날짜를 현재 섹션 제목줄(우측)에 붙임 → 상단 빈 줄 없이 제목과 한 줄로
@@ -4523,8 +4754,17 @@ function refreshIngCategoryLists(){
 /* =====================================================================
    원부자재 — 빠른 검색 · 가격 바로 수정(영향 미리보기) · 가격 이력
    ===================================================================== */
-let ingView=(function(){ try{ return Object.assign({kind:'', cat:'', sort:'name', exp:''}, JSON.parse(localStorage.getItem('jgp_ingView')||'{}')); }catch(_){ return {kind:'',cat:'',sort:'name',exp:''}; } })();
+let ingView=(function(){ try{ return Object.assign({kind:'', cat:'', sort:'name', exp:'', mode:'table'}, JSON.parse(localStorage.getItem('jgp_ingView')||'{}')); }catch(_){ return {kind:'',cat:'',sort:'name',exp:'',mode:'table'}; } })();
 function ingSaveView(){ try{ localStorage.setItem('jgp_ingView', JSON.stringify(ingView)); }catch(_){} }
+function ingSetMode(mode){ ingView.mode=(mode==='card'?'card':'table'); ingSaveView(); ingSyncControls(); renderIngredients(); }
+function expiryCompactBadge(dateStr){
+  if(!dateStr) return '<span class="dtbl-sub">—</span>';
+  const d = Math.floor((new Date(dateStr)-new Date())/86400000);
+  const cls = expiryClass(dateStr);
+  const label = d<0?'만료':'D-'+d;
+  const bcls = cls==='expiry-danger'?'danger':cls==='expiry-warn'?'warn':'ok';
+  return `<span class="dtbl-exp ${bcls}" title="${dateStr}">${dateStr.slice(5)} (${label})</span>`;
+}
 /* 재료 id → 쓰이는 곳 (레시피·밀키트·부자재 세트) */
 function ingUsageMap(){
   const m={};
@@ -4558,8 +4798,45 @@ function renderIngredients(){
   list.sort((a,b)=>s==='recent'?String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')) : s==='used'?(usage[b.id]||[]).length-(usage[a.id]||[]).length : s==='price'?(Number(b.purchasePrice)||0)-(Number(a.purchasePrice)||0) : s==='stock'?((Number(a.stock)||0)-(Number(a.minStock)||0))-((Number(b.stock)||0)-(Number(b.minStock)||0)) : String(a.name).localeCompare(String(b.name),'ko'));
   document.getElementById('ing-chips').innerHTML=cmChips(kindChips, ingView.kind, 'ingSetKind')+cmChips(catChips, ingView.cat, 'ingSetCat');
   const cnt=document.getElementById('ing-count'); if(cnt) cnt.textContent=`${list.length}개`;
+  ingSyncControls();
   if(!list.length){
     el.innerHTML=`<div class="empty-state"><div class="empty-icon" style="font-size:22px;opacity:.35;margin-bottom:8px;">—</div><p>${q?`'${cmEsc(q)}' 검색 결과가 없습니다`:'조건에 맞는 재료가 없습니다'}</p>${q?`<button class="btn btn-acc btn-sm" style="margin-top:10px;" onclick="openIngModal();document.getElementById('ing-name').value=${JSON.stringify(cmNormWidth(q).trim()).replace(/"/g,'&quot;')}">+ '${cmEsc(q)}' 새로 등록</button>`:''}</div>`;
+    return;
+  }
+  const viewMode = ingView.mode==='card' ? 'card' : 'table';
+  if(viewMode==='table'){
+    const trashSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>';
+    el.innerHTML=`<div class="dtbl-wrap"><table class="dtbl ing-tbl"><thead><tr>
+      <th>재료명</th>
+      <th>분류</th>
+      <th class="num-col">구입가</th>
+      <th class="num-col">용량 · 환산단가</th>
+      <th class="ctr-col">사용처</th>
+      <th class="num-col">재고</th>
+      <th>유통기한</th>
+      <th>구입처</th>
+      <th class="dtbl-act-col"></th>
+    </tr></thead><tbody>`+list.map(i=>{
+      const pp = i.purchasePrice ? comma(Math.round(i.purchasePrice))+'원' : '미입력';
+      const pq = i.purchaseQty ? comma(i.purchaseQty)+(i.purchaseUnit||'g') : (i.unit||'');
+      const unitPriceLabel = i.purchaseUnit==='개' ? '원/개' : '원/'+(i.purchaseUnit||'g');
+      const up = i.price ? `${i.price%1===0?comma(i.price):Number(i.price).toFixed(2)}${unitPriceLabel}` : '';
+      const lowStock = (Number(i.stock)||0)<=(Number(i.minStock)||0)&&i.minStock;
+      const u=usage[i.id]||[]; const ch=ingLastChange(i);
+      const chBadge= ch && (Date.now()-new Date(ch.date))<90*864e5 ? `<span class="ing-chg ${ch.pct>0?'up':'down'}" title="${ch.date} ${comma(ch.from)}→${comma(ch.to)}원">${ch.pct>0?'▲':'▼'}${Math.abs(ch.pct*100).toFixed(0)}%</span>` : '';
+      const sup = i.supplierId ? cmEsc(supName(i.supplierId)) : '<span class="dtbl-sub">—</span>';
+      return `<tr class="dtbl-row" onclick="openIngModal('${i.id}')">
+        <td class="name-col"><div class="dtbl-name-wrap"><span class="dtbl-name" title="${cmEsc(i.name)}">${cmEsc(i.name)}</span>${cmIsPackIng(i)?'<span class="badge badge-gray" style="flex-shrink:0;">부자재</span>':''}${lowStock?'<span class="badge badge-red" style="flex-shrink:0;">부족</span>':''}</div></td>
+        <td><span class="dtbl-cat" title="${cmEsc(i.category||'기타')}">${cmEsc(i.category||'기타')}</span></td>
+        <td class="num-col"><button type="button" class="dtbl-pricebtn" onclick="event.stopPropagation();openIngPrice('${i.id}')" title="클릭해서 가격 바로 수정">${pp}<span class="edit-ico">✎</span></button>${chBadge}</td>
+        <td class="num-col"><span class="dtbl-sub">${pq?cmEsc(pq):'—'}${up?' · <b>'+up+'</b>':''}</span></td>
+        <td class="ctr-col">${u.length?`<span class="dtbl-sub" style="color:var(--text);" title="${cmEsc(u.slice(0,12).join(', '))}">${u.length}곳</span>`:'<span class="dtbl-sub">—</span>'}</td>
+        <td class="num-col"><b class="${lowStock?'color-red':''}">${comma(i.stock)||0}</b>${i.minStock?`<span class="dtbl-sub">/${comma(i.minStock)}</span>`:''}</td>
+        <td>${expiryCompactBadge(i.expiry)}</td>
+        <td><span class="dtbl-sub" style="color:var(--sub);">${sup}</span></td>
+        <td class="dtbl-act-col" onclick="event.stopPropagation();"><span class="dtbl-acts"><button type="button" class="dtbl-icon-btn del" title="삭제" onclick="event.stopPropagation();deleteIngredient('${i.id}')">${trashSvg}</button></span></td>
+      </tr>`;
+    }).join('')+`</tbody></table></div>`;
     return;
   }
   el.innerHTML=list.map(i=>{
@@ -4588,7 +4865,12 @@ function renderIngredients(){
   }).join('');
   attachSwipe('ing-list');
 }
-function ingSyncControls(){ const a=document.getElementById('ing-sort'); if(a) a.value=ingView.sort||'name'; const b=document.getElementById('ing-expiry-filter'); if(b) b.value=ingView.exp||''; }
+function ingSyncControls(){
+  const a=document.getElementById('ing-sort'); if(a) a.value=ingView.sort||'name';
+  const b=document.getElementById('ing-expiry-filter'); if(b) b.value=ingView.exp||'';
+  const vt=document.getElementById('ing-view-toggle');
+  if(vt){ const m=ingView.mode==='card'?'card':'table'; vt.querySelectorAll('button').forEach(btn=>btn.classList.toggle('active', btn.dataset.mode===m)); }
+}
 function ingSetKind(k){ ingView.kind=k; ingSaveView(); renderIngredients(); }
 function ingSetCat(c){ ingView.cat=c; ingSaveView(); renderIngredients(); }
 
@@ -4692,6 +4974,11 @@ function openIngModal(id){
     selSup.value=i.supplierId||'';
     document.getElementById('ing-kind').value=i.kind||'';
     setIngNutriInputs(i.nutri100 || matchNutriRef(i.name) || {});
+    const _nd=document.getElementById('ing-nutri-details'), _ns=document.getElementById('ing-nutri-status');
+    const _hasSaved=!!(i.nutri100 && Object.keys(i.nutri100).length);
+    const _hasRef=!_hasSaved && !!matchNutriRef(i.name);
+    if(_nd) _nd.open=_hasSaved;
+    if(_ns){ _ns.textContent=_hasSaved?'입력됨':(_hasRef?'추정값 적용됨':'미입력'); _ns.classList.toggle('has-val', _hasSaved||_hasRef); }
   } else {
     ['ing-name','ing-cat','ing-unit','ing-stock','ing-min-stock','ing-expiry','ing-notes'].forEach(f=>document.getElementById(f).value='');
     document.getElementById('ing-purchase-price').value='';
@@ -4699,6 +4986,9 @@ function openIngModal(id){
     document.getElementById('ing-purchase-unit').value='g';
     document.getElementById('ing-kind').value='';
     setIngNutriInputs({});
+    const _nd=document.getElementById('ing-nutri-details'), _ns=document.getElementById('ing-nutri-status');
+    if(_nd) _nd.open=false;
+    if(_ns){ _ns.textContent='미입력'; _ns.classList.remove('has-val'); }
   }
   calcIngUnitPrice();
   openModal('ing-modal');
@@ -4941,6 +5231,14 @@ function addOvenSteps(){
   });
   if(changed) DB.save('recipes',recipes);
 }
+function recToggleReorder(){
+  window._recReorder = !window._recReorder;
+  renderRecipes();
+}
+function recToggleUnlinkedOnly(){
+  window._recUnlinkedOnly = !window._recUnlinkedOnly;
+  renderRecipes();
+}
 function renderRecipes(){
   const tabsEl=document.getElementById('rec-tabs'); if(tabsEl) tabsEl.innerHTML=recTabsHtml();
   const rp=document.getElementById('rec-pane-recipes'), mp=document.getElementById('rec-menu-pane'), hb=document.getElementById('rec-hdr-btns');
@@ -4953,6 +5251,56 @@ function renderRecipes(){
   if(window._recCat && !cats.includes(window._recCat)) window._recCat='';
   const chipEl=document.getElementById('rec-chips'); if(chipEl) chipEl.innerHTML=cmChips([['','전체',list.length]].concat(cats.map(c=>[c,c,list.filter(r=>(r.category||'기타')===c).length])), window._recCat||'', 'recSetCat');
   if(window._recCat) list=list.filter(r=>(r.category||'기타')===window._recCat);
+
+  const useCnt={}, linkedPriceMap={};
+  (salesMenus||[]).forEach(m=>{
+    const allParts=(m.parts||[]).concat(...(m.options||[]).map(o=>o.parts||[]));
+    allParts.forEach(pp=>{ if(pp.kind==='recipe'){ const u=useCnt[pp.id]=useCnt[pp.id]||{store:0,delivery:0}; u[m.grp]++; } });
+    // 단일 레시피로 구성된 판매 메뉴 가격을 참고용 판매가로 매핑 (매장 우선)
+    const rParts=(m.parts||[]).filter(p=>p.kind==='recipe');
+    if(rParts.length===1 && (Number(rParts[0].qty)||1)===1 && Number(m.price)>0){
+      const rid=rParts[0].id;
+      if(!linkedPriceMap[rid] || (m.grp==='store' && linkedPriceMap[rid].grp!=='store')){
+        linkedPriceMap[rid]={price:Number(m.price), grp:m.grp};
+      }
+    }
+  });
+  const unlinkedCnt = list.filter(r=>{ const u=useCnt[r.id]; return !(u&&(u.store||u.delivery)); }).length;
+  if(window._recUnlinkedOnly && !unlinkedCnt) window._recUnlinkedOnly=false;
+
+  // 순서 편집 버튼 동기화 (검색·미연결 필터 중엔 안내 표시)
+  const rBtn=document.getElementById('rec-reorder-btn');
+  const reorderActive = !!window._recReorder && !q && !window._recUnlinkedOnly;
+  if(rBtn){
+    rBtn.classList.toggle('is-on', !!window._recReorder);
+    rBtn.textContent = window._recReorder ? '✓ 순서 편집 중' : '↕ 순서 편집';
+  }
+
+  // 요약 바: 미연결 N개 + 미연결만 필터 토글
+  const sumBar=document.getElementById('rec-summary-bar');
+  if(sumBar){
+    const parts=[];
+    parts.push(`<span>총 <b>${list.length}</b>개 레시피</span>`);
+    if(unlinkedCnt>0){
+      parts.push(`<span class="rec-summary-dot"></span><span>판매 메뉴 미연결 <b>${unlinkedCnt}개</b></span>`);
+    } else {
+      parts.push(`<span style="color:var(--green);font-weight:600;">모든 레시피가 판매 메뉴에 연결됨</span>`);
+    }
+    if(window._recReorder && (q || window._recUnlinkedOnly)){
+      parts.push(`<span style="color:var(--orange);">검색·필터를 해제하면 순서 편집 버튼이 나타납니다</span>`);
+    }
+    sumBar.innerHTML=`<div class="rec-summary-bar">
+      <div class="rec-summary-left">${parts.join('')}</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        ${unlinkedCnt>0?`<button type="button" class="rec-filter-pill${window._recUnlinkedOnly?' is-on':''}" onclick="recToggleUnlinkedOnly()">미연결만 보기 (${unlinkedCnt})</button>`:''}
+      </div>
+    </div>`;
+  }
+
+  if(window._recUnlinkedOnly){
+    list=list.filter(r=>{ const u=useCnt[r.id]; return !(u&&(u.store||u.delivery)); });
+  }
+
   const el=document.getElementById('rec-list');
   if(!list.length){
     el.innerHTML=`<div class="empty-state"><div class="empty-icon" style="font-size:22px;opacity:.35;margin-bottom:8px;">—</div><p>등록된 레시피가 없습니다</p></div>`;
@@ -4961,38 +5309,46 @@ function renderRecipes(){
   const byCat={}, cOrder=[];
   list.forEach(r=>{ const c=r.category||'기타'; if(!byCat[c]){byCat[c]=[];cOrder.push(c);} byCat[c].push(r); });
   cOrder.sort((a,b)=>catRank(a)-catRank(b));
-  // 검색 중에는 화면 순서와 실제 순서가 달라 혼란스러우므로 순서 변경 버튼을 숨긴다
-  const reorderable = !q;
-  const useCnt={}; (salesMenus||[]).forEach(m=>(m.parts||[]).concat(...(m.options||[]).map(o=>o.parts||[])).forEach(pp=>{ if(pp.kind==='recipe'){ const u=useCnt[pp.id]=useCnt[pp.id]||{store:0,delivery:0}; u[m.grp]++; } }));
+
+  const trashSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>';
   const rowHtml=r=>{
     const _p=cmProfit(r,'store',{includeFixed:false});
-    const cost=_p.food+_p.packCost;
-    const price=Number(r.price)||0;
+    const lp=linkedPriceMap[r.id];
+    const directPrice=Number(_p.price)||Number(r.price)||0;
+    const price=directPrice || (lp ? lp.price : 0);
+    const priceFromLinked=!directPrice && !!lp;
+    const food=_p.food;
+    const cost=food+_p.packCost;
     const ratio=price>0?cost/price:0;
-    const margin=_p.net;
+    const margin=price>0 ? (directPrice ? _p.net : (price - cost)) : 0;
     const u=useCnt[r.id]||{store:0,delivery:0};
-    const ratioCls=ratio>0.45?'badge-red':ratio>0.33?'badge-orange':'badge-green';
-    const marginCls=margin>0?'badge-green':'badge-red';
-    return `<div class="mrow">
-      <button class="mrow-del" onclick="event.stopPropagation();deleteRecipe('${r.id}')">삭제</button>
-      <div class="mrow-inner" onclick="mrowClick(this,'openRecipeModal','${r.id}')">
-        <div class="mrow-main">
-          <div class="mrow-title">${r.name}${r.size?` <span class="badge badge-gray">${(r.size||'').toString().trim()}</span>`:''}</div>
-          <div class="mrow-meta">재료원가 ${comma(Math.round(_p.food))}원 · ${u.store||u.delivery?`<span class="badge badge-gray">쓰는 메뉴: 매장 ${u.store} · 배달 ${u.delivery}</span>`:'<span class="badge badge-orange">판매 메뉴에 없음</span>'}</div>
-        </div>
-        <div class="mrow-side">
-          <div class="mrow-side-val">${comma(Math.round(_p.food))}원</div>
-          <div class="mrow-side-sub">재료원가</div>
-        </div>
-        ${reorderable?`<div class="ri-move" style="margin-left:8px;" onclick="event.stopPropagation();">
-          <button class="ri-move-btn" title="위로" onclick="event.stopPropagation();moveRecipe('${r.id}',-1)">▲</button>
-          <button class="ri-move-btn" title="아래로" onclick="event.stopPropagation();moveRecipe('${r.id}',1)">▼</button>
-        </div>`:''}
-      </div>
-    </div>`;
+    const isLinked=!!(u.store||u.delivery);
+    const ratioCls=ratio>0.45?'bad':ratio>0.33?'warn':'good';
+    const linkHtml=isLinked
+      ? `<span class="rec-link-tag is-linked"><i class="rec-dot"></i>매장 ${u.store} · 배달 ${u.delivery}</span>`
+      : `<span class="rec-link-tag is-unlinked" title="판매 메뉴에 아직 연결되지 않음"><i class="rec-dot"></i>미연결</span>`;
+    const actCell = reorderActive
+      ? `<span class="rec-move-inline" onclick="event.stopPropagation();"><button type="button" class="ri-move-btn" title="위로" onclick="event.stopPropagation();moveRecipe('${r.id}',-1)">▲</button><button type="button" class="ri-move-btn" title="아래로" onclick="event.stopPropagation();moveRecipe('${r.id}',1)">▼</button></span>`
+      : `<span class="dtbl-acts"><button type="button" class="dtbl-icon-btn del" title="삭제" onclick="event.stopPropagation();deleteRecipe('${r.id}')">${trashSvg}</button></span>`;
+    return `<tr class="dtbl-row" onclick="openRecipeModal('${r.id}')">
+      <td class="name-col"><div class="dtbl-name-wrap"><span class="dtbl-name" title="${cmEsc(r.name)}">${cmEsc(r.name)}</span>${r.size?`<span class="badge badge-gray" style="flex-shrink:0;">${cmEsc((r.size||'').toString().trim())}</span>`:''}</div></td>
+      <td>${linkHtml}</td>
+      <td class="num-col">${price>0?`<span title="${priceFromLinked?'연결된 판매 메뉴 기준':''}">${comma(Math.round(price))}원</span>`:'<span class="dtbl-sub">—</span>'}</td>
+      <td class="num-col"><b>${comma(Math.round(food))}원</b></td>
+      <td class="ctr-col">${price>0?`<span class="rec-ratio-pill ${ratioCls}">${(ratio*100).toFixed(1)}%</span>`:'<span class="dtbl-sub">—</span>'}</td>
+      <td class="num-col">${price>0?`<b class="${margin>0?'color-green':'color-red'}">${comma(Math.round(margin))}원</b>`:'<span class="dtbl-sub">—</span>'}</td>
+      <td class="dtbl-act-col" onclick="event.stopPropagation();">${actCell}</td>
+    </tr>`;
   };
-  el.innerHTML=cOrder.map(c=>`<div class="rb-cat-divider" style="margin:18px 0 8px;">${c} <span style="color:var(--sub2);font-weight:400;">${byCat[c].length}</span></div>`+byCat[c].map(rowHtml).join('')).join('');
-  attachSwipe('rec-list');
+  el.innerHTML=`<div class="dtbl-wrap"><table class="dtbl rec-tbl"><thead><tr>
+    <th>메뉴명</th>
+    <th>판매 메뉴 연결</th>
+    <th class="num-col">판매가</th>
+    <th class="num-col">원가</th>
+    <th class="ctr-col">원가율</th>
+    <th class="num-col">마진</th>
+    <th class="dtbl-act-col">${reorderActive?'순서':''}</th>
+  </tr></thead><tbody>`+cOrder.map(c=>`<tr class="rec-cat-row"><td colspan="7">${cmEsc(c)} <span>${byCat[c].length}</span></td></tr>`+byCat[c].map(rowHtml).join('')).join('')+`</tbody></table></div>`;
 }
 
 function recSetCat(c){ window._recCat=c; renderRecipes(); }
@@ -6870,8 +7226,8 @@ function cmImportProfile(input){
 function showOrderTab(tab){
   document.getElementById('order-plan-panel').style.display = tab==='plan'?'':'none';
   document.getElementById('order-recv-panel').style.display = tab==='recv'?'':'none';
-  document.getElementById('tab-plan-btn').style.cssText='padding:8px 20px;background:none;border:none;cursor:pointer;margin-bottom:-2px;'+(tab==='plan'?'border-bottom:2px solid var(--acc);font-weight:700;color:var(--acc);':'border-bottom:2px solid transparent;color:var(--sub2);');
-  document.getElementById('tab-recv-btn').style.cssText='padding:8px 20px;background:none;border:none;cursor:pointer;margin-bottom:-2px;'+(tab==='recv'?'border-bottom:2px solid var(--acc);font-weight:700;color:var(--acc);':'border-bottom:2px solid transparent;color:var(--sub2);');
+  const pb=document.getElementById('tab-plan-btn'); if(pb) pb.classList.toggle('active', tab==='plan');
+  const rb=document.getElementById('tab-recv-btn'); if(rb) rb.classList.toggle('active', tab==='recv');
   if(tab==='recv') renderReceivings();
 }
 
@@ -8966,6 +9322,7 @@ function mkFillCustomerData(c){
   document.getElementById('mk-order-address-detail').value=info.addressDetail||'';
   mkAutoGrow(document.getElementById('mk-order-address'));
   mkSyncRecipientPh();
+  if(typeof mkUpdateAccordionBadges==='function') mkUpdateAccordionBadges();
 }
 function mkAutofillCustomer(){
   const name=document.getElementById('mk-order-customer').value.trim();
@@ -9222,7 +9579,7 @@ function renderMilkitOrderQtyRows(qtyMap, unitMap){
   const extras=milkitProducts.filter(p=>p.category!=='피자' && !p.hidden);
   let html=pizzas.map(rowHtml).join('');
   if(extras.length){
-    html += `<div class="recipe-item-row" style="display:block;min-width:0;width:100%;box-sizing:border-box;background:var(--bg2);padding:5px 10px;font-size:10px;letter-spacing:.1em;color:var(--sub2);font-weight:600;">추가품목 (세트 할인 제외)</div>`;
+    html += `<div class="mk-qty-extra-hdr">추가품목 (세트 할인 제외)</div>`;
     html += extras.map(rowHtml).join('');
   }
   el.innerHTML=html;
@@ -9305,6 +9662,7 @@ function mkSetPriceSel(id){
   // 직접 입력 모드의 단가칸도 새 가격표 단가로
   milkitProducts.forEach(p=>{ const u=document.getElementById('mk-uprice-'+p.id); if(u) u.value=commaFmt(mkListPrice(mkPriceSel,p)); });
   mkUpdateOrderTotals();
+  if(typeof mkUpdateAccordionBadges==='function') mkUpdateAccordionBadges();
 }
 function mkCustomSum(line){ return milkitProducts.reduce((s,p)=>s+(Number(line.qty&&line.qty[p.id])||0)*(Number(line.custom.unitPrice&&line.custom.unitPrice[p.id]!=null?line.custom.unitPrice[p.id]:(line.prices&&line.prices[p.id]!=null?line.prices[p.id]:p.price))||0),0); }
 // 현재 입력칸(스테이징)을 구성(line)으로 — 담긴 상품이 없으면 null
@@ -9801,6 +10159,62 @@ function mkSetChannel(ch, autofill){
     : '현장에서 바로 판매. 상품 수량과 결제방법만 고르면 됩니다. (직접수령·배송완료·결제완료 자동)';
   if(typeof mkDeliveryHint==='function') mkDeliveryHint();
   if(typeof mkUpdateOrderTotals==='function') mkUpdateOrderTotals();
+  if(typeof mkUpdateAccordionBadges==='function') mkUpdateAccordionBadges();
+}
+
+function mkToggleSameRecipient(same){
+  const box=document.getElementById('mk-order-recipient-box');
+  if(box) box.style.display = same ? 'none' : '';
+  if(same){
+    const r=document.getElementById('mk-order-recipient'); if(r) r.value='';
+    const rp=document.getElementById('mk-order-recipient-phone'); if(rp) rp.value='';
+  }
+  mkUpdateAccordionBadges();
+}
+function mkUpdateAccordionBadges(){
+  const rSt=document.getElementById('mk-acc-recip-st');
+  if(rSt){
+    const addr=(document.getElementById('mk-order-address')?.value||'').trim();
+    const rec=(document.getElementById('mk-order-recipient')?.value||'').trim();
+    const des=(document.getElementById('mk-order-desired')?.value||'').trim();
+    const delM=document.getElementById('mk-order-delmethod')?.value||'택배발송';
+    const tags=[];
+    if(rec) tags.push('받는분:'+rec);
+    if(addr) tags.push(addr.length>14?addr.slice(0,14)+'…':addr);
+    if(des) tags.push('희망 '+des.slice(5));
+    if(tags.length){
+      rSt.textContent=tags.join(' · ');
+      rSt.classList.add('has-val'); rSt.classList.remove('is-req');
+    } else if(mkOrderChannel==='online' && delM==='택배발송'){
+      rSt.textContent='택배 주소 입력 필요';
+      rSt.classList.remove('has-val'); rSt.classList.add('is-req');
+    } else {
+      rSt.textContent='주문자와 동일';
+      rSt.classList.remove('has-val','is-req');
+    }
+  }
+  const pSt=document.getElementById('mk-acc-price-st');
+  if(pSt){
+    const tags=[];
+    const defPl=typeof mkDefaultPriceListId==='function'?mkDefaultPriceListId():'list';
+    if(mkCustomMode) tags.push('직접가격');
+    else if(mkPriceSel && mkPriceSel!==defPl){ const pl=typeof mkPriceList==='function'?mkPriceList(mkPriceSel):null; if(pl) tags.push(pl.name); }
+    const md=unComma(document.getElementById('mk-order-manual-discount')?.value||'');
+    if(md) tags.push('할인조정');
+    if(document.getElementById('mk-order-promo')?.checked) tags.push('홍보용');
+    pSt.textContent=tags.length?tags.join(' · '):'기본 정가';
+    pSt.classList.toggle('has-val', tags.length>0);
+  }
+  const sSt=document.getElementById('mk-acc-ship-st');
+  if(sSt){
+    const tr=(document.getElementById('mk-order-tracking')?.value||'').trim();
+    const nt=(document.getElementById('mk-order-note')?.value||'').trim();
+    const tags=[];
+    if(tr) tags.push('송장 입력됨');
+    if(nt) tags.push('메모 있음');
+    sSt.textContent=tags.length?tags.join(' · '):'미입력';
+    sSt.classList.toggle('has-val', tags.length>0);
+  }
 }
 
 function openMilkitOrderModal(id){
@@ -9866,6 +10280,24 @@ function openMilkitOrderModal(id){
   mkUpdateOrderTotals();
   mkDeliveryHint();
   mkDelStatusChanged(false);   // 발송일 칸 표시 상태만 동기화(값은 그대로)
+  // 접이식 아코디언 초기화: 신규 주문은 모두 접힘, 수정 시 값이 있으면 자동 펼침
+  {
+    const _eo = id ? milkitOrders.find(x=>x.id===id) : null;
+    const _hasDiffRecip = !!(_eo && _eo.recipient && _eo.recipient!==_eo.customer);
+    const _sameCb=document.getElementById('mk-same-as-orderer');
+    if(_sameCb) _sameCb.checked = !_hasDiffRecip;
+    const _rBox=document.getElementById('mk-order-recipient-box');
+    if(_rBox) _rBox.style.display = _hasDiffRecip ? '' : 'none';
+    const _accRec=document.getElementById('mk-acc-recipient');
+    if(_accRec) _accRec.open = !!(_eo && (_hasDiffRecip || _eo.address || _eo.addressDetail || _eo.desiredDate));
+    const _defPl = typeof mkDefaultPriceListId==='function' ? mkDefaultPriceListId() : 'list';
+    const _hasPricing = !!(_eo && (_eo.promo || Number(_eo.manualDiscount) || (_eo.lines||[]).some(l=>l.custom || Number(l.manualDiscount) || (l.priceList && l.priceList!==_defPl))));
+    const _accPri=document.getElementById('mk-acc-pricing');
+    if(_accPri) _accPri.open = _hasPricing;
+    const _accShip=document.getElementById('mk-acc-shipping');
+    if(_accShip) _accShip.open = !!(_eo && (_eo.tracking || _eo.note));
+    mkUpdateAccordionBadges();
+  }
   openModal('mk-order-modal');
   // 주소 textarea 전체가 보이게 높이 맞춤 — 모달 레이아웃이 끝난 뒤 실행
   const _grow=()=>mkAutoGrow(document.getElementById('mk-order-address'));
@@ -10210,7 +10642,7 @@ function saveMilkitOrder(){
   if(needDeliv && !phoneRaw && !recipPhoneRaw) miss.push({id:'mk-order-phone', label:'연락처(주문자 또는 받는분)'});
   if(needDeliv && !addressRaw) miss.push({id:'mk-order-address', label:'배송주소'});
   if(miss.length){
-    miss.forEach(m=>{ const el=document.getElementById(m.id); if(el) el.classList.add('input-invalid'); });
+    miss.forEach(m=>{ const el=document.getElementById(m.id); if(el){ el.classList.add('input-invalid'); const det=el.closest('details'); if(det) det.open=true; } });
     const b=document.getElementById('mk-order-error');
     b.innerHTML=`⚠️ <b>${miss.map(m=>m.label).join(' · ')}</b>을(를) 입력해 주세요.`;
     b.classList.add('show');
@@ -13982,7 +14414,7 @@ const APP_PALETTES = [
      '--acc':'#10B981','--acc-soft':'#34D399','--acc-pale':'#E6F7F0','--acc-dark':'#059E73',
      '--text':'#16181C','--sub':'#6B7178','--sub2':'#9AA0A6','--dark':'#16181C','--p':'#16181C','--p2':'#3A3F46',
      '--green':'#059E73','--red':'#EF4444','--orange':'#F59E0B',
-     '--r-sm':'10px','--r-md':'14px','--r-lg':'18px',
+     '--r-sm':'8px','--r-md':'12px','--r-lg':'16px',
      '--shadow-sm':'0 1px 2px rgba(16,24,32,.05)','--shadow-md':'0 6px 20px -8px rgba(16,24,32,.14)','--shadow-lg':'0 12px 40px -12px rgba(16,24,32,.20)',
      '--serif':"'Pretendard Variable','Pretendard',-apple-system,'Apple SD Gothic Neo','맑은 고딕',sans-serif",
      '--topbar-bg':'rgba(255,255,255,.9)'}},
@@ -14213,7 +14645,7 @@ function registerServiceWorker(){
    배포될 때마다 index.html의 ETag/Last-Modified(또는 APP_BUILD)가 바뀌는 걸 감지해,
    "새 버전이 나왔어요" 배너를 띄우고 누르면 캐시를 비우고 새로고침한다.
    ============================ */
-const APP_BUILD='2026-12-15-01';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
+const APP_BUILD='2026-12-15-02';   // ⚠️ 배포할 때마다 이 값을 새로 바꿔야 새 버전 배너가 뜹니다
 let _updShown=false;
 /* 서버에 배포된 index.html의 APP_BUILD 값을 읽어온다 */
 async function _updRemoteBuild(){
@@ -14845,7 +15277,7 @@ function refObj(a){ const o={}; NUTRI_KEYS.forEach((k,idx)=>o[k]=a[idx]); return
 function matchNutriRef(name){ if(!name) return null; for(const pair of NUTRI_REF_TBL){ if(pair[0].test(name)) return refObj(pair[1]); } return null; }
 function setIngNutriInputs(o){ NUTRI_KEYS.forEach(k=>{ const e=document.getElementById('ing-n-'+k); if(e) e.value=(o&&o[k]!=null&&o[k]!=='')?o[k]:''; }); }
 function getIngNutriInputs(){ const nu={}; let has=false; NUTRI_KEYS.forEach(k=>{ const e=document.getElementById('ing-n-'+k); const v=e?String(e.value).trim():''; if(v!==''){ nu[k]=Number(v.replace(/,/g,''))||0; has=true; } }); return has?nu:null; }
-function fillIngNutriFromRef(){ const name=document.getElementById('ing-name').value.trim(); const r=matchNutriRef(name); if(!r){ alert('이 재료명에 맞는 식약처 추정값이 없습니다.\n직접 입력해 주세요.'); return; } setIngNutriInputs(r); }
+function fillIngNutriFromRef(){ const name=document.getElementById('ing-name').value.trim(); const r=matchNutriRef(name); if(!r){ alert('이 재료명에 맞는 식약처 추정값이 없습니다.\n직접 입력해 주세요.'); return; } setIngNutriInputs(r); const _nd=document.getElementById('ing-nutri-details'), _ns=document.getElementById('ing-nutri-status'); if(_nd) _nd.open=true; if(_ns){ _ns.textContent='추정값 적용됨'; _ns.classList.add('has-val'); } }
 function ingNutri(id){
   const ing=ingredients.find(x=>x.id===id); if(!ing) return null;
   const ref=matchNutriRef(ing.name), ov=ing.nutri100;
